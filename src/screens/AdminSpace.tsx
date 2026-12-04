@@ -1,4 +1,5 @@
 import { Catalogue, Contents, Proposition, Qualiopi } from "./Studio";
+import { Billing, Contacts, NewMaison, Team } from "./Office";
 import { LayoutGroup, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Lettrine, MaisonMark } from "../components/Brand";
@@ -23,9 +24,11 @@ export default function AdminSpace({ tab }: { tab: string }) {
         { id: "proposition", label: "Composer", icon: "sign" },
         { id: "catalogue", label: "Catalogue", icon: "book" },
         { id: "contenus", label: "Contenus et quiz", icon: "quiz" },
+        { id: "facturation", label: "Facturation", icon: "documents", badge: 1 },
         { id: "maisons", label: "Maisons", icon: "maisons" },
+        { id: "contacts", label: "Contacts", icon: "people" },
         { id: "sessions", label: "Sessions", icon: "sessions" },
-        { id: "formateurs", label: "Formateurs", icon: "trainers" },
+        { id: "equipe", label: "Trainers et stagiaires", icon: "trainers" },
         { id: "qualiopi", label: "Qualiopi", icon: "seal" },
       ]}
     >
@@ -34,6 +37,9 @@ export default function AdminSpace({ tab }: { tab: string }) {
       {tab === "maisons" && <Maisons />}
       {tab === "sessions" && <AllSessions />}
       {tab === "formateurs" && <Trainers />}
+      {tab === "facturation" && <Billing />}
+      {tab === "contacts" && <Contacts />}
+      {tab === "equipe" && <Team />}
       {tab === "proposition" && <Proposition />}
       {tab === "catalogue" && <Catalogue />}
       {tab === "contenus" && <Contents />}
@@ -138,9 +144,13 @@ function Pipeline() {
 
 function Maisons() {
   const { maisons } = useStore();
+  const [add, setAdd] = useState(false);
   return (
     <>
-      <PageHead eyebrow={`${maisons.length} Maisons actives`} title={<Lettrine>Maisons</Lettrine>} />
+      <PageHead eyebrow={`${maisons.length} Maisons actives`} title={<Lettrine>Maisons</Lettrine>}>
+        <Button onClick={() => setAdd(true)} icon={<Glyph.plus />}>Nouvelle Maison</Button>
+      </PageHead>
+      <NewMaison open={add} onClose={() => setAdd(false)} />
       <div className="maison-grid">
         {maisons.map((m, i) => (
           <Reveal key={m.id} delay={i * 0.08} className="card maison-card">

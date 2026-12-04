@@ -15,6 +15,7 @@ const DOORS = [
 ];
 
 const TOOLS = [
+  { href: "#cabinet", t: "L'espace réel de Socrate", d: "Connexion protégée : vraies Maisons, devis, factures, calendrier.", n: "★" },
   { href: "#fonctionnalites", t: "Le champ des possibles", d: "Toutes les fonctionnalités, espace par espace.", n: "00" },
   { href: "#quiz", t: "Quiz Culture Luxe", d: "Trois quiz, cinq mécaniques, sources à l'appui.", n: "01" },
   { href: "#live-fondations-luxe", t: "Quiz projeté en live", d: "Code de salle, réponses en direct, classement.", n: "02" },
@@ -23,6 +24,12 @@ const TOOLS = [
   { href: "#digital", t: "Micro-formation digitale", d: "L'élégance à la française, en cinq codes.", n: "05" },
   { href: "#emargement", t: "Émargement et satisfaction", d: "Signé sur le téléphone, prêt pour Qualiopi.", n: "06" },
   { href: "#admin-qualiopi", t: "Qualiopi sans ressaisie", d: "Indicateurs et preuves, rangés tout seuls.", n: "07" },
+  { href: "#parcours", t: "Parcours Culture Luxe", d: "Avant la formation : programme, jeu des sacs, niveau, carnet.", n: "08" },
+  { href: "#admin-facturation", t: "Devis et factures", d: "Du devis signé à la facture, jusqu'à la compta.", n: "09" },
+  { href: "#admin-contacts", t: "Import des contacts", d: "Chaque adresse rangée dans sa Maison et son groupe.", n: "10" },
+  { href: "#admin-equipe", t: "Trainers et stagiaires", d: "Dossiers, documents signés, missions.", n: "11" },
+  { href: "#formateur", t: "L'espace trainer", d: "Missions, signature des contrats, factures.", n: "12" },
+  { href: "#stagiaire", t: "L'espace stagiaire", d: "Factures en un clic et Socrate Academy.", n: "13" },
 ];
 
 const SET = [ArchScene, Envelope, Chandelier, Column, Laurel, Quill, Book, Balance, Key, Hourglass, CalendarArch, Facade, Bag, Medal];

@@ -11,6 +11,9 @@ import AdminSpace from "./screens/AdminSpace";
 import Emails from "./screens/Emails";
 import { Live, QuizHome, QuizPlay } from "./screens/Quizzes";
 import { Digital, Emargement, Features } from "./screens/Extras";
+import FreelanceSpace from "./screens/Freelance";
+import Parcours from "./screens/Parcours";
+import Cabinet from "./screens/Cabinet";
 
 /* Une adresse par espace : #onboarding, #maison, #participant, #admin, #emails.
    L'onglet suit après un tiret : #maison-participants, #emails-certificat… */
@@ -28,6 +31,10 @@ function Screen() {
     case "emargement": return <Emargement />;
     case "digital": return <Digital />;
     case "fonctionnalites": return <Features />;
+    case "parcours": return <Parcours />;
+    case "cabinet": return <Cabinet tab={tab} />;
+    case "formateur": return <FreelanceSpace key="t" role="trainer" tab={tab} />;
+    case "stagiaire": return <FreelanceSpace key="s" role="stagiaire" tab={tab} />;
     default: return <Hub />;
   }
 }
@@ -37,7 +44,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <StoreProvider>
-        {space && !["onboarding", "live", "fonctionnalites"].includes(space) && <DemoBar />}
+        {space && !["onboarding", "live", "fonctionnalites", "parcours", "cabinet"].includes(space) && <DemoBar />}
         <Screen />
         <Toast />
       </StoreProvider>

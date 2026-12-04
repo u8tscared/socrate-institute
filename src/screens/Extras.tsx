@@ -8,7 +8,7 @@ import { useStore } from "../lib/store";
 
 /* ---------- Émargement et satisfaction, côté participant ---------- */
 
-function Pad({ onInk }: { onInk: () => void }) {
+export function Pad({ onInk }: { onInk: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current!;
