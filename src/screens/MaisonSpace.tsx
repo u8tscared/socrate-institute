@@ -1,0 +1,347 @@
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { Lettrine, MaisonMark, Seal, Wordmark } from "../components/Brand";
+import { CalendarArch, Facade, Glyph, Quill } from "../components/Illus";
+import { PageHead, Shell } from "../components/Shell";
+import { Avatar, Button, DocCover, Field, Modal, Reveal, Tag, ease } from "../components/UI";
+import { STEPS, type Doc, type Maison } from "../lib/data";
+import { go } from "../lib/router";
+import { useStore } from "../lib/store";
+
+/* Espace Maison : la responsable formation suit son programme, signe, inscrit, retrouve ses documents. */
+
+export default function MaisonSpace({ tab }: { tab: string }) {
+  const st = useStore();
+  const [mid, setMid] = useState(() => { try { return localStorage.getItem("socrate-maison") || "verlaine"; } catch { return "verlaine"; } });
+  useEffect(() => { try { localStorage.setItem("socrate-maison", mid); } catch {} }, [mid]);
+  const m = st.maison(mid);
+  const toSign = m.docs.filter((d) => d.state === "a-signer").length;
+  const [first, ...rest] = m.contact.name.split(" ");
+
+  return (
+    <Shell
+      space="maison"
+      tab={tab}
+      user={{ first, last: rest.join(" "), line: m.contact.role }}
+      nav={[
+        { id: "", label: "Programme", icon: "programme" },
+        { id: "participants", label: "Participants", icon: "people", badge: m.participants.length || undefined },
+        { id: "sessions", label: "Sessions", icon: "sessions" },
+        { id: "documents", label: "Documents", icon: "documents", badge: toSign || undefined },
+        { id: "reglages", label: "Votre Maison", icon: "maisons" },
+      ]}
+      top={
+        <div className="maison-switch">
+          <label htmlFor="msw">Maison (démo)</label>
+          <select id="msw" value={mid} onChange={(e) => setMid(e.target.value)}>
+            {st.maisons.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+          </select>
+        </div>
+      }
+    >
+      {tab === "" && <Overview m={m} />}
+      {tab === "participants" && <People m={m} />}
+      {tab === "sessions" && <Sessions m={m} />}
+      {tab === "documents" && <Documents m={m} />}
+      {tab === "reglages" && <Settings m={m} />}
+    </Shell>
+  );
+}
+
+function Overview({ m }: { m: Maison }) {
+  const confirmed = m.participants.filter((p) => p.status === "confirme").length;
+  const devis = m.docs.find((d) => d.kind === "devis");
+  const [sign, setSign] = useState<Doc | null>(null);
+  const next =
+    devis?.state === "a-signer"
+      ? { t: "Signer la proposition", d: `${devis.ref} · ${devis.amount}`, a: () => setSign(devis) }
+      : m.participants.length < m.programme.seats
+        ? { t: "Inscrire vos participants", d: `${m.programme.seats - m.participants.length} places encore libres`, a: () => go("maison", "participants") }
+        : { t: "Tout est en place", d: "Les convocations sont parties", a: () => go("maison", "sessions") };
+  return (
+    <>
+      <PageHead eyebrow={`${m.name} · ${m.programme.subtitle}`} title={<Lettrine>{m.programme.title}</Lettrine>}>
+        <MaisonMark maison={m} size="md" />
+      </PageHead>
+      <Journey step={m.step} />
+      <div className="grid-3">
+        <Reveal className="card next">
+          <div className="eyebrow">Prochaine étape</div>
+          <h3>{next.t}</h3>
+          <p className="muted">{next.d}</p>
+          <Button onClick={next.a} icon={<Glyph.arrow />}>{next.t.split(" ")[0]}</Button>
+          <div className="next-ill"><Quill play={false} /></div>
+        </Reveal>
+        <Reveal className="card" delay={0.1}>
+          <div className="eyebrow">Participants</div>
+          <Gauge value={m.participants.length} max={m.programme.seats} />
+          <p className="muted center">{confirmed} confirmé{confirmed > 1 ? "s" : ""} · {m.participants.length} inscrit{m.participants.length > 1 ? "s" : ""} sur {m.programme.seats} places</p>
+        </Reveal>
+        <Reveal className="card" delay={0.2}>
+          <div className="eyebrow">Prochaine session</div>
+          {m.sessions[0] ? (
+            <div className="bigdate">
+              <b>{m.sessions[0].day}</b>
+              <div><span>{m.sessions[0].month} 2027</span><span>{m.sessions[0].time}</span><span className="muted">{m.sessions[0].place}</span></div>
+            </div>
+          ) : (
+            <div className="empty-mini"><CalendarArch play={false} /><span className="muted">Les dates se fixent après la signature.</span></div>
+          )}
+        </Reveal>
+      </div>
+      <Reveal className="section">
+        <div className="section-head"><h2>Documents</h2><a href="#maison-documents" className="link">Tout voir</a></div>
+        <div className="covers">
+          {m.docs.slice(0, 4).map((d) => <DocCover key={d.id} doc={d} maison={m} onClick={() => go("maison", "documents")} small />)}
+        </div>
+      </Reveal>
+      <SignModal doc={sign} m={m} onClose={() => setSign(null)} />
+    </>
+  );
+}
+
+/* Le parcours en six temps, de la proposition au bilan. */
+function Journey({ step }: { step: number }) {
+  return (
+    <div className="journey" aria-label={`Étape en cours : ${STEPS[step]}`}>
+      <div className="journey-track"><motion.span initial={{ scaleX: 0 }} animate={{ scaleX: step / (STEPS.length - 1) }} transition={{ duration: 2, ease, delay: 0.3 }} /></div>
+      {STEPS.map((s, i) => (
+        <div key={s} className={"jstep" + (i < step ? " done" : i === step ? " now" : "")}>
+          <motion.i initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.3 + i * 0.15, duration: 0.6, ease }}>{i < step && <Glyph.check />}</motion.i>
+          <span>{s}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Gauge({ value, max }: { value: number; max: number }) {
+  const r = 54, c = Math.PI * r; // demi-cercle, comme une arche
+  return (
+    <div className="gauge">
+      <svg viewBox="0 0 140 80" aria-hidden="true">
+        <path d="M16 74 A54 54 0 0 1 124 74" className="g-bg" />
+        <motion.path d="M16 74 A54 54 0 0 1 124 74" className="g-fg" strokeDasharray={c} initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - Math.min(1, value / max)) }} transition={{ duration: 1.8, ease }} />
+      </svg>
+      <div className="gauge-n"><b>{value}</b><span>/ {max}</span></div>
+    </div>
+  );
+}
+
+function People({ m }: { m: Maison }) {
+  const { addParticipant, removeParticipant, notify } = useStore();
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [f, setF] = useState({ first: "", last: "", email: "", role: "Conseillère de vente", boutique: "" });
+  const list = m.participants.filter((p) => (p.first + " " + p.last + " " + p.boutique).toLowerCase().includes(q.toLowerCase()));
+  const full = m.participants.length >= m.programme.seats;
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!f.first.trim() || !f.last.trim()) return;
+    const email = f.email.trim() || `${f.first}.${f.last}@maison.com`.toLowerCase().replace(/\s/g, "");
+    addParticipant(m.id, { ...f, email, boutique: f.boutique || "Boutique" });
+    notify(`Invitation envoyée à ${f.first} ${f.last}`);
+    setF({ first: "", last: "", email: "", role: "Conseillère de vente", boutique: "" });
+    setOpen(false);
+  };
+  return (
+    <>
+      <PageHead eyebrow={`${m.programme.title} · ${m.participants.length} sur ${m.programme.seats} places`} title={<Lettrine>Participants</Lettrine>}>
+        <Button variant="ghost" onClick={() => notify("Import : déposez un fichier Excel, Socrate s'occupe du reste")} icon={<Glyph.upload />}>Importer une liste</Button>
+        <Button onClick={() => setOpen(true)} disabled={full} icon={<Glyph.plus />}>Ajouter</Button>
+      </PageHead>
+      <div className="search"><input aria-label="Rechercher un participant" placeholder="Rechercher par nom ou boutique" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+      {m.participants.length === 0 ? (
+        <div className="empty"><Facade play={false} /><h3>Personne encore</h3><p className="muted">Ajoutez les collaborateurs qui suivront {m.programme.title}. Chacun reçoit une invitation à son nom.</p><Button onClick={() => setOpen(true)} icon={<Glyph.plus />}>Ajouter le premier</Button></div>
+      ) : (
+        <ul className="people">
+          <AnimatePresence initial={false}>
+            {list.map((p) => (
+              <motion.li key={p.id} layout initial={{ opacity: 0, y: -16, backgroundColor: "rgba(220,191,170,.45)" }} animate={{ opacity: 1, y: 0, backgroundColor: "rgba(220,191,170,0)" }} exit={{ opacity: 0, x: 40 }} transition={{ duration: 0.8, ease }}>
+                <Avatar first={p.first} last={p.last} />
+                <div className="person"><b>{p.first} {p.last}</b><span>{p.role} · {p.boutique}</span></div>
+                <span className="person-mail">{p.email}</span>
+                {p.status === "confirme" ? <Tag tone="ok">Présence confirmée</Tag> : p.status === "absent" ? <Tag tone="neutral">Absent·e signalé·e</Tag> : <Tag tone="wait">Invitation envoyée</Tag>}
+                <button type="button" className="icon-btn" aria-label={`Retirer ${p.first} ${p.last}`} onClick={() => { removeParticipant(m.id, p.id); notify(`${p.first} ${p.last} a été retiré·e`); }}><Glyph.close /></button>
+              </motion.li>
+            ))}
+          </AnimatePresence>
+        </ul>
+      )}
+      <Modal open={open} onClose={() => setOpen(false)} label="Ajouter un participant">
+        <form onSubmit={submit} className="modal-form">
+          <h2><Lettrine>Inviter</Lettrine> un collaborateur</h2>
+          <p className="muted">Il recevra une invitation au nom de {m.name}, puis créera son accès.</p>
+          <div className="two">
+            <Field id="np-f" label="Prénom" value={f.first} onChange={(v) => setF({ ...f, first: v })} autoFocus />
+            <Field id="np-l" label="Nom" value={f.last} onChange={(v) => setF({ ...f, last: v })} />
+          </div>
+          <Field id="np-e" label="E-mail professionnel" value={f.email} onChange={(v) => setF({ ...f, email: v })} />
+          <div className="two">
+            <Field id="np-r" label="Fonction" value={f.role} onChange={(v) => setF({ ...f, role: v })} />
+            <Field id="np-b" label="Boutique" value={f.boutique} onChange={(v) => setF({ ...f, boutique: v })} />
+          </div>
+          <div className="row end"><button type="button" className="link" onClick={() => setOpen(false)}>Annuler</button><Button type="submit" icon={<Glyph.arrow />}>Envoyer l'invitation</Button></div>
+        </form>
+      </Modal>
+    </>
+  );
+}
+
+function Sessions({ m }: { m: Maison }) {
+  if (!m.sessions.length)
+    return (
+      <>
+        <PageHead eyebrow={m.programme.title} title={<Lettrine>Sessions</Lettrine>} />
+        <div className="empty"><CalendarArch play={false} /><h3>Les dates arrivent</h3><p className="muted">Socrate vous propose des dates dès la proposition signée.</p></div>
+      </>
+    );
+  const confirmed = m.participants.filter((p) => p.status === "confirme");
+  return (
+    <>
+      <PageHead eyebrow={`${m.programme.title} · ${m.programme.days} journée${m.programme.days > 1 ? "s" : ""}`} title={<Lettrine>Sessions</Lettrine>} />
+      <div className="sessions">
+        {m.sessions.map((s, i) => (
+          <Reveal key={s.id} className="session" delay={i * 0.12}>
+            <div className="session-arch"><span>{s.weekday}</span><b>{s.day}</b><span>{s.month}</span></div>
+            <div className="session-body">
+              <h3>{s.topic}</h3>
+              <p className="muted">{s.time} · {s.place} · avec {s.trainer}</p>
+              <div className="faces">{confirmed.slice(0, 6).map((p) => <Avatar key={p.id} first={p.first} last={p.last} />)}<span className="muted">{confirmed.length} présences confirmées</span></div>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function Documents({ m }: { m: Maison }) {
+  const { notify } = useStore();
+  const [open, setOpen] = useState<Doc | null>(null);
+  const [sign, setSign] = useState<Doc | null>(null);
+  return (
+    <>
+      <PageHead eyebrow={`${m.name} · ${m.docs.length} documents`} title={<Lettrine>Documents</Lettrine>} />
+      <div className="covers large">
+        {m.docs.map((d, i) => (
+          <Reveal key={d.id} delay={i * 0.08} className="cover-cell">
+            <DocCover doc={d} maison={m} onClick={() => setOpen(d)} />
+            <div className="cover-meta">
+              <span>{d.date}{d.amount ? " · " + d.amount : ""}</span>
+              {d.state === "a-signer" ? <Tag tone="dark">À signer</Tag> : d.state === "signe" ? <Tag tone="ok">Signé</Tag> : d.state === "a-regler" ? <Tag tone="wait">À régler</Tag> : <Tag tone="latte">Disponible</Tag>}
+            </div>
+          </Reveal>
+        ))}
+      </div>
+      <Modal open={!!open} onClose={() => setOpen(null)} label="Aperçu du document">
+        {open && (
+          <div className="preview">
+            <DocCover doc={open} maison={m} />
+            <div className="preview-side">
+              <div className="eyebrow">{open.ref}</div>
+              <h2>{open.title}</h2>
+              <p className="muted">{open.date}{open.amount ? " · " + open.amount : ""}</p>
+              <div className="stack">
+                {open.state === "a-signer" && <Button onClick={() => { setSign(open); setOpen(null); }} icon={<Glyph.sign />}>Signer en ligne</Button>}
+                {open.state === "a-regler" && <Button onClick={() => { notify("Virement : les coordonnées bancaires sont dans la facture"); }}>Régler</Button>}
+                <Button variant="ghost" onClick={() => notify("Le PDF se télécharge dans la version finale")} icon={<Glyph.eye />}>Ouvrir le PDF</Button>
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
+      <SignModal doc={sign} m={m} onClose={() => setSign(null)} />
+    </>
+  );
+}
+
+/* Signature : on trace à la main, puis le sceau Socrate vient tamponner le document. */
+function SignModal({ doc, m, onClose }: { doc: Doc | null; m: Maison; onClose: () => void }) {
+  const { signDoc, notify } = useStore();
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [inked, setInked] = useState(false);
+  const [done, setDone] = useState(false);
+  useEffect(() => { if (doc) { setInked(false); setDone(false); } }, [doc]);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c || !doc) return;
+    const r = c.getBoundingClientRect();
+    c.width = r.width * 2; c.height = r.height * 2;
+    const x = c.getContext("2d")!;
+    x.scale(2, 2); x.lineWidth = 1.8; x.lineCap = "round"; x.lineJoin = "round"; x.strokeStyle = "#252525";
+    let down = false;
+    const pt = (e: PointerEvent) => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    const d = (e: PointerEvent) => { down = true; c.setPointerCapture(e.pointerId); const [a, b] = pt(e); x.beginPath(); x.moveTo(a, b); };
+    const mv = (e: PointerEvent) => { if (!down) return; const [a, b] = pt(e); x.lineTo(a, b); x.stroke(); setInked(true); };
+    const u = () => { down = false; };
+    c.addEventListener("pointerdown", d); c.addEventListener("pointermove", mv); c.addEventListener("pointerup", u);
+    return () => { c.removeEventListener("pointerdown", d); c.removeEventListener("pointermove", mv); c.removeEventListener("pointerup", u); };
+  }, [doc, done]);
+  const confirm = () => {
+    setDone(true);
+    setTimeout(() => { if (doc) signDoc(m.id, doc.id); notify("Proposition signée. Socrate est prévenue."); }, 1400);
+  };
+  return (
+    <Modal open={!!doc} onClose={onClose} label="Signer la proposition">
+      {doc && (
+        <div className="sign">
+          <div className="eyebrow">{doc.ref} · {doc.amount}</div>
+          <h2><Lettrine>Signer</Lettrine> la proposition</h2>
+          <p className="muted">{doc.title} pour {m.name}. En signant, vous acceptez la proposition et les conditions jointes.</p>
+          <div className="sign-pad">
+            <canvas ref={ref} aria-label="Zone de signature : tracez votre signature" />
+            {!inked && !done && <span className="sign-hint">Tracez votre signature ici</span>}
+            <AnimatePresence>
+              {done && (
+                <motion.div className="stamp" initial={{ scale: 2.4, opacity: 0, rotate: -25 }} animate={{ scale: 1, opacity: 1, rotate: -8 }} transition={{ duration: 0.6, ease: [0.34, 1.56, 0.64, 1] }}>
+                  <Seal size={120} text="SIGNÉ · SOCRATE INSTITUTE · BON POUR ACCORD · " spin={false} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+          <div className="row end">
+            {done ? <Button onClick={onClose} icon={<Glyph.check />}>Fermer</Button> : <><button type="button" className="link" onClick={onClose}>Plus tard</button><Button onClick={confirm} disabled={!inked} icon={<Glyph.sign />}>Signer</Button></>}
+          </div>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+function Settings({ m }: { m: Maison }) {
+  const { setLogo, logos, notify } = useStore();
+  const onFile = (f?: File) => {
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { setLogo(m.id, String(r.result)); notify("Logo importé : il habille maintenant vos documents"); };
+    r.readAsDataURL(f);
+  };
+  const sample = m.docs[0] ?? { id: "x", kind: "programme", title: m.programme.title, ref: "Programme", date: "", state: "disponible" } as Doc;
+  return (
+    <>
+      <PageHead eyebrow="Réglages" title={<Lettrine>Votre Maison</Lettrine>} />
+      <div className="settings">
+        <div className="card">
+          <h3>Logo de la Maison</h3>
+          <p className="muted">Il signe vos documents, vos invitations et l'espace de vos participants. PNG ou SVG sur fond transparent.</p>
+          <label className="drop">
+            <input type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" onChange={(e) => onFile(e.target.files?.[0])} />
+            <Glyph.upload />
+            <span>{logos[m.id] ? "Remplacer le logo" : "Déposer le logo ici"}</span>
+          </label>
+          {logos[m.id] && <button type="button" className="link" onClick={() => setLogo(m.id, null)}>Revenir au nom composé</button>}
+          <div className="identity"><span className="muted">Aperçu en pied de page</span><MaisonMark maison={m} size="lg" /></div>
+        </div>
+        <div className="settings-preview">
+          <DocCover doc={sample} maison={m} />
+          <div className="muted center">Chaque document porte la signature de la Maison</div>
+        </div>
+      </div>
+      <div className="card contact-card">
+        <Wordmark width={92} />
+        <p>Votre interlocutrice chez Socrate : <b>Pauline</b>, fondatrice. Une question sur le programme ? Elle vous répond dans la journée.</p>
+      </div>
+    </>
+  );
+}
