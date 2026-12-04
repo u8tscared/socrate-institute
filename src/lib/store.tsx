@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { MAISONS, type Maison, type Participant, type Status } from "./data";
+import { MAISONS, type Doc, type Maison, type Participant, type Status } from "./data";
 
 // Démo : état partagé entre les espaces (ce qu'une Maison ajoute apparaît chez Socrate),
 // gardé dans le navigateur de la personne qui regarde. Un vrai back-end remplacera ce fichier.
@@ -19,6 +19,7 @@ interface Api extends State {
   setStatus: (mid: string, pid: string, s: Status) => void;
   signDoc: (mid: string, did: string) => void;
   setLogo: (mid: string, url: string | null) => void;
+  addDoc: (mid: string, d: Omit<Doc, "id">, programme?: Partial<Maison["programme"]>) => void;
   notify: (t: string) => void;
   reset: () => void;
 }
@@ -77,6 +78,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           else delete logos[mid];
           return { ...s, logos };
         }),
+      addDoc: (mid, d, programme) =>
+        editMaison(mid, (m) => ({
+          ...m,
+          step: d.kind === "devis" ? Math.min(m.step, 1) : m.step,
+          programme: { ...m.programme, ...programme },
+          docs: [{ ...d, id: "d" + Date.now() }, ...m.docs.filter((x) => !(d.kind === "devis" && x.kind === "devis" && x.state === "a-signer"))],
+        })),
       notify: (t) => setSt((s) => ({ ...s, toast: t })),
       reset: () => setSt({ maisons: structuredClone(MAISONS), logos: {}, toast: "Démo réinitialisée" }),
     };

@@ -1,3 +1,4 @@
+import { Catalogue, Contents, Proposition, Qualiopi } from "./Studio";
 import { LayoutGroup, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Lettrine, MaisonMark } from "../components/Brand";
@@ -19,9 +20,13 @@ export default function AdminSpace({ tab }: { tab: string }) {
       nav={[
         { id: "", label: "Vue d'ensemble", icon: "overview" },
         { id: "pipeline", label: "Propositions", icon: "pipeline" },
+        { id: "proposition", label: "Composer", icon: "sign" },
+        { id: "catalogue", label: "Catalogue", icon: "book" },
+        { id: "contenus", label: "Contenus et quiz", icon: "quiz" },
         { id: "maisons", label: "Maisons", icon: "maisons" },
         { id: "sessions", label: "Sessions", icon: "sessions" },
         { id: "formateurs", label: "Formateurs", icon: "trainers" },
+        { id: "qualiopi", label: "Qualiopi", icon: "seal" },
       ]}
     >
       {tab === "" && <Overview />}
@@ -29,6 +34,10 @@ export default function AdminSpace({ tab }: { tab: string }) {
       {tab === "maisons" && <Maisons />}
       {tab === "sessions" && <AllSessions />}
       {tab === "formateurs" && <Trainers />}
+      {tab === "proposition" && <Proposition />}
+      {tab === "catalogue" && <Catalogue />}
+      {tab === "contenus" && <Contents />}
+      {tab === "qualiopi" && <Qualiopi />}
     </Shell>
   );
 }
@@ -57,7 +66,7 @@ function Overview() {
   return (
     <>
       <PageHead eyebrow="Vendredi 4 décembre" title={<Lettrine>Bonsoir Pauline</Lettrine>}>
-        <Button onClick={() => go("admin", "pipeline")} icon={<Glyph.plus />}>Nouvelle proposition</Button>
+        <Button onClick={() => go("admin", "proposition")} icon={<Glyph.plus />}>Nouvelle proposition</Button>
       </PageHead>
       <div className="kpis">
         <div className="kpi latte"><span>Signé en 2026</span><b><Count to={214} /> k€</b><Spark d="M0 24 L15 20 L30 22 L45 14 L60 16 L75 8 L100 3" /></div>
@@ -186,7 +195,7 @@ function Trainers() {
         ))}
         <Reveal delay={0.3} className="card trainer kit">
           <div className="kit-ill"><Column play={false} /></div>
-          <div><b>Le kit du formateur</b><span className="muted">Supports, déroulé minute par minute, quiz prêts à lancer et codes Socrate. Chaque formateur l'étudie avant sa première session.</span></div>
+          <div><b>Le kit du formateur</b><span className="muted">Supports, déroulé minute par minute, quiz prêts à lancer et codes Socrate. Chaque formateur l'étudie avant sa première session.</span><span className="row"><a className="link kit-link" href="#live-fondations-luxe">Lancer un quiz live</a><a className="link kit-link" href="#admin-contenus">Voir les contenus</a></span></div>
         </Reveal>
       </div>
       <Modal open={open} onClose={() => setOpen(false)} label="Inviter un formateur">

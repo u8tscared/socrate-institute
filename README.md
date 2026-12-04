@@ -12,6 +12,13 @@ Démo cliquable de la plateforme Socrate Institute, dans la direction artistique
 | `#admin` | Socrate (Pauline) | Vue d'ensemble, propositions, Maisons, sessions, formateurs associés |
 | `#emails` | Tous | Les six e-mails transactionnels, en vue ordinateur et téléphone |
 
+| `#fonctionnalites` | Pauline | Le champ des possibles : toutes les fonctionnalités, essayables ou à venir |
+| `#quiz`, `#quiz-<id>` | Participant | Trois quiz Culture Luxe, cinq mécaniques (choix, vrai/faux, ordre, association, estimation), sources |
+| `#live-<id>` | Formateur | Quiz projeté en salle : code, réponses, révélation, classement |
+| `#digital` | Participant | Micro-formation « L'élégance à la française : les codes » |
+| `#emargement` | Participant | Signature de présence et évaluation à chaud |
+| `#admin-proposition`, `#admin-catalogue`, `#admin-contenus`, `#admin-qualiopi` | Socrate | Composer une proposition, catalogue de l'offre, contenus et quiz, Qualiopi |
+
 Un onglet s'ajoute après un tiret : `#maison-participants`, `#maison-documents`, `#participant-quiz`, `#admin-pipeline`, `#emails-certificat`…
 
 ## Architecture
@@ -28,6 +35,10 @@ src/
 - **Documents** : chaque PDF a une couverture dessinée (`DocCover`) avec l'illustration de son type et la signature de la Maison en pied.
 - **Logos des Maisons** : aucun logo réel n'est reproduit. Chaque Maison importe le sien dans « Votre Maison » ; sinon son nom est composé en capitales espacées.
 - **État** : `store.tsx` garde la démo dans le navigateur (localStorage). Dans la version réelle, ce fichier est remplacé par l'API ; les écrans ne changent pas.
+
+## Contenus
+
+`src/lib/content.ts` reprend l'offre 2025-2026, le programme Culture Luxe et trois quiz sourcés, tirés des documents de Socrate (sans aucune donnée client).
 
 ## Données
 

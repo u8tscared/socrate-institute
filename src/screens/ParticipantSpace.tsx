@@ -4,6 +4,7 @@ import { Lettrine, MaisonMark, Seal, Wordmark } from "../components/Brand";
 import { Bag, Book, Chandelier, Glyph, Laurel, Medal } from "../components/Illus";
 import { DocCover, Modal, Reveal, ease } from "../components/UI";
 import { QUIZ, type Doc } from "../lib/data";
+import { QUIZZES } from "../lib/content";
 import { useStore } from "../lib/store";
 
 /* Espace participant : pensé pour le téléphone, utilisé pendant la journée de formation. */
@@ -89,6 +90,23 @@ function Today() {
 }
 
 function Quiz() {
+  return (
+    <div className="p-stack">
+      <div className="p-hello"><div className="eyebrow">Apprendre en jouant</div><h1 className="p-h1"><Lettrine>Vos</Lettrine> quiz</h1></div>
+      <a href="#live-fondations-luxe" className="p-live"><span className="p-live-dot" /><div><b>Quiz en direct dans la salle</b><span>Code 4821 · rejoignez la partie de Pauline</span></div><Glyph.arrow /></a>
+      <div className="p-quizzes">
+        {QUIZZES.map((q) => (
+          <a key={q.id} href={"#quiz-" + q.id} className="p-quiz-card"><span className="eyebrow">{q.theme}</span><b>{q.title}</b><span className="muted small">{q.questions.length} questions · 5 mécaniques</span></a>
+        ))}
+        <a href="#digital" className="p-quiz-card dark"><span className="eyebrow">Micro-formation</span><b>L'élégance à la française : les codes</b><span className="small">5 codes · 10 minutes</span></a>
+      </div>
+      <div className="section-head"><h2>Question du jour</h2></div>
+      <DailyQuestion />
+    </div>
+  );
+}
+
+function DailyQuestion() {
   const [i, setI] = useState(0);
   const [pick, setPick] = useState<number | null>(null);
   const [left, setLeft] = useState(20);

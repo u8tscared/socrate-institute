@@ -7,8 +7,8 @@ export type Route = { space: string; tab: string };
 
 function parse(): Route {
   const h = decodeURIComponent(location.hash.slice(1));
-  const [space = "", tab = ""] = h.split("-");
-  return { space, tab };
+  const [space = "", ...rest] = h.split("-");
+  return { space, tab: rest.join("-") };
 }
 
 export function useRoute(): Route {

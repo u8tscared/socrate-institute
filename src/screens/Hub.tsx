@@ -14,6 +14,17 @@ const DOORS = [
   { href: "#emails", t: "Les e-mails", d: "Six messages, de l'invitation au certificat.", Ill: Quill, who: "Tous" },
 ];
 
+const TOOLS = [
+  { href: "#fonctionnalites", t: "Le champ des possibles", d: "Toutes les fonctionnalités, espace par espace.", n: "00" },
+  { href: "#quiz", t: "Quiz Culture Luxe", d: "Trois quiz, cinq mécaniques, sources à l'appui.", n: "01" },
+  { href: "#live-fondations-luxe", t: "Quiz projeté en live", d: "Code de salle, réponses en direct, classement.", n: "02" },
+  { href: "#admin-proposition", t: "Composer une proposition", d: "Chiffrée et envoyée à la Maison en une minute.", n: "03" },
+  { href: "#admin-catalogue", t: "Le catalogue", d: "L'offre 2025-2026, programme par programme.", n: "04" },
+  { href: "#digital", t: "Micro-formation digitale", d: "L'élégance à la française, en cinq codes.", n: "05" },
+  { href: "#emargement", t: "Émargement et satisfaction", d: "Signé sur le téléphone, prêt pour Qualiopi.", n: "06" },
+  { href: "#admin-qualiopi", t: "Qualiopi sans ressaisie", d: "Indicateurs et preuves, rangés tout seuls.", n: "07" },
+];
+
 const SET = [ArchScene, Envelope, Chandelier, Column, Laurel, Quill, Book, Balance, Key, Hourglass, CalendarArch, Facade, Bag, Medal];
 
 export default function Hub() {
@@ -44,6 +55,19 @@ export default function Hub() {
             <span className="muted">{x.d}</span>
           </motion.a>
         ))}
+      </section>
+      <section className="tools">
+        <Reveal>
+          <div className="eyebrow">Le contenu et les outils</div>
+          <h2><Lettrine>Tout</Lettrine> ce qui est faisable</h2>
+        </Reveal>
+        <div className="tool-list">
+          {TOOLS.map((x, i) => (
+            <motion.a key={x.href} href={x.href} className={"tool" + (i === 0 ? " first" : "")} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: i * 0.05, ease }}>
+              <span className="tool-n">{x.n}</span><b>{x.t}</b><span className="muted">{x.d}</span><span className="tool-go">→</span>
+            </motion.a>
+          ))}
+        </div>
       </section>
       <section className="band-set">
         <Reveal>
