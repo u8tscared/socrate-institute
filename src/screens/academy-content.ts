@@ -1,0 +1,172 @@
+/* Contenus de la Socrate Academy : modules courts, fiches culture, glossaire.
+   Tout est pédagogique et intemporel : les Maisons citées sont fictives, aucun fait daté n'est présenté comme une actualité. */
+
+export interface Lesson { h: string; p: string }
+export interface Question { q: string; options: string[]; a: number; why: string }
+export interface Module { id: string; tag: string; title: string; badge: string; minutes: number; intro: string; lessons: Lesson[]; quiz: Question[] }
+
+export const MODULES: Module[] = [
+  {
+    id: "entretien", tag: "Entretien", title: "L'entretien en Maison", badge: "Le premier rendez-vous", minutes: 6,
+    intro: "Un entretien en Maison commence bien avant la première question : dans la boutique, dans votre manière d'entrer, dans ce que vous avez observé.",
+    lessons: [
+      { h: "Visiter avant d'être reçu", p: "Passez en boutique quelques jours avant. Observez l'accueil, le rythme, la façon de présenter une pièce. On vous demandera souvent ce que vous avez ressenti." },
+      { h: "Connaître l'histoire, pas seulement les produits", p: "Fondateur, savoir-faire signature, ateliers, valeurs : trois éléments précis valent mieux qu'un catalogue récité." },
+      { h: "Parler du client avant de parler de soi", p: "Le luxe recrute des personnes qui savent écouter. Racontez une situation où vous avez compris ce qu'un client ne disait pas." },
+      { h: "Le silence n'est pas un vide", p: "Prenez le temps de répondre. Une pause posée est perçue comme de la maîtrise, pas comme de l'hésitation." },
+      { h: "Finir par une question juste", p: "Interrogez sur la transmission, l'atelier, la formation des équipes. Évitez de commencer par les avantages." },
+    ],
+    quiz: [
+      { q: "Quelques jours avant l'entretien, le geste le plus utile est :", options: ["Relire la fiche de poste trois fois", "Visiter la boutique et observer l'accueil", "Apprendre les prix par cœur"], a: 1, why: "L'observation en boutique nourrit des réponses concrètes, et on vous la demandera souvent." },
+      { q: "Face à une question difficile, vous :", options: ["Répondez immédiatement pour montrer votre aisance", "Marquez une courte pause, puis répondez posément", "Retournez la question au recruteur"], a: 1, why: "Une pause maîtrisée est un signe de calme, une qualité attendue face aux clients." },
+      { q: "En fin d'entretien, la question la plus pertinente porte sur :", options: ["La formation des équipes et la transmission", "Le nombre de jours de congés", "La remise accordée au personnel"], a: 0, why: "Elle montre votre intérêt pour la Maison et son savoir-faire, pas seulement pour le poste." },
+    ],
+  },
+  {
+    id: "vestiaire", tag: "Codes", title: "Les codes vestimentaires", badge: "La juste tenue", minutes: 5,
+    intro: "En Maison, la tenue est un langage. L'objectif n'est pas d'impressionner, mais d'être juste : soigné, discret, cohérent avec l'univers.",
+    lessons: [
+      { h: "La retenue d'abord", p: "Couleurs sourdes, coupes nettes, matières de qualité. Un vêtement simple et parfaitement entretenu vaut mieux qu'une pièce voyante." },
+      { h: "Ne pas porter la Maison qui vous reçoit", p: "Venir couvert de logos de la Maison peut sembler maladroit. Un clin d'œil discret suffit, voire rien du tout." },
+      { h: "Les détails sont lus", p: "Chaussures cirées, ongles soignés, parfum léger ou absent, accessoires peu nombreux. Le regard d'un professionnel du luxe va au détail." },
+      { h: "S'adapter à l'univers", p: "Une Maison de joaillerie, une Maison de couture et une Maison de vins n'attendent pas la même allure. Observez les équipes en boutique." },
+    ],
+    quiz: [
+      { q: "Pour un entretien en Maison de joaillerie, vous privilégiez :", options: ["Une tenue sobre, parfaitement entretenue", "Vos plus beaux bijoux pour montrer votre goût", "Une tenue décontractée pour paraître naturel"], a: 0, why: "La sobriété laisse la place à l'essentiel : vous, et votre écoute." },
+      { q: "Le parfum, le jour de l'entretien :", options: ["Généreux, c'est une signature", "Léger ou absent", "Celui de la Maison, impérativement"], a: 1, why: "Un parfum discret ne s'impose pas, surtout en salon de vente ou en atelier." },
+      { q: "Ce que l'on regarde souvent en premier :", options: ["La marque du sac", "Les détails : chaussures, mains, tenue du vêtement", "La couleur de la tenue"], a: 1, why: "Le soin du détail est la première preuve de votre sens du service." },
+    ],
+  },
+  {
+    id: "linkedin", tag: "Réseau", title: "Un profil LinkedIn à la hauteur", badge: "La vitrine soignée", minutes: 5,
+    intro: "Votre profil est souvent lu avant votre CV. Il doit dire la même chose, avec la même retenue.",
+    lessons: [
+      { h: "Une photo sobre et lumineuse", p: "Fond neutre, regard franc, tenue professionnelle. Pas de recadrage d'une photo de vacances." },
+      { h: "Un titre qui dit où vous allez", p: "« Étudiante en management du luxe · retail et expérience client » parle mieux que « À la recherche d'opportunités »." },
+      { h: "Une section Infos courte", p: "Quatre à cinq lignes : ce qui vous attire dans le luxe, ce que vous avez déjà fait, ce que vous cherchez." },
+      { h: "Discrétion sur les clients", p: "Ne citez jamais un client, une commande ou un chiffre confidentiel. La confidentialité est une valeur cardinale du secteur." },
+    ],
+    quiz: [
+      { q: "Le meilleur titre de profil est :", options: ["« Open to work »", "« Étudiante luxe · expérience client et retail »", "« Passionnée de mode !!! »"], a: 1, why: "Un titre précis dit où vous allez et aide les recruteurs à vous situer." },
+      { q: "Peut-on raconter qu'on a servi une cliente connue en stage ?", options: ["Oui, cela montre votre expérience", "Oui, si l'on ne donne que son prénom", "Non, la confidentialité prime toujours"], a: 2, why: "Le secret sur les clients fait partie du métier, y compris en ligne." },
+      { q: "La section Infos idéale fait :", options: ["Quatre à cinq lignes", "Une page complète", "Rien, le titre suffit"], a: 0, why: "Courte et précise : la retenue est aussi une qualité d'écriture." },
+    ],
+  },
+  {
+    id: "lettre", tag: "Écrit", title: "Rédiger une lettre qui se lit", badge: "La plume", minutes: 6,
+    intro: "Une lettre de motivation pour une Maison se lit en moins d'une minute. Elle doit être personnelle, précise et brève.",
+    lessons: [
+      { h: "Une accroche propre à la Maison", p: "Commencez par ce qui vous relie à elle : un savoir-faire, une rencontre en boutique, une pièce qui vous a marqué. Jamais par « Actuellement étudiant… »." },
+      { h: "Trois paragraphes, pas plus", p: "Vous (ce qui vous anime), elle (ce que vous admirez précisément), nous (ce que vous apporterez au poste)." },
+      { h: "Le vocabulaire du secteur", p: "« Maison » plutôt que « marque », « clients » plutôt que « consommateurs », « pièce » plutôt que « produit »." },
+      { h: "Relire à voix haute", p: "Une faute d'orthographe dans une lettre au luxe est rédhibitoire. Faites relire, puis relisez encore." },
+    ],
+    quiz: [
+      { q: "La meilleure première phrase commence par :", options: ["« Actuellement étudiante en master… »", "Ce qui vous relie personnellement à la Maison", "« Je me permets de vous écrire… »"], a: 1, why: "L'accroche personnelle donne envie de lire la suite." },
+      { q: "Dans une lettre à une Maison, on écrit :", options: ["« votre marque »", "« votre Maison »", "« votre entreprise »"], a: 1, why: "Le mot juste est le premier signe d'appartenance au secteur." },
+      { q: "La longueur idéale :", options: ["Trois paragraphes courts", "Deux pages détaillées", "Trois lignes"], a: 0, why: "Assez pour convaincre, assez court pour être lu en entier." },
+    ],
+  },
+];
+
+export type FicheCat = "Maisons-types" | "Métiers d'art" | "Codes du service" | "Matières";
+export interface Fiche { id: string; cat: FicheCat; title: string; chapo: string; body: string[]; minutes: number }
+
+export const FICHES: Fiche[] = [
+  { id: "malletier", cat: "Maisons-types", title: "La maison de malles et de voyage", minutes: 4,
+    chapo: "Portrait-type d'une Maison née du voyage, où la solidité a précédé l'élégance.",
+    body: ["Beaucoup de Maisons de maroquinerie sont nées d'un besoin très concret : protéger les affaires pendant de longs voyages. La malle devait être légère, empilable, étanche.", "De cette origine, elles gardent souvent un vocabulaire de l'atelier : bois, toile enduite, cuir, laiton, coins renforcés. La pièce d'archive est exposée comme une preuve.", "En boutique, raconter l'origine utilitaire d'un objet est une façon élégante de parler de sa qualité sans parler de son prix."] },
+  { id: "joaillerie", cat: "Maisons-types", title: "La maison de haute joaillerie", minutes: 4,
+    chapo: "Ateliers discrets, pièces uniques, temps long : le portrait-type d'une Maison de pierres.",
+    body: ["Une Maison de haute joaillerie distingue souvent ses collections permanentes de ses pièces uniques, présentées lors de rendez-vous privés.", "Derrière chaque pièce : dessinateurs, sertisseurs, polisseurs, lapidaires. Certaines pièces demandent plusieurs centaines d'heures de travail.", "Le service y est particulièrement codifié : plateau, gants, lumière, silence. La confiance du client se construit sur plusieurs années."] },
+  { id: "couture", cat: "Maisons-types", title: "La maison de couture", minutes: 5,
+    chapo: "Entre défilés, ateliers flou et tailleur, et prêt-à-porter : comment s'organise une Maison de mode.",
+    body: ["On distingue l'atelier flou (robes, drapés, matières souples) et l'atelier tailleur (vestes, manteaux, structures).", "La première d'atelier dirige une équipe de petites mains ; elle traduit l'intention du directeur artistique en volumes.", "Les collections rythment l'année ; en boutique, savoir dater une pièce dans une saison est un vrai atout."] },
+  { id: "vins", cat: "Maisons-types", title: "La maison de vins et spiritueux", minutes: 4,
+    chapo: "Terroir, assemblage, patience : ce que raconte une Maison de vins.",
+    body: ["Le maître de chai ou chef de cave garantit un style constant d'une année à l'autre, grâce à l'assemblage.", "On y parle de cuvée, de millésime, de vieillissement. La dégustation est un rituel, jamais une démonstration.", "Le service d'une bouteille obéit à des gestes précis : présentation de l'étiquette, température, verre adapté."] },
+  { id: "plumassier", cat: "Métiers d'art", title: "Le plumassier", minutes: 3,
+    chapo: "Trier, teindre, friser, monter la plume : un métier rare au service de la couture.",
+    body: ["Le plumassier prépare et assemble des plumes pour la couture, l'accessoire ou la décoration.", "Chaque plume est triée à la main, nettoyée, parfois teinte et frisée au couteau.", "C'est un exemple parfait de savoir-faire rare que les Maisons aiment raconter."] },
+  { id: "sellier", cat: "Métiers d'art", title: "Le sellier-maroquinier", minutes: 3,
+    chapo: "Le point sellier, cousu à la main avec deux aiguilles, est une signature d'atelier.",
+    body: ["Le point sellier se coud avec un seul fil et deux aiguilles : si un point casse, la couture tient.", "Le maroquinier choisit la peau, la coupe, pare les bords, les teinte et les lisse.", "En boutique, montrer une couture main est souvent plus parlant qu'un long discours."] },
+  { id: "lapidaire", cat: "Métiers d'art", title: "Le lapidaire", minutes: 3,
+    chapo: "Il taille et polit les pierres pour en révéler la lumière.",
+    body: ["Le lapidaire choisit une taille selon la pierre : brillant, émeraude, coussin, poire…", "Sa décision fait le compromis entre poids conservé et éclat obtenu.", "Son travail est invisible pour le client, mais c'est lui qui donne vie à la pierre."] },
+  { id: "emailleur", cat: "Métiers d'art", title: "L'émailleur", minutes: 3,
+    chapo: "Du verre coloré fondu sur métal : un art du feu d'une grande précision.",
+    body: ["L'émail est une poudre de verre posée sur du métal puis cuite au four, couche après couche.", "Les cadrans d'horlogerie et certains bijoux emploient cette technique pour sa couleur inaltérable.", "Une seule erreur de cuisson peut ruiner des jours de travail : c'est ce qui en fait la valeur."] },
+  { id: "accueil", cat: "Codes du service", title: "Les cinq temps de l'accueil", minutes: 4,
+    chapo: "Accueillir, découvrir, présenter, conclure, prendre congé : le rythme d'une visite en boutique.",
+    body: ["L'accueil se joue dans les premières secondes : regard, sourire, salutation, sans précipitation.", "La découverte consiste à écouter plus qu'à parler ; on cherche l'occasion, le goût, le contexte.", "La prise de congé compte autant que l'accueil : raccompagner, remercier, laisser une porte ouverte."] },
+  { id: "emballage", cat: "Codes du service", title: "L'art de l'emballage", minutes: 3,
+    chapo: "Papier de soie, ruban, boîte : le paquet est le dernier souvenir de la boutique.",
+    body: ["Chaque Maison a son rituel : pliage, nombre de feuilles de soie, nœud, sceau.", "On emballe face au client, avec des gestes lents et sûrs.", "Un paquet parfait prolonge l'expérience jusqu'au moment où l'on offre."] },
+  { id: "clienteling", cat: "Codes du service", title: "Le suivi client", minutes: 4,
+    chapo: "Se souvenir, sans jamais être intrusif : le lien dans la durée.",
+    body: ["Le suivi client consiste à entretenir une relation : une attention, une invitation, une nouveauté choisie pour la personne.", "Les informations recueillies sont confidentielles et utilisées avec tact.", "Le bon rythme : se manifester pour une raison, jamais pour relancer une vente."] },
+  { id: "cuir", cat: "Matières", title: "Comprendre le cuir", minutes: 3,
+    chapo: "Pleine fleur, grainé, lisse : savoir nommer une peau.",
+    body: ["Le cuir pleine fleur conserve la surface d'origine de la peau ; c'est le plus noble et le plus durable.", "Le grainage peut être naturel ou imprimé ; il rend la peau plus résistante aux rayures.", "Une belle peau se patine avec le temps : c'est un argument, pas un défaut."] },
+  { id: "or", cat: "Matières", title: "L'or et ses titres", minutes: 3,
+    chapo: "Pourquoi on parle de 18 carats ou de 750 millièmes.",
+    body: ["L'or pur est trop tendre pour la joaillerie ; on l'allie à d'autres métaux.", "L'or 18 carats contient 75 % d'or fin, d'où l'expression 750 millièmes.", "La couleur de l'or (jaune, rose, gris) dépend des métaux qui l'accompagnent."] },
+  { id: "soie", cat: "Matières", title: "La soie", minutes: 3,
+    chapo: "Twill, crêpe, mousseline : la même fibre, des tombés très différents.",
+    body: ["La soie est une fibre naturelle produite par le ver à soie, appréciée pour sa brillance et sa douceur.", "Le twill de soie, au tissage en diagonale, est prisé pour les carrés imprimés.", "On conseille un nettoyage délicat et un rangement à plat ou roulé."] },
+];
+
+export const GLOSSARY: { t: string; d: string }[] = [
+  { t: "Ajouré", d: "Se dit d'une pièce percée de motifs qui laissent passer la lumière." },
+  { t: "Archives", d: "Fonds de pièces, dessins et documents qui racontent l'histoire d'une Maison." },
+  { t: "Assemblage", d: "Mélange de vins ou d'eaux-de-vie qui garantit le style constant d'une Maison." },
+  { t: "Atelier flou", d: "Atelier de couture spécialisé dans les matières souples et les drapés." },
+  { t: "Atelier tailleur", d: "Atelier de couture spécialisé dans les vêtements structurés : vestes, manteaux." },
+  { t: "Bespoke", d: "Pièce réalisée sur mesure, à partir des souhaits et des mesures d'un client." },
+  { t: "Boutique amirale", d: "Boutique principale d'une Maison, vitrine de son univers." },
+  { t: "Calibre", d: "En horlogerie, le mouvement d'une montre et son architecture." },
+  { t: "Carat", d: "Unité de masse des pierres (0,2 g) ou mesure de la pureté de l'or (sur 24)." },
+  { t: "Carré", d: "Foulard de soie de forme carrée, souvent imprimé." },
+  { t: "Chef de cave", d: "Responsable des assemblages et du style d'une Maison de vins." },
+  { t: "Client ambassadeur", d: "Client fidèle qui recommande la Maison autour de lui." },
+  { t: "Collection capsule", d: "Petite collection limitée, autour d'un thème ou d'une collaboration." },
+  { t: "Cuvée", d: "Vin issu d'une sélection ou d'un assemblage particulier." },
+  { t: "Découverte", d: "Temps de la vente consacré à comprendre le besoin et l'intention du client." },
+  { t: "Défilé", d: "Présentation d'une collection de mode, porteuse de l'image de la saison." },
+  { t: "Directeur artistique", d: "Personne qui donne la vision créative d'une Maison." },
+  { t: "Écrin", d: "Boîte qui protège et met en valeur un bijou ou une montre." },
+  { t: "Émail grand feu", d: "Émail cuit à haute température, aux couleurs inaltérables." },
+  { t: "Fait main", d: "Réalisé à la main par un artisan, au moins pour les étapes essentielles." },
+  { t: "Gainerie", d: "Art de recouvrir de cuir ou de tissu un objet : boîte, écrin, malle." },
+  { t: "Guillochage", d: "Gravure de motifs géométriques fins, souvent sur un cadran." },
+  { t: "Haute joaillerie", d: "Pièces d'exception, souvent uniques, aux pierres rares." },
+  { t: "Héritage", d: "Ce qu'une Maison transmet : savoir-faire, codes, récits." },
+  { t: "Intemporel", d: "Qui ne se démode pas ; valeur centrale d'une pièce de luxe." },
+  { t: "Lapidaire", d: "Artisan qui taille et polit les pierres." },
+  { t: "Maison", d: "Le mot juste pour désigner une entreprise de luxe et son histoire. Jamais « marque » à l'oral en boutique." },
+  { t: "Maroquinerie", d: "Fabrication d'articles en cuir : sacs, petite maroquinerie, ceintures." },
+  { t: "Millésime", d: "Année de récolte d'un vin, quand elle est mentionnée." },
+  { t: "Métier d'art", d: "Savoir-faire artisanal d'excellence, souvent transmis en atelier." },
+  { t: "Monogramme", d: "Motif formé de lettres entrelacées, signature graphique d'une Maison." },
+  { t: "Patine", d: "Changement d'aspect d'une matière avec le temps et l'usage." },
+  { t: "Petite main", d: "Couturière ou couturier d'atelier qui réalise les pièces." },
+  { t: "Pièce", d: "Le mot juste pour un objet de luxe, plutôt que « produit »." },
+  { t: "Pleine fleur", d: "Cuir qui conserve la surface naturelle de la peau." },
+  { t: "Point sellier", d: "Couture main à deux aiguilles, très résistante." },
+  { t: "Première d'atelier", d: "Responsable d'un atelier de couture." },
+  { t: "Prise de congé", d: "Dernier temps de la visite : remercier, raccompagner, laisser une porte ouverte." },
+  { t: "Quiet luxury", d: "Luxe discret, sans logo visible, centré sur la matière et la coupe." },
+  { t: "Retouche", d: "Ajustement d'une pièce à la morphologie du client." },
+  { t: "Salon privé", d: "Espace réservé en boutique pour recevoir un client à l'abri des regards." },
+  { t: "Savoir-faire", d: "Ensemble des gestes et des connaissances d'un métier." },
+  { t: "Sertissage", d: "Fixation d'une pierre dans un métal." },
+  { t: "Suivi client", d: "Relation entretenue dans la durée avec un client, avec tact." },
+  { t: "Toile", d: "Prototype de vêtement en coton écru, avant la coupe dans la vraie matière." },
+  { t: "Twill", d: "Tissage en diagonale, notamment utilisé pour la soie des carrés." },
+  { t: "Vermeil", d: "Argent recouvert d'une couche d'or." },
+  { t: "Vitrine", d: "Mise en scène des pièces, première invitation à entrer." },
+];
+
+export const DREAM_HOUSES = ["Maison Verlaine", "Maison Céleste", "Maison Ombelle", "Maison Daussange", "Joaillerie Vasseur", "Atelier Morel", "Champagne Arnoult", "Maison Lisière"];
+export const LEVELS = ["Langue maternelle", "Bilingue", "Courant (C1)", "Professionnel (B2)", "Intermédiaire (B1)", "Notions"];

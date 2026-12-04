@@ -1001,3 +1001,90 @@ const DATA = {
 export const CATALOGUE: Offer[] = DATA.catalogue;
 export const CULTURE_LUXE: { pitch: string; days: { title: string; slots: { time: string; title: string; detail: string }[] }[]; keyFigures: { value: string; label: string; source: string }[] } = DATA.cultureLuxe;
 export const QUIZZES: Quiz[] = DATA.quizzes;
+
+/* ---------- Banque élargie des quiz Culture Luxe (chantier quiz2) ----------
+   Deux mécaniques de plus : le vrai/faux chronométré (une rafale d'affirmations)
+   et l'image à identifier (croquis SVG dessiné dans Quiz2Kit). Les dates citées sont
+   de culture générale ; tout ce qui concerne une Maison de la démo est fictif. */
+
+export type QuestionPlus =
+  | Question
+  | { type: "timed"; q: string; seconds: number; items: { s: string; answer: boolean }[]; fact: string; source: QSource }
+  | { type: "image"; q: string; art: string; options: string[]; answer: number; fact: string; source: QSource };
+export type QuizLevel = "Découverte" | "Confirmé" | "Expert";
+export type QuizPlus = { id: string; title: string; theme: string; day: 1 | 2; level: QuizLevel; questions: QuestionPlus[] };
+
+const S_BOOK: QSource = { label: "Culture Luxe - Trainee book, Socrate Institute" };
+const S_METIERS: QSource = { label: "Institut national des métiers d'art, répertoire des métiers", url: "https://www.institut-metiersdart.org" };
+const S_GEN: QSource = { label: "Culture générale de la mode, histoires publiques des Maisons" };
+const S_FICTIF: QSource = { label: "Maison fictive de la démo Socrate (aucune donnée réelle)" };
+
+const EXTRA_QUIZZES: QuizPlus[] = [
+  {
+    id: "metiers-art", day: 1, level: "Confirmé",
+    title: "Les métiers d'art", theme: "Les mains derrière les pièces : gestes, outils, savoir-faire",
+    questions: [
+      { type: "match", q: "Associez chaque métier d'art à son geste.", pairs: [["Plumassier", "Travaille la plume pour la mode et le décor"], ["Sertisseur", "Fixe les pierres sur la monture"], ["Guillocheur", "Grave des motifs réguliers au tour"], ["Parurier floral", "Façonne des fleurs en tissu, cuir ou plume"]], fact: "Ces quatre métiers figurent au répertoire des métiers d'art : ils travaillent souvent pour plusieurs Maisons à la fois.", source: S_METIERS },
+      { type: "image", q: "Quel outil d'artisan ce croquis représente-t-il ?", art: "alene", options: ["Un fer à dorer", "Une pince à sertir", "Une alêne", "Une navette"], answer: 2, fact: "L'alêne perce le cuir avant la couture main : c'est l'outil premier du sellier et du maroquinier.", source: S_METIERS },
+      { type: "timed", q: "Vrai ou faux, en rafale : sept secondes par affirmation.", seconds: 7, items: [{ s: "Le point sellier se coud avec deux aiguilles.", answer: true }, { s: "Le plumassier travaille le cuir.", answer: false }, { s: "Le guillochage est une technique de gravure.", answer: true }, { s: "Un bottier fabrique des sacs.", answer: false }, { s: "L'émailleur cuit l'émail sur le métal.", answer: true }], fact: "Le point sellier croise deux aiguilles dans le même trou : si un point casse, la couture tient.", source: S_METIERS },
+      { type: "order", q: "Remettez dans l'ordre les grandes étapes d'un sac cousu main.", items: ["Choix des peaux", "Coupe des pièces", "Parage des bords", "Assemblage et couture", "Finition des tranches"], fact: "On choisit la peau avant tout : c'est elle qui décide de la coupe. La tranche se teint et se polit en dernier.", source: S_BOOK },
+      { type: "choice", q: "Le lapidaire…", options: ["Taille et polit les pierres", "Coud les doublures", "Grave les cadrans", "Tisse la soie"], answer: 0, fact: "Le lapidaire révèle la pierre ; le sertisseur la pose ensuite sur le bijou.", source: S_METIERS },
+      { type: "match", q: "Deuxième série : qui fait quoi ?", pairs: [["Bottier", "Souliers sur mesure"], ["Doreur", "Pose la feuille d'or"], ["Brodeur", "Orne le tissu de fils et de perles"], ["Émailleur", "Cuit l'émail sur le métal"]], fact: "Un même vêtement de défilé peut réunir brodeur, plumassier et parurier floral.", source: S_METIERS },
+      { type: "estimate", q: "Dans l'atelier fictif de la Maison Verlaine, combien d'heures demande un sac cousu main ?", min: 2, max: 40, step: 1, answer: 18, unit: "h", fact: "Repère de la démo : une quinzaine à une vingtaine d'heures selon la pièce, par un seul artisan du début à la fin.", source: S_FICTIF },
+      { type: "truefalse", q: "Le sertisseur intervient avant le lapidaire.", answer: false, fact: "La pierre est d'abord taillée par le lapidaire, puis sertie.", source: S_METIERS },
+    ],
+  },
+  {
+    id: "chronologie-maisons", day: 1, level: "Expert",
+    title: "Deux siècles de Maisons", theme: "Dates de création, premières pièces, grands tournants",
+    questions: [
+      { type: "order", q: "Remettez ces Maisons dans l'ordre de leur fondation (la plus ancienne d'abord).", items: ["Guerlain (1828)", "Hermès (1837)", "Cartier (1847)", "Louis Vuitton (1854)", "Boucheron (1858)"], fact: "Cinq Maisons nées en trente ans, au moment où la bourgeoisie du Second Empire invente le goût du voyage et de la parure.", source: S_GEN },
+      { type: "order", q: "Et au XXe siècle ? De la plus ancienne à la plus récente.", items: ["Lanvin (1889)", "Chanel (1910)", "Dior (1946)", "Yves Saint Laurent (1961)"], fact: "Lanvin reste la plus ancienne maison de couture parisienne encore en activité.", source: S_GEN },
+      { type: "timed", q: "Vrai ou faux chronométré : six secondes par date.", seconds: 6, items: [{ s: "Louis Vuitton fut d'abord malletier.", answer: true }, { s: "Le parfum N°5 de Chanel est lancé en 1921.", answer: true }, { s: "Le New Look de Dior date de 1967.", answer: false }, { s: "Hermès a commencé par le harnais et la sellerie.", answer: true }, { s: "Cartier a été fondée après Chanel.", answer: false }, { s: "Yves Saint Laurent fonde sa maison en 1961.", answer: true }], fact: "Le New Look est présenté le 12 février 1947 : vingt ans avant la date proposée.", source: S_GEN },
+      { type: "estimate", q: "En quelle année Christian Dior présente-t-il le New Look ?", min: 1900, max: 2000, step: 1, answer: 1947, unit: "", fact: "Février 1947 : taille marquée, jupe ample, et la mode de l'après-guerre bascule.", source: S_GEN },
+      { type: "image", q: "Ce flacon aux lignes géométriques évoque quel mouvement ?", art: "flacon", options: ["Le baroque", "L'Art déco", "Le gothique", "Le pop art"], answer: 1, fact: "Arêtes nettes, bouchon taillé, symétrie : l'Art déco des années 1920 a dessiné bien des flacons de parfum.", source: S_GEN },
+      { type: "choice", q: "Quel métier exerçait Thierry Hermès en fondant sa Maison ?", options: ["Malletier", "Joaillier", "Harnacheur", "Parfumeur"], answer: 2, fact: "La Maison naît en 1837 comme atelier de harnais, rue Basse-du-Rempart à Paris.", source: S_GEN },
+      { type: "image", q: "Ce coffre à couvercle plat est l'ancêtre du bagage moderne. C'est…", art: "malle", options: ["Un vanity", "Un cabas", "Une besace", "Une malle"], answer: 3, fact: "Le couvercle plat permettait d'empiler les malles dans les trains et les cales : une révolution du milieu du XIXe siècle.", source: S_GEN },
+      { type: "match", q: "Associez la Maison à son premier métier.", pairs: [["Louis Vuitton", "Malletier"], ["Hermès", "Harnacheur"], ["Guerlain", "Parfumeur"], ["Cartier", "Joaillier"]], fact: "Le premier métier reste souvent le cœur de l'identité : la malle, la selle, le flacon, le bijou.", source: S_GEN },
+    ],
+  },
+  {
+    id: "sacs-icones", day: 2, level: "Découverte",
+    title: "Les sacs icônes", theme: "Formes, noms et histoires des sacs qui ont fait date",
+    questions: [
+      { type: "image", q: "Quelle forme de sac ce croquis représente-t-il ?", art: "seau", options: ["Un sac seau", "Un cabas", "Une minaudière", "Un sac baguette"], answer: 0, fact: "Fond rond, lien coulissant : le sac seau est né pour porter des bouteilles avant d'entrer en boutique.", source: S_GEN },
+      { type: "image", q: "Et celui-ci, porté court sous le bras ?", art: "baguette", options: ["Une besace", "Un sac baguette", "Un sac seau", "Un cabas"], answer: 1, fact: "Le sac baguette doit son nom à sa façon d'être porté, serré sous le bras comme une baguette de pain.", source: S_GEN },
+      { type: "image", q: "Ce petit sac du soir rigide s'appelle…", art: "minaudiere", options: ["Une pochette enveloppe", "Une minaudière", "Un vanity", "Un sac seau"], answer: 1, fact: "La minaudière, boîte précieuse pour le soir, apparaît dans la joaillerie parisienne des années 1930.", source: S_GEN },
+      { type: "timed", q: "Vrai ou faux en rafale : six secondes par affirmation.", seconds: 6, items: [{ s: "Une minaudière est un grand sac de voyage.", answer: false }, { s: "Le cabas est un sac à deux anses, ouvert sur le dessus.", answer: true }, { s: "Le sac seau se ferme souvent par un lien coulissant.", answer: true }, { s: "La besace se porte uniquement à la main.", answer: false }, { s: "Le 2.55 de Chanel doit son nom à février 1955.", answer: true }], fact: "2.55 : deuxième mois, année 55. La chaîne permettait de libérer les mains.", source: S_GEN },
+      { type: "order", q: "Maison Verlaine (fictive) : remettez ses sacs dans l'ordre de création.", items: ["Le Malle-Ciel (1898)", "Le Porte-Lettres (1924)", "Le Sac Opéra (1957)", "Le Cabas Rive (2009)"], fact: "Une chronologie de Maison se raconte en boutique : chaque modèle répond à une époque et à une manière de voyager.", source: S_FICTIF },
+      { type: "image", q: "Grand, ouvert, deux anses : c'est…", art: "cabas", options: ["Une minaudière", "Un sac baguette", "Un cabas", "Un sac seau"], answer: 2, fact: "Le cabas, d'abord sac de marché, est devenu le sac du quotidien par excellence.", source: S_GEN },
+      { type: "estimate", q: "En quelle année naît le sac 2.55 de Chanel ?", min: 1900, max: 2000, step: 1, answer: 1955, unit: "", fact: "Février 1955, d'où son nom.", source: S_GEN },
+      { type: "match", q: "Associez la forme à sa définition.", pairs: [["Besace", "Portée en bandoulière, sur la hanche"], ["Minaudière", "Petit sac du soir rigide"], ["Cabas", "Grand sac ouvert à deux anses"], ["Sac seau", "Fond rond, lien coulissant"]], fact: "Savoir nommer une forme, c'est déjà la conseiller.", source: S_BOOK },
+    ],
+  },
+  {
+    id: "langage-style", day: 2, level: "Expert",
+    title: "Le langage du style", theme: "Motifs, matières et silhouettes à savoir nommer",
+    questions: [
+      { type: "image", q: "Quel motif ce carré dessine-t-il ?", art: "chevron", options: ["Le damier", "L'argyle", "Le chevron", "Les pois"], answer: 2, fact: "Le chevron, en V répétés, vient du tissage : on l'appelle aussi point de Hongrie dans le parquet.", source: S_GEN },
+      { type: "image", q: "Et ces losanges superposés ?", art: "argyle", options: ["Le prince-de-galles", "Le pied-de-poule", "L'argyle", "Le chevron"], answer: 2, fact: "L'argyle tient son nom d'un clan écossais : losanges et fines lignes croisées.", source: S_GEN },
+      { type: "image", q: "Ce bord de carré de soie, roulé et cousu main, s'appelle…", art: "carre", options: ["Un biais", "Un roulotté", "Une surpiqûre", "Un ourlet anglais"], answer: 1, fact: "Le roulotté se roule sur lui-même vers l'endroit et se coud à la main, point par point.", source: S_BOOK },
+      { type: "order", q: "Remettez ces silhouettes dans l'ordre chronologique.", items: ["La petite robe noire (1926)", "Le New Look (1947)", "Le tailleur en tweed Chanel (1954)", "Le smoking pour femme (1966)"], fact: "Quarante ans qui ont redessiné la garde-robe féminine.", source: S_GEN },
+      { type: "timed", q: "Vrai ou faux chronométré : cinq secondes par affirmation.", seconds: 5, items: [{ s: "Le tweed est un tissu de laine d'origine écossaise.", answer: true }, { s: "Le pied-de-poule est un motif à pois.", answer: false }, { s: "La petite robe noire est associée à Chanel.", answer: true }, { s: "Le prince-de-galles est un motif à carreaux.", answer: true }, { s: "Le jersey était d'abord un tissu de robe du soir.", answer: false }, { s: "Le smoking pour femme est signé Yves Saint Laurent.", answer: true }], fact: "Le jersey servait aux sous-vêtements et au sport : Chanel l'a fait entrer dans la couture.", source: S_GEN },
+      { type: "estimate", q: "Combien de centimètres de côté mesure un carré de soie classique ?", min: 40, max: 140, step: 5, answer: 90, unit: "cm", fact: "90 × 90 cm : le format de référence, à nouer en foulard, en ceinture ou sur l'anse d'un sac.", source: S_GEN },
+      { type: "match", q: "Associez la matière à sa description.", pairs: [["Tweed", "Laine cardée, tissée serrée"], ["Jersey", "Maille souple et extensible"], ["Organza", "Soie fine, transparente et raide"], ["Cachemire", "Duvet de chèvre, très doux"]], fact: "Décrire la main d'une matière aide le client à se projeter avant même de toucher.", source: S_BOOK },
+      { type: "image", q: "Ce soulier décolleté, sans attache, à talon, est…", art: "escarpin", options: ["Un derby", "Un mocassin", "Un richelieu", "Un escarpin"], answer: 3, fact: "L'escarpin se reconnaît à son décolleté dégagé et à l'absence de lacet ou de bride.", source: S_GEN },
+    ],
+  },
+];
+
+const BANK_META: Record<string, { day: 1 | 2; level: QuizLevel }> = {
+  "fondations-luxe": { day: 1, level: "Découverte" },
+  "maisons-createurs": { day: 1, level: "Confirmé" },
+  "enjeux-durabilite-2026": { day: 2, level: "Confirmé" },
+};
+
+export const QUIZ_BANK: QuizPlus[] = [
+  ...QUIZZES.map((q) => ({ ...q, ...(BANK_META[q.id] ?? { day: 1 as const, level: "Confirmé" as const }) })),
+  ...EXTRA_QUIZZES,
+].sort((a, b) => a.day - b.day);

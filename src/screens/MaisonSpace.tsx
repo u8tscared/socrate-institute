@@ -7,6 +7,12 @@ import { Avatar, Button, DocCover, Field, Modal, Reveal, Tag, ease } from "../co
 import { STEPS, type Doc, type Maison } from "../lib/data";
 import { go } from "../lib/router";
 import { useStore } from "../lib/store";
+import { Bilan } from "./maison-bilan";
+import { DocViewer, PayModal } from "./maison-docs";
+import { ImportModal } from "./maison-import";
+import { billFor, stateOf, useM2 } from "./maison-lib";
+import { Organisation } from "./maison-organisation";
+import "../styles/maison2.css";
 
 /* Espace Maison : la responsable formation suit son programme, signe, inscrit, retrouve ses documents. */
 
@@ -28,6 +34,8 @@ export default function MaisonSpace({ tab }: { tab: string }) {
         { id: "participants", label: "Participants", icon: "people", badge: m.participants.length || undefined },
         { id: "sessions", label: "Sessions", icon: "sessions" },
         { id: "documents", label: "Documents", icon: "documents", badge: toSign || undefined },
+        { id: "bilan", label: "Bilan", icon: "laurel" },
+        { id: "organisation", label: "Organisation", icon: "trainers" },
         { id: "reglages", label: "Votre Maison", icon: "maisons" },
       ]}
       top={
@@ -43,6 +51,8 @@ export default function MaisonSpace({ tab }: { tab: string }) {
       {tab === "participants" && <People m={m} />}
       {tab === "sessions" && <Sessions m={m} />}
       {tab === "documents" && <Documents m={m} />}
+      {tab === "bilan" && <Bilan m={m} />}
+      {tab === "organisation" && <Organisation m={m} />}
       {tab === "reglages" && <Settings m={m} />}
     </Shell>
   );
@@ -129,8 +139,9 @@ function Gauge({ value, max }: { value: number; max: number }) {
 }
 
 function People({ m }: { m: Maison }) {
-  const { addParticipant, removeParticipant, notify } = useStore();
+  const { addParticipant, removeParticipant, notify, log } = useStore();
   const [open, setOpen] = useState(false);
+  const [imp, setImp] = useState(false);
   const [q, setQ] = useState("");
   const [f, setF] = useState({ first: "", last: "", email: "", role: "Conseillère de vente", boutique: "" });
   const list = m.participants.filter((p) => (p.first + " " + p.last + " " + p.boutique).toLowerCase().includes(q.toLowerCase()));
@@ -140,6 +151,7 @@ function People({ m }: { m: Maison }) {
     if (!f.first.trim() || !f.last.trim()) return;
     const email = f.email.trim() || `${f.first}.${f.last}@maison.com`.toLowerCase().replace(/\s/g, "");
     addParticipant(m.id, { ...f, email, boutique: f.boutique || "Boutique" });
+    log("admin", `${m.name} a inscrit ${f.first} ${f.last} à ${m.programme.title}`, "#admin-maisons");
     notify(`Invitation envoyée à ${f.first} ${f.last}`);
     setF({ first: "", last: "", email: "", role: "Conseillère de vente", boutique: "" });
     setOpen(false);
@@ -147,12 +159,12 @@ function People({ m }: { m: Maison }) {
   return (
     <>
       <PageHead eyebrow={`${m.programme.title} · ${m.participants.length} sur ${m.programme.seats} places`} title={<Lettrine>Participants</Lettrine>}>
-        <Button variant="ghost" onClick={() => notify("Import : déposez un fichier Excel, Socrate s'occupe du reste")} icon={<Glyph.upload />}>Importer une liste</Button>
+        <Button variant="ghost" onClick={() => setImp(true)} icon={<Glyph.upload />}>Importer une liste</Button>
         <Button onClick={() => setOpen(true)} disabled={full} icon={<Glyph.plus />}>Ajouter</Button>
       </PageHead>
       <div className="search"><input aria-label="Rechercher un participant" placeholder="Rechercher par nom ou boutique" value={q} onChange={(e) => setQ(e.target.value)} /></div>
       {m.participants.length === 0 ? (
-        <div className="empty"><Facade play={false} /><h3>Personne encore</h3><p className="muted">Ajoutez les collaborateurs qui suivront {m.programme.title}. Chacun reçoit une invitation à son nom.</p><Button onClick={() => setOpen(true)} icon={<Glyph.plus />}>Ajouter le premier</Button></div>
+        <div className="empty"><Facade play={false} /><h3>Personne encore</h3><p className="muted">Ajoutez les collaborateurs qui suivront {m.programme.title}. Chacun reçoit une invitation à son nom.</p><div className="row center"><Button variant="ghost" onClick={() => setImp(true)} icon={<Glyph.upload />}>Importer une liste</Button><Button onClick={() => setOpen(true)} icon={<Glyph.plus />}>Ajouter le premier</Button></div></div>
       ) : (
         <ul className="people">
           <AnimatePresence initial={false}>
@@ -162,12 +174,13 @@ function People({ m }: { m: Maison }) {
                 <div className="person"><b>{p.first} {p.last}</b><span>{p.role} · {p.boutique}</span></div>
                 <span className="person-mail">{p.email}</span>
                 {p.status === "confirme" ? <Tag tone="ok">Présence confirmée</Tag> : p.status === "absent" ? <Tag tone="neutral">Absent·e signalé·e</Tag> : <Tag tone="wait">Invitation envoyée</Tag>}
-                <button type="button" className="icon-btn" aria-label={`Retirer ${p.first} ${p.last}`} onClick={() => { removeParticipant(m.id, p.id); notify(`${p.first} ${p.last} a été retiré·e`); }}><Glyph.close /></button>
+                <button type="button" className="icon-btn" aria-label={`Retirer ${p.first} ${p.last}`} onClick={() => { removeParticipant(m.id, p.id); log("admin", `${m.name} a retiré ${p.first} ${p.last} de ${m.programme.title}`, "#admin-maisons"); notify(`${p.first} ${p.last} a été retiré·e`); }}><Glyph.close /></button>
               </motion.li>
             ))}
           </AnimatePresence>
         </ul>
       )}
+      <ImportModal m={m} open={imp} onClose={() => setImp(false)} />
       <Modal open={open} onClose={() => setOpen(false)} label="Ajouter un participant">
         <form onSubmit={submit} className="modal-form">
           <h2><Lettrine>Inviter</Lettrine> un collaborateur</h2>
@@ -217,40 +230,51 @@ function Sessions({ m }: { m: Maison }) {
 }
 
 function Documents({ m }: { m: Maison }) {
-  const { notify } = useStore();
+  const { bills } = useStore();
+  const st2 = useM2();
   const [open, setOpen] = useState<Doc | null>(null);
   const [sign, setSign] = useState<Doc | null>(null);
+  const [view, setView] = useState<Doc | null>(null);
+  const [pay, setPay] = useState<Doc | null>(null);
+  const state = (d: Doc) => stateOf(st2, bills, m, d);
+  const due = m.docs.filter((d) => state(d) === "a-regler").length;
   return (
     <>
-      <PageHead eyebrow={`${m.name} · ${m.docs.length} documents`} title={<Lettrine>Documents</Lettrine>} />
+      <PageHead eyebrow={`${m.name} · ${m.docs.length} documents${due ? ` · ${due} à régler` : ""}`} title={<Lettrine>Documents</Lettrine>} />
       <div className="covers large">
-        {m.docs.map((d, i) => (
-          <Reveal key={d.id} delay={i * 0.08} className="cover-cell">
-            <DocCover doc={d} maison={m} onClick={() => setOpen(d)} />
-            <div className="cover-meta">
-              <span>{d.date}{d.amount ? " · " + d.amount : ""}</span>
-              {d.state === "a-signer" ? <Tag tone="dark">À signer</Tag> : d.state === "signe" ? <Tag tone="ok">Signé</Tag> : d.state === "a-regler" ? <Tag tone="wait">À régler</Tag> : <Tag tone="latte">Disponible</Tag>}
-            </div>
-          </Reveal>
-        ))}
+        {m.docs.map((d, i) => {
+          const s = state(d);
+          return (
+            <Reveal key={d.id} delay={i * 0.08} className="cover-cell">
+              <DocCover doc={d} maison={m} onClick={() => setOpen(d)} />
+              <div className="cover-meta">
+                <span>{d.date}{d.amount ? " · " + d.amount : ""}</span>
+                {s === "a-signer" ? <Tag tone="dark">À signer</Tag> : s === "signe" ? <Tag tone="ok">Signé</Tag> : s === "a-regler" ? <Tag tone="wait">À régler</Tag> : s === "regle" ? <Tag tone="ok">Réglée</Tag> : <Tag tone="latte">Disponible</Tag>}
+              </div>
+            </Reveal>
+          );
+        })}
       </div>
       <Modal open={!!open} onClose={() => setOpen(null)} label="Aperçu du document">
         {open && (
           <div className="preview">
-            <DocCover doc={open} maison={m} />
+            <DocCover doc={open} maison={m} onClick={() => { setView(open); setOpen(null); }} />
             <div className="preview-side">
               <div className="eyebrow">{open.ref}</div>
               <h2>{open.title}</h2>
               <p className="muted">{open.date}{open.amount ? " · " + open.amount : ""}</p>
+              {state(open) === "regle" && <Tag tone="ok">Réglée{st2.paid[m.id + ":" + open.id] ? ` le ${st2.paid[m.id + ":" + open.id].date}` : ""}</Tag>}
               <div className="stack">
-                {open.state === "a-signer" && <Button onClick={() => { setSign(open); setOpen(null); }} icon={<Glyph.sign />}>Signer en ligne</Button>}
-                {open.state === "a-regler" && <Button onClick={() => { notify("Virement : les coordonnées bancaires sont dans la facture"); }}>Régler</Button>}
-                <Button variant="ghost" onClick={() => notify("Le PDF se télécharge dans la version finale")} icon={<Glyph.eye />}>Ouvrir le PDF</Button>
+                {state(open) === "a-signer" && <Button onClick={() => { setSign(open); setOpen(null); }} icon={<Glyph.sign />}>Signer en ligne</Button>}
+                {state(open) === "a-regler" && <Button onClick={() => { setPay(open); setOpen(null); }} icon={<Glyph.arrow />}>Régler</Button>}
+                <Button variant="ghost" onClick={() => { setView(open); setOpen(null); }} icon={<Glyph.eye />}>Ouvrir le PDF</Button>
               </div>
             </div>
           </div>
         )}
       </Modal>
+      <DocViewer m={m} doc={view} onClose={() => setView(null)} onSign={(d) => setSign(d)} onPay={(d) => setPay(d)} />
+      <PayModal m={m} doc={pay} onClose={() => setPay(null)} />
       <SignModal doc={sign} m={m} onClose={() => setSign(null)} />
     </>
   );
@@ -258,7 +282,7 @@ function Documents({ m }: { m: Maison }) {
 
 /* Signature : on trace à la main, puis le sceau Socrate vient tamponner le document. */
 function SignModal({ doc, m, onClose }: { doc: Doc | null; m: Maison; onClose: () => void }) {
-  const { signDoc, notify } = useStore();
+  const { signDoc, notify, log, bills, updateBill } = useStore();
   const ref = useRef<HTMLCanvasElement>(null);
   const [inked, setInked] = useState(false);
   const [done, setDone] = useState(false);
@@ -280,7 +304,14 @@ function SignModal({ doc, m, onClose }: { doc: Doc | null; m: Maison; onClose: (
   }, [doc, done]);
   const confirm = () => {
     setDone(true);
-    setTimeout(() => { if (doc) signDoc(m.id, doc.id); notify("Proposition signée. Socrate est prévenue."); }, 1400);
+    setTimeout(() => {
+      if (!doc) return;
+      signDoc(m.id, doc.id);
+      const b = billFor(bills, m, doc);
+      if (b && b.kind === "devis") updateBill(b.id, { state: "signe" });
+      log("admin", `${m.name} a signé « ${doc.title} » (${doc.ref}${doc.amount ? ", " + doc.amount : ""})`, "#admin-facturation");
+      notify("Proposition signée. Socrate est prévenue.");
+    }, 1400);
   };
   return (
     <Modal open={!!doc} onClose={onClose} label="Signer la proposition">

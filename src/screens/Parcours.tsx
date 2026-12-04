@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Lettrine, MaisonMark, Seal, Wordmark } from "../components/Brand";
 import { Book, CalendarArch, Glyph, Quill } from "../components/Illus";
 import { QuestionView } from "../components/QuizKit";
@@ -15,9 +15,21 @@ const STEPS = ["Bienvenue", "Programme", "Le jeu des sacs", "Mon niveau", "Mon c
 const page = { initial: { opacity: 0, y: 30 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -20 }, transition: { duration: 0.8, ease } };
 
 export default function Parcours() {
-  const { maisons } = useStore();
+  const { maisons, log, notify } = useStore();
   const m = maisons[0];
+  const me = m.participants[0];
+  const who = me ? `${me.first} ${me.last}` : "Un participant";
   const [step, setStep] = useState(0);
+  const [level, setLevel] = useState<number | null>(null);
+  const logged = useRef(false);
+  useEffect(() => {
+    if (step !== STEPS.length - 1 || logged.current) return;
+    logged.current = true;
+    const lv = level === null ? "" : ` · niveau de départ ${level} %`;
+    log("participant", `Parcours Culture Luxe terminé${lv}`, "#participant");
+    log("admin", `${who} (${m.name}) a terminé son parcours avant formation${lv}`, "#admin");
+    notify("Parcours terminé. Pauline est prévenue.");
+  }, [step]);
   const next = () => setStep((s) => Math.min(STEPS.length - 1, s + 1));
   return (
     <div className="ob parcours">
@@ -46,7 +58,7 @@ export default function Parcours() {
           )}
           {step === 1 && <Programme onNext={next} place={m.sessions[0]?.place ?? "Paris"} />}
           {step === 2 && <Bags onNext={next} />}
-          {step === 3 && <Level onNext={next} />}
+          {step === 3 && <Level onNext={(s) => { setLevel(s); next(); }} />}
           {step === 4 && <Notebook onNext={next} />}
           {step === 5 && (
             <div className="ob-split">
@@ -152,7 +164,7 @@ function Bags({ onNext }: { onNext: () => void }) {
   );
 }
 
-function Level({ onNext }: { onNext: () => void }) {
+function Level({ onNext }: { onNext: (score: number) => void }) {
   const qs = (QUIZZES.find((q) => q.id === "fondations-luxe") ?? QUIZZES[0]).questions.slice(0, 3);
   const [i, setI] = useState(0);
   const [score, setScore] = useState(0);
@@ -167,7 +179,7 @@ function Level({ onNext }: { onNext: () => void }) {
         <motion.div className="level-end" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, ease }}>
           <b>{Math.round(score / qs.length)} %</b>
           <span className="muted">Votre point de départ. On le compare au quiz final, le deuxième jour.</span>
-          <Button onClick={onNext} icon={<Glyph.arrow />}>Continuer</Button>
+          <Button onClick={() => onNext(Math.round(score / qs.length))} icon={<Glyph.arrow />}>Continuer</Button>
         </motion.div>
       )}
     </div>

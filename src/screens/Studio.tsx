@@ -7,7 +7,9 @@ import { Button, Modal, Reveal, Tabs, Tag, ease } from "../components/UI";
 import { PageHead } from "../components/Shell";
 import { CATALOGUE, CULTURE_LUXE, QUIZZES, type Offer } from "../lib/content";
 import { go } from "../lib/router";
+import { type Line } from "../lib/office";
 import { useStore } from "../lib/store";
+import { TODAY, csv, download, nextNum, relTime } from "./admin-connect";
 
 /* Les outils de l'Institut : catalogue, propositions, contenus pédagogiques, conformité Qualiopi. */
 
@@ -85,7 +87,7 @@ export function Proposition() {
   const [d, setD] = useState(days(offer));
   const [seats, setSeats] = useState(12);
   const [opts, setOpts] = useState<string[]>(["pres", "fiche"]);
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<string | null>(null);
   useEffect(() => setD(days(offer)), [offer]);
   const m = st.maison(mid);
   const lines = useMemo(() => {
@@ -98,12 +100,20 @@ export function Proposition() {
     return l;
   }, [offer, d, seats, opts]);
   const ht = lines.reduce((a, b) => a + b.v, 0);
-  const ref = `P-2027-0${12 + (oid.length % 9)}`;
+  const ref = sent ?? nextNum(st.bills, "D");
   const send = () => {
-    st.addDoc(m.id, { kind: "devis", title: `Proposition ${offer.title}`, ref: `Devis n° ${ref}`, date: "Envoyée à l'instant", amount: eur(ht) + " HT", state: "a-signer" },
+    const num = nextNum(st.bills, "D");
+    const bl: Line[] = [{ label: `${offer.title}, ${d} jour${d > 1 ? "s" : ""} d'animation`, qty: d, unit: "jour", price: DAY_RATE }];
+    if (seats > 12) bl.push({ label: "Participants au-delà de 12", qty: (seats - 12) * d, unit: "pers. × jour", price: EXTRA_SEAT });
+    bl.push({ label: "Ingénierie pédagogique et adaptation à la Maison", qty: 1, unit: "forfait", price: 1200 });
+    OPTIONS.filter((o) => opts.includes(o.id) && o.price).forEach((o) => bl.push({ label: o.label, qty: 1, unit: "forfait", price: o.price }));
+    if (opts.includes("en")) bl.push({ label: "Animation en anglais (+10 %)", qty: 1, unit: "forfait", price: Math.round(lines.slice(0, -1).reduce((a, b) => a + b.v, 0) * 0.1) });
+    st.addBill({ kind: "devis", num, client: m.id, title: offer.title, date: TODAY, state: "envoye", lines: bl });
+    st.addDoc(m.id, { kind: "devis", title: `Proposition ${offer.title}`, ref: `Devis n° ${num}`, date: "Envoyée à l'instant", amount: eur(ht) + " HT", state: "a-signer" },
       { title: offer.title, days: d, seats });
-    st.notify(`Proposition envoyée à ${m.name}`);
-    setSent(true);
+    st.log("maison", `Proposition ${offer.title} (${num}, ${eur(ht)} HT) envoyée à ${m.name}`, "#admin-pipeline");
+    st.notify(`Proposition envoyée à ${m.name}. Le devis ${num} est en facturation.`);
+    setSent(num);
   };
   return (
     <>
@@ -111,9 +121,9 @@ export function Proposition() {
       <div className="builder">
         <div className="builder-form card">
           <label className="b-field"><span className="lbl">Pour la Maison</span>
-            <select value={mid} onChange={(e) => { setMid(e.target.value); setSent(false); }}>{st.maisons.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+            <select value={mid} onChange={(e) => { setMid(e.target.value); setSent(null); }}>{st.maisons.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
           <label className="b-field"><span className="lbl">Programme</span>
-            <select value={oid} onChange={(e) => { setOid(e.target.value); setSent(false); }}>{CATALOGUE.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select></label>
+            <select value={oid} onChange={(e) => { setOid(e.target.value); setSent(null); }}>{CATALOGUE.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</select></label>
           <div className="b-field"><span className="lbl">Journées</span>
             <div className="stepper"><button type="button" onClick={() => setD(Math.max(1, d - 1))}>−</button><motion.b key={d} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>{d}</motion.b><button type="button" onClick={() => setD(Math.min(6, d + 1))}>+</button></div></div>
           <div className="b-field"><span className="lbl">Participants · {seats}</span>
@@ -163,6 +173,7 @@ export function Proposition() {
                 <span className="sent-seal"><Glyph.check /></span>
                 <div><b>Envoyée.</b> {m.contact.name} la retrouve dans son espace, prête à signer.</div>
                 <a className="link" href="#maison-documents" onClick={() => { try { localStorage.setItem("socrate-maison", m.id); } catch {} }}>Voir comme {m.name}</a>
+                <a className="link" href="#admin-facturation">Voir le devis {sent}</a>
                 <a className="link" href="#emails-proposition">Voir l'e-mail</a>
               </motion.div>
             )}
@@ -231,12 +242,32 @@ const SESS = [
 ];
 const CRIT = ["Programme remis", "Convocations envoyées", "Feuilles d'émargement", "Évaluation à chaud", "Évaluation à froid", "Certificats"];
 export function Qualiopi() {
-  const { maison, notify } = useStore();
+  const { maison, maisons, signatures, notify, log } = useStore();
+  const norm = (x: string) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+  const exportProofs = () => {
+    const stamp = (at: number) => new Date(at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+    const used = new Set<string>();
+    const rows: (string | number)[][] = [["Session", "Date", "Maison", "Nom", "Rôle", "E-mail", "Émargement", "Horodatage"]];
+    for (const m of maisons) {
+      const s0 = m.sessions[0];
+      for (const p of m.participants) {
+        const full = `${p.first} ${p.last}`;
+        const sig = signatures.find((g) => norm(g.name) === norm(full));
+        if (sig) used.add(sig.id);
+        rows.push([sig?.session ?? `${m.programme.title}`, s0 ? `${s0.day} ${s0.month}` : "", m.name, full, p.role || "Participant", p.email, sig ? "Signé" : "Non signé", sig ? stamp(sig.at) : ""]);
+      }
+    }
+    for (const g of signatures.filter((x) => !used.has(x.id)))
+      rows.push([g.session, new Date(g.at).toLocaleDateString("fr-FR"), g.maison ?? "", g.name, g.role === "formateur" ? "Formateur" : "Participant", "", "Signé", stamp(g.at)]);
+    download(`socrate-qualiopi-emargements-${TODAY}.csv`, csv(rows));
+    log("admin", `Dossier de preuves Qualiopi exporté : ${signatures.length} signature${signatures.length > 1 ? "s" : ""}, ${rows.length - 1} lignes`, "#admin-qualiopi");
+    notify("Feuilles d'émargement exportées en CSV.");
+  };
   return (
     <>
       <PageHead eyebrow="Indicateurs et preuves, collectés tout seuls" title={<Lettrine>Qualiopi</Lettrine>}>
         <Button variant="ghost" onClick={() => go("emargement")} icon={<Glyph.sign />}>Émargement participant</Button>
-        <Button onClick={() => notify("Dossier de preuves exporté (PDF + feuilles signées)")} icon={<Glyph.upload />}>Exporter les preuves</Button>
+        <Button onClick={exportProofs} icon={<Glyph.upload />}>Exporter les preuves</Button>
       </PageHead>
       <div className="kpis">
         <div className="kpi latte"><span>Satisfaction à chaud</span><b>4,8 / 5</b></div>
@@ -256,12 +287,25 @@ export function Qualiopi() {
                 <span key={k} className={"q-cell" + (v ? " ok" : "")}>
                   {v ? <Glyph.check /> : <i />}
                   {k === 2 && s.sign[0] > 0 && <em>{s.sign[0]}/12 · {s.sign[1]}/12</em>}
+                  {k === 2 && i === 0 && signatures.length > 0 && <em>+{signatures.filter((g) => g.session.startsWith(s.t)).length} en ligne</em>}
                 </span>
               ))}
             </Reveal>
           );
         })}
       </div>
+      <Reveal className="card section">
+        <div className="section-head"><h2>Émargements signés en ligne</h2><span className="muted small">{signatures.length} signature{signatures.length > 1 ? "s" : ""}</span></div>
+        {signatures.length === 0 ? (
+          <p className="muted">Aucune signature pour l'instant. Ouvrez <a className="link" href="#emargement">l'émargement participant</a>, signez : la ligne apparaît ici et dans l'export.</p>
+        ) : (
+          <ul className="sig-list">
+            {signatures.slice(0, 12).map((g) => (
+              <li key={g.id}><Glyph.sign /><div><b>{g.name}</b><span>{g.session}{g.maison ? " · " + g.maison : ""} · {g.role === "formateur" ? "formateur" : "participant"}</span></div><time dateTime={new Date(g.at).toISOString()}>{relTime(g.at)}</time></li>
+            ))}
+          </ul>
+        )}
+      </Reveal>
       <div className="grid-2 section">
         <Reveal className="card">
           <div className="section-head"><h2>Évaluation à chaud</h2><span className="muted small">Culture Luxe · 21 janv.</span></div>

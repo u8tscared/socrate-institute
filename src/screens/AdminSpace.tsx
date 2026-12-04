@@ -6,13 +6,17 @@ import { Lettrine, MaisonMark } from "../components/Brand";
 import { Column, Glyph } from "../components/Illus";
 import { PageHead, Shell } from "../components/Shell";
 import { Avatar, Button, Field, Modal, Reveal, Tag, ease } from "../components/UI";
-import { PIPELINE, STEPS, TRAINERS } from "../lib/data";
+import { STEPS, TRAINERS } from "../lib/data";
+import { clientName, total, type Bill } from "../lib/office";
 import { go } from "../lib/router";
 import { useStore } from "../lib/store";
+import { ActivityFeed, useBillActions } from "./admin-connect";
 
 /* Espace Socrate : Pauline voit tout, des propositions aux formateurs associés. */
 
 export default function AdminSpace({ tab }: { tab: string }) {
+  const { bills } = useStore();
+  const toChase = bills.filter((b) => b.state === "en-retard").length;
   return (
     <Shell
       space="admin"
@@ -24,7 +28,7 @@ export default function AdminSpace({ tab }: { tab: string }) {
         { id: "proposition", label: "Composer", icon: "sign" },
         { id: "catalogue", label: "Catalogue", icon: "book" },
         { id: "contenus", label: "Contenus et quiz", icon: "quiz" },
-        { id: "facturation", label: "Facturation", icon: "documents", badge: 1 },
+        { id: "facturation", label: "Facturation", icon: "documents", badge: toChase || undefined },
         { id: "maisons", label: "Maisons", icon: "maisons" },
         { id: "contacts", label: "Contacts", icon: "people" },
         { id: "sessions", label: "Sessions", icon: "sessions" },
@@ -100,44 +104,79 @@ function Overview() {
           ))}
         </Reveal>
       </div>
+      <Reveal className="card section actfeed-card" delay={0.15}>
+        <div className="section-head"><h2>Fil d'activité</h2><span className="muted small">Maisons, participants, trainers et Socrate, au même endroit</span></div>
+        <ActivityFeed limit={14} />
+      </Reveal>
     </>
   );
 }
 
+type Col = "Prospects" | "Proposition" | "Signé" | "En cours" | "Facturé";
+const COLS: Col[] = ["Prospects", "Proposition", "Signé", "En cours", "Facturé"];
+const kEur = (n: number) => (n >= 1000 ? (n / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " k€" : Math.round(n) + " €");
+
+/* Le pipeline se lit dans les devis et factures partagés : envoyer une proposition, signer côté Maison
+   ou facturer déplace la carte toute seule. */
 function Pipeline() {
-  const [cols, setCols] = useState(PIPELINE);
-  const move = (ci: number, di: number) => {
-    if (ci >= cols.length - 1) return;
-    setCols((c) => {
-      const n = c.map((x) => ({ ...x, deals: [...x.deals] }));
-      const [d] = n[ci].deals.splice(di, 1);
-      n[ci + 1].deals.unshift(d);
-      return n;
-    });
+  const { bills } = useStore();
+  const act = useBillActions();
+  const stage = (b: Bill): Col | null => {
+    if (b.kind === "devis") {
+      if (b.state === "brouillon") return "Prospects";
+      if (b.state === "envoye") return "Proposition";
+      if (b.state === "refuse") return null;
+      const after = bills.filter((x) => x.from === b.num);
+      if (after.some((x) => x.kind === "facture")) return "Facturé";
+      if (after.some((x) => x.kind === "acompte")) return "En cours";
+      return "Signé";
+    }
+    return b.kind === "facture" && !b.from ? "Facturé" : null;
   };
+  const cols = COLS.map((col) => {
+    const deals = bills.filter((b) => stage(b) === col);
+    return { col, deals, sum: deals.reduce((s, b) => s + total(b), 0) };
+  });
+  const next = (b: Bill, col: Col) =>
+    col === "Prospects" ? { label: "Envoyer le devis", run: () => act.send(b) }
+    : col === "Proposition" ? { label: "Marquer signé", run: () => act.sign(b) }
+    : col === "Signé" || col === "En cours" ? { label: "Créer la facture", run: () => act.invoice(b) }
+    : null;
+  const openBill = (id: string) => { try { localStorage.setItem("socrate-bill", id); } catch {} go("admin", "facturation"); };
   return (
     <>
-      <PageHead eyebrow="Du premier rendez-vous à la facture" title={<Lettrine>Propositions</Lettrine>} />
+      <PageHead eyebrow="Du premier rendez-vous à la facture" title={<Lettrine>Propositions</Lettrine>}>
+        <Button variant="ghost" onClick={() => go("admin", "facturation")} icon={<Glyph.documents />}>Facturation</Button>
+        <Button onClick={() => go("admin", "proposition")} icon={<Glyph.plus />}>Nouvelle proposition</Button>
+      </PageHead>
       <LayoutGroup>
         <div className="kanban">
-          {cols.map((c, ci) => (
+          {cols.map((c) => (
             <div key={c.col} className="kcol">
               <div className="kcol-head"><span>{c.col}</span><span>{c.deals.length}</span></div>
-              {c.deals.map((d, di) => (
-                <motion.div layout layoutId={d.m + d.t} key={d.m + d.t} className="deal" transition={{ duration: 0.7, ease }}>
-                  <b>{d.m}</b>
-                  <span>{d.t}</span>
-                  <div className="deal-foot">
-                    <em>{d.v}</em>
-                    {ci < cols.length - 1 && <button type="button" className="icon-btn" aria-label={`Passer ${d.m} à l'étape suivante`} onClick={() => move(ci, di)}><Glyph.arrow /></button>}
-                  </div>
-                </motion.div>
-              ))}
+              {c.sum > 0 && <span className="kcol-sum">{kEur(c.sum)} HT</span>}
+              {c.deals.map((b) => {
+                const n = next(b, c.col);
+                return (
+                  <motion.div layout layoutId={"deal-" + b.id} key={b.id} className="deal" transition={{ duration: 0.7, ease }}>
+                    <a className="deal-link" href="#admin-facturation" onClick={(e) => { e.preventDefault(); openBill(b.id); }}>
+                      <span className="deal-num">{b.num}</span>
+                      <b>{clientName(b.client)}</b>
+                      <span>{b.title}</span>
+                    </a>
+                    <div className="deal-foot">
+                      <em>{kEur(total(b))}</em>
+                      {n && <button type="button" className="icon-btn" aria-label={`${n.label} : ${clientName(b.client)}`} title={n.label} onClick={n.run}><Glyph.arrow /></button>}
+                    </div>
+                  </motion.div>
+                );
+              })}
+              {c.col === "Prospects" && <button type="button" className="deal-add" onClick={() => go("admin", "proposition")}>Composer une proposition</button>}
             </div>
           ))}
         </div>
       </LayoutGroup>
-      <p className="muted small">La flèche fait avancer une proposition. Dans la version finale, on glisse les cartes.</p>
+      <p className="muted small">Chaque carte est un devis de la facturation. La flèche le fait avancer : envoi, signature, facture. Une proposition envoyée depuis « Composer » arrive ici toute seule.</p>
     </>
   );
 }

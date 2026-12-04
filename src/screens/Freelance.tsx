@@ -1,20 +1,32 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Lettrine, Wordmark } from "../components/Brand";
 import { Book, Glyph, Quill } from "../components/Illus";
 import { PageHead, Shell } from "../components/Shell";
 import { Button, Reveal, Tag, ease } from "../components/UI";
-import { FREELANCERS, clientName, eur2, frDate, ics, type Freelancer, type Mission } from "../lib/office";
+import { clientName, eur2, frDate, ics, STATE_LABEL, STATE_TONE, type Bill, type Freelancer, type Line, type Mission } from "../lib/office";
 import { useStore } from "../lib/store";
 import { Pad } from "./Extras";
+import AcademySpace from "./Academy";
+import "../styles/f-freelance.css";
 
-/* L'espace d'un trainer ou d'un stagiaire freelance : missions, documents à signer, factures qui se font seules. */
+/* L'espace d'un trainer ou d'un stagiaire freelance : missions, documents à signer, factures qui se font seules.
+   La personne affichée vient de l'état partagé : quand Socrate invite quelqu'un, il apparaît ici. */
 
 const TODAY = "2026-12-04";
+const DUE = "2027-01-03";
+type Answer = "accepte" | "decline";
+type M = Mission & { answer?: Answer };
 
 export default function FreelanceSpace({ role, tab }: { role: "trainer" | "stagiaire"; tab: string }) {
-  const me = FREELANCERS.find((f) => f.role === role && (role === "trainer" ? f.id === "pl" : f.id === "jb"))!;
+  const { freelancers } = useStore();
+  const pool = freelancers.filter((f) => f.role === role);
+  const KEY = "socrate-voir-" + role;
+  const [who, setWho] = useState<string>(() => { try { return localStorage.getItem(KEY) || (role === "trainer" ? "pl" : "jb"); } catch { return role === "trainer" ? "pl" : "jb"; } });
+  useEffect(() => { try { localStorage.setItem(KEY, who); } catch {} }, [who]);
+  const me = pool.find((f) => f.id === who) ?? pool[0];
   const space = role === "trainer" ? "formateur" : "stagiaire";
+  if (!me) return <div className="solo narrow"><p className="muted">Aucun {role === "trainer" ? "formateur" : "stagiaire"} n'est encore invité. <a className="link" href="#admin-equipe">Inviter depuis l'espace Socrate</a></p></div>;
   const todo = me.papers.filter((p) => p.state === "a-signer").length;
   return (
     <Shell
@@ -27,10 +39,18 @@ export default function FreelanceSpace({ role, tab }: { role: "trainer" | "stagi
         { id: "factures", label: "Mes factures", icon: "sign" },
         ...(role === "stagiaire" ? [{ id: "academy", label: "Academy", icon: "book" as const }] : [{ id: "kit", label: "Le kit", icon: "book" as const }]),
       ]}
+      top={pool.length > 1 ? (
+        <div className="maison-switch">
+          <label htmlFor="fsw">Voir comme…</label>
+          <select id="fsw" value={me.id} onChange={(e) => setWho(e.target.value)}>
+            {pool.map((f) => <option key={f.id} value={f.id}>{f.first} {f.last}</option>)}
+          </select>
+        </div>
+      ) : undefined}
     >
-      {tab === "" && <Missions me={me} />}
-      {tab === "documents" && <Papers me={me} />}
-      {tab === "factures" && <Invoices me={me} />}
+      {tab === "" && <Missions key={me.id} me={me} />}
+      {tab === "documents" && <Papers key={me.id} me={me} />}
+      {tab === "factures" && <Invoices key={me.id} me={me} />}
       {tab === "academy" && <Academy />}
       {tab === "kit" && <Kit />}
     </Shell>
@@ -38,38 +58,59 @@ export default function FreelanceSpace({ role, tab }: { role: "trainer" | "stagi
 }
 
 const when = (m: Mission) => { const [h1, h2] = m.time.match(/\d+h\d*/g) ?? ["9h00", "17h00"]; const t = (h: string) => h.replace("h", ":").padEnd(5, "0"); return { start: `${m.date}T${t(h1)}:00`, end: `${m.date}T${t(h2)}:00` }; };
+const dayOf = (m: Mission) => new Date(m.date + "T12:00:00");
+const hello = () => (new Date().getHours() >= 18 ? "Bonsoir " : "Bonjour ");
 
 function Missions({ me }: { me: Freelancer }) {
-  const { notify } = useStore();
-  const next = me.missions.filter((m) => m.date > TODAY);
-  const past = me.missions.filter((m) => m.date <= TODAY);
+  const { notify, log, updateFreelancer } = useStore();
+  const all = me.missions as M[];
+  const next = all.filter((m) => m.date > TODAY);
+  const past = all.filter((m) => m.date <= TODAY);
+  const name = `${me.first} ${me.last}`;
+  const docs = `#${me.role === "trainer" ? "formateur" : "stagiaire"}-documents`;
+  const answer = (m: M, a: Answer) => {
+    updateFreelancer(me.id, { missions: all.map((x) => (x.id === m.id ? { ...x, answer: a } : x)) as Mission[] });
+    log("admin", `${name} a ${a === "accepte" ? "accepté" : "décliné"} la mission « ${m.title} » (${frDate(m.date)})`, "#admin-equipe");
+    notify(a === "accepte" ? "Mission acceptée. Pauline est prévenue." : "Mission déclinée. Pauline cherche un relais.");
+  };
+  const confirmed = next.filter((m) => m.answer !== "decline");
+  const pending = me.papers.filter((p) => p.state === "a-signer").length;
   return (
     <>
-      <PageHead eyebrow={me.role === "trainer" ? "Vos sessions pour Socrate" : "Vos missions chez Socrate"} title={<Lettrine>{"Bonsoir " + me.first}</Lettrine>}>
-        {next.length > 0 && <Button variant="ghost" onClick={() => { ics(next.map((m) => ({ title: `Socrate · ${m.title}`, place: m.place, ...when(m), detail: clientName(m.client) }))); notify("Fichier calendrier téléchargé : ouvre-le pour l'ajouter à Outlook, Google ou Apple."); }} icon={<Glyph.sessions />}>Ajouter à mon calendrier</Button>}
+      <PageHead eyebrow={me.role === "trainer" ? "Vos sessions pour Socrate" : "Vos missions chez Socrate"} title={<Lettrine>{hello() + me.first}</Lettrine>}>
+        {confirmed.length > 0 && <Button variant="ghost" onClick={() => { ics(confirmed.map((m) => ({ title: `Socrate · ${m.title}`, place: m.place, ...when(m), detail: clientName(m.client) })), "socrate-missions.ics"); notify("Fichier calendrier téléchargé : ouvrez-le pour l'ajouter à Outlook, Google ou Apple."); }} icon={<Glyph.sessions />}>Ajouter à mon calendrier</Button>}
       </PageHead>
-      {me.papers.some((p) => p.state === "a-signer") && (
-        <Reveal className="banner"><Glyph.sign /><div><b>Avant votre première mission</b><span>Trois documents vous attendent. Deux minutes, tout se signe ici.</span></div><a className="link" href={`#${me.role === "trainer" ? "formateur" : "stagiaire"}-documents`}>Signer</a></Reveal>
+      {pending > 0 && (
+        <Reveal className="banner"><Glyph.sign /><div><b>Avant votre prochaine mission</b><span>{pending === 1 ? "Un document vous attend." : `${pending} documents vous attendent.`} Deux minutes, tout se signe ici.</span></div><a className="link" href={docs}>Signer</a></Reveal>
       )}
       <div className="lbl">À venir</div>
       <div className="agenda">
         {next.length === 0 && <p className="muted">Pas de mission planifiée pour l'instant.</p>}
-        {next.map((m, i) => { const d = new Date(m.date + "T12:00:00"); return (
-          <Reveal key={m.id} delay={i * 0.06} className="agenda-row">
-            <div className="agenda-date"><b>{d.getDate()}</b><span>{d.toLocaleDateString("fr-FR", { month: "short" })}</span></div>
-            <div><b>{m.title}</b><span className="muted">{clientName(m.client)} · {m.place}</span></div>
-            <span className="muted">{m.time}</span>
+        {next.map((m, i) => (
+          <Reveal key={m.id} delay={i * 0.06} className={"agenda-row fl-row" + (m.answer === "decline" ? " past" : "")}>
+            <div className="agenda-date"><b>{dayOf(m).getDate()}</b><span>{dayOf(m).toLocaleDateString("fr-FR", { month: "short" })}</span></div>
+            <div><b>{m.title}</b><span className="muted">{clientName(m.client)} · {m.place} · {m.time}</span></div>
             <Tag tone="latte">{m.days} j</Tag>
-          </Reveal>); })}
+            <div className="fl-answer">
+              {m.answer === "accepte" && <Tag tone="ok">Acceptée</Tag>}
+              {m.answer === "decline" && <Tag tone="neutral">Déclinée</Tag>}
+              {!m.answer && <>
+                <button type="button" className="link" onClick={() => answer(m, "decline")}>Décliner</button>
+                <Button onClick={() => answer(m, "accepte")} icon={<Glyph.check />}>Accepter</Button>
+              </>}
+            </div>
+          </Reveal>
+        ))}
       </div>
       <div className="lbl">Passées</div>
       <div className="agenda">
+        {past.length === 0 && <p className="muted">Votre première mission est à venir.</p>}
         {past.map((m, i) => (
-          <Reveal key={m.id} delay={i * 0.06} className="agenda-row past">
-            <div className="agenda-date"><b>{new Date(m.date + "T12:00:00").getDate()}</b><span>{new Date(m.date + "T12:00:00").toLocaleDateString("fr-FR", { month: "short" })}</span></div>
+          <Reveal key={m.id} delay={i * 0.06} className="agenda-row fl-row past">
+            <div className="agenda-date"><b>{dayOf(m).getDate()}</b><span>{dayOf(m).toLocaleDateString("fr-FR", { month: "short" })}</span></div>
             <div><b>{m.title}</b><span className="muted">{clientName(m.client)}</span></div>
             <span className="muted">{m.days} j</span>
-            <Tag tone={m.invoiced ? "ok" : "wait"}>{m.invoiced ? "Facturée" : "À facturer"}</Tag>
+            <div className="fl-answer">{m.invoiced ? <Tag tone="ok">Facturée</Tag> : <a className="link" href={`#${me.role === "trainer" ? "formateur" : "stagiaire"}-factures`}>À facturer</a>}</div>
           </Reveal>
         ))}
       </div>
@@ -78,11 +119,19 @@ function Missions({ me }: { me: Freelancer }) {
 }
 
 function Papers({ me }: { me: Freelancer }) {
-  const { notify } = useStore();
-  const [papers, setPapers] = useState(me.papers);
+  const { notify, log, updateFreelancer } = useStore();
+  const papers = me.papers;
   const [signing, setSigning] = useState<string | null>(null);
   const [ink, setInk] = useState(false);
   const doc = papers.find((p) => p.id === signing);
+  const name = `${me.first} ${me.last}`;
+  const sign = () => {
+    if (!doc) return;
+    updateFreelancer(me.id, { papers: papers.map((x) => (x.id === doc.id ? { ...x, state: "signe", date: TODAY } : x)) });
+    log("admin", `${name} a signé ${doc.title}`, "#admin-equipe");
+    setSigning(null);
+    notify(`${doc.title} signé. Une copie part dans votre boîte mail.`);
+  };
   return (
     <>
       <PageHead eyebrow="Signés en ligne, rangés pour vous" title={<Lettrine>Mes documents</Lettrine>} />
@@ -91,7 +140,7 @@ function Papers({ me }: { me: Freelancer }) {
           <Reveal key={p.id} delay={i * 0.05} className={"card paper-card " + p.state}>
             <span className="paper-ill">{p.kind === "contrat" ? <Quill play={false} /> : <Book play={false} />}</span>
             <b>{p.title}</b>
-            <span className="muted small">{p.date ? "Signé le " + frDate(p.date) : p.until ? "Valable jusqu'au " + frDate(p.until) : "À signer"}</span>
+            <span className="muted small">{p.date ? (p.state === "signe" ? "Signé le " : "Reçu le ") + frDate(p.date) : p.until ? "Valable jusqu'au " + frDate(p.until) : "À signer"}</span>
             {p.state === "a-signer"
               ? <Button onClick={() => { setSigning(p.id); setInk(false); }} icon={<Glyph.sign />}>Lire et signer</Button>
               : <Tag tone={p.state === "expire" ? "dark" : "ok"}>{p.state === "expire" ? "À renouveler" : p.state === "signe" ? "Signé" : "Reçu"}</Tag>}
@@ -115,7 +164,7 @@ function Papers({ me }: { me: Freelancer }) {
               <div className="pad"><Pad onInk={() => setInk(true)} /></div>
               <div className="row end">
                 <button type="button" className="link" onClick={() => setSigning(null)}>Plus tard</button>
-                <Button disabled={!ink} onClick={() => { setPapers((l) => l.map((x) => (x.id === doc.id ? { ...x, state: "signe", date: TODAY } : x))); setSigning(null); notify(`${doc.title} signé. Une copie part dans votre boîte mail.`); }} icon={<Glyph.check />}>Signer</Button>
+                <Button disabled={!ink} onClick={sign} icon={<Glyph.check />}>Signer</Button>
               </div>
             </motion.div>
           </motion.div>
@@ -125,95 +174,100 @@ function Papers({ me }: { me: Freelancer }) {
   );
 }
 
+/* La facture, telle qu'elle s'imprime (window.print() + @media print sur .paper). */
+function InvoicePaper({ me, num, date, lines, state }: { me: Freelancer; num: string; date: string; lines: Line[]; state?: Bill["state"] }) {
+  const ht = lines.reduce((s, l) => s + l.qty * l.price, 0);
+  return (
+    <motion.div className="paper small-paper fl-paper" layout>
+      <div className="paper-top"><div><b>{me.first} {me.last}</b><span className="muted small">{me.spec} · SIRET {me.siret}</span><span className="muted small">{me.email} · {me.city}</span></div><div className="paper-kind"><b>Facture</b><span>{num}</span></div></div>
+      <div className="paper-parties"><div><span className="lbl">À l'attention de</span><b>Socrate Institute</b><span>Paris</span></div><div><span className="lbl">Date</span><b>{frDate(date)}</b><span>Échéance à 30 jours{state ? " · " + STATE_LABEL[state] : ""}</span></div></div>
+      <div className="fl-scroll">
+        <table className="paper-lines">
+          <thead><tr><th>Mission</th><th>Jours</th><th>Total HT</th></tr></thead>
+          <tbody>
+            <AnimatePresence>{lines.map((l) => <motion.tr key={l.label} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }}><td>{l.label}</td><td>{l.qty}</td><td>{eur2(l.qty * l.price)}</td></motion.tr>)}</AnimatePresence>
+          </tbody>
+        </table>
+      </div>
+      <div className="paper-total">
+        <div><span>Total HT</span><b>{eur2(ht)}</b></div>
+        {me.vat ? <div className="big"><span>Total TTC</span><b>{eur2(ht * 1.2)}</b></div> : <div className="big"><span>Net à payer</span><b>{eur2(ht)}</b></div>}
+      </div>
+      <p className="paper-legal">{me.vat ? "TVA 20 % incluse." : "TVA non applicable, article 293 B du CGI."} Règlement par virement à 30 jours.</p>
+    </motion.div>
+  );
+}
+
+const lineOf = (m: Mission, rate: number): Line => ({ label: `${m.title} · ${clientName(m.client)} · ${frDate(m.date)}`, qty: m.days, unit: "jour", price: rate });
+
 function Invoices({ me }: { me: Freelancer }) {
-  const { notify } = useStore();
+  const { notify, log, addBill, updateFreelancer, bills } = useStore();
+  const name = `${me.first} ${me.last}`;
+  const mine = bills.filter((b) => b.from === name && b.kind === "facture");
   const open = me.missions.filter((m) => !m.invoiced && m.date <= TODAY);
   const [pick, setPick] = useState<string[]>(open.map((m) => m.id));
-  const [sent, setSent] = useState(false);
-  const lines = open.filter((m) => pick.includes(m.id));
-  const ht = lines.reduce((s, m) => s + m.days * me.rate, 0);
-  const num = `${me.last.slice(0, 3).toUpperCase()}-2026-${String(7 + me.missions.filter((m) => m.invoiced).length).padStart(3, "0")}`;
+  const [view, setView] = useState<string | null>(null);
+  const chosen = open.filter((m) => pick.includes(m.id));
+  const num = `${me.last.slice(0, 3).toUpperCase()}-2026-${String(7 + me.missions.filter((m) => m.invoiced).length + mine.length).padStart(3, "0")}`;
+  const shown = mine.find((b) => b.id === view);
+  const print = (id: string | null) => { setView(id); setTimeout(() => window.print(), 250); };
+  const send = () => {
+    const lines = chosen.map((m) => lineOf(m, me.rate));
+    const ht = lines.reduce((s, l) => s + l.qty * l.price, 0);
+    const id = addBill({ kind: "facture", num, client: "Socrate Institute", title: `${name} · ${chosen.length > 1 ? chosen.length + " missions" : chosen[0].title}`, date: TODAY, due: DUE, lines, state: "a-regler", from: name, review: true });
+    updateFreelancer(me.id, { missions: me.missions.map((m) => (pick.includes(m.id) && open.some((o) => o.id === m.id) ? { ...m, invoiced: true } : m)) });
+    log("admin", `${name} a envoyé la facture ${num} · ${eur2(me.vat ? ht * 1.2 : ht)}`, "#admin-facturation");
+    setPick([]);
+    setView(id);
+    notify("Facture envoyée. Pauline la valide, le virement suit.");
+  };
   return (
     <>
-      <PageHead eyebrow="Vos missions validées deviennent une facture" title={<Lettrine>Mes factures</Lettrine>} />
+      <PageHead eyebrow="Vos missions validées deviennent une facture" title={<Lettrine>Mes factures</Lettrine>}>
+        {(shown || chosen.length > 0) && <Button variant="ghost" onClick={() => print(view)} icon={<Glyph.documents />}>Télécharger en PDF</Button>}
+      </PageHead>
       <div className="inv-wrap">
         <Reveal className="card">
           <h2>À facturer</h2>
-          {open.length === 0 && <p className="muted">Tout est facturé. Bravo.</p>}
+          {open.length === 0 && <p className="muted">Tout est facturé. Merci.</p>}
           {open.map((m) => (
             <label key={m.id} className={"pick" + (pick.includes(m.id) ? " on" : "")}>
-              <input type="checkbox" checked={pick.includes(m.id)} onChange={() => { setSent(false); setPick((p) => (p.includes(m.id) ? p.filter((x) => x !== m.id) : [...p, m.id])); }} />
+              <input type="checkbox" checked={pick.includes(m.id)} onChange={() => { setView(null); setPick((p) => (p.includes(m.id) ? p.filter((x) => x !== m.id) : [...p, m.id])); }} />
               <span className="pick-box"><Glyph.check /></span>
               <div><b>{m.title}</b><span className="muted">{clientName(m.client)} · {frDate(m.date)} · {m.days} j</span></div>
               <em>{eur2(m.days * me.rate)}</em>
             </label>
           ))}
-          <div className="lbl">Déjà réglées</div>
-          {me.missions.filter((m) => m.invoiced).map((m) => <div key={m.id} className="pick done"><span className="pick-box"><Glyph.check /></span><div><b>{m.title}</b><span className="muted">{frDate(m.date)}</span></div><Tag tone="ok">Payée</Tag></div>)}
+          {open.length > 0 && view && <button type="button" className="link" onClick={() => setView(null)}>Revenir à la facture en cours</button>}
+          {mine.length > 0 && <div className="lbl">Envoyées à Socrate</div>}
+          {mine.map((b) => (
+            <div key={b.id} className={"pick done fl-sent" + (view === b.id ? " on" : "")}>
+              <span className="pick-box"><Glyph.check /></span>
+              <button type="button" className="fl-open" onClick={() => setView(b.id)}><b>{b.num}</b><span className="muted">{frDate(b.date)} · {eur2(b.lines.reduce((s, l) => s + l.qty * l.price, 0))} HT</span></button>
+              <span className="fl-actions"><Tag tone={STATE_TONE[b.state]}>{STATE_LABEL[b.state]}</Tag><button type="button" className="link" onClick={() => print(b.id)}>PDF</button></span>
+            </div>
+          ))}
+          {me.missions.some((m) => m.invoiced) && <div className="lbl">Missions déjà facturées</div>}
+          {me.missions.filter((m) => m.invoiced).map((m) => <div key={m.id} className="pick done"><span className="pick-box"><Glyph.check /></span><div><b>{m.title}</b><span className="muted">{frDate(m.date)}</span></div><Tag tone="ok">Facturée</Tag></div>)}
         </Reveal>
-        <motion.div className="paper small-paper" layout>
-          <div className="paper-top"><div><b>{me.first} {me.last}</b><span className="muted small">{me.spec} · SIRET {me.siret}</span></div><div className="paper-kind"><b>Facture</b><span>{num}</span></div></div>
-          <div className="paper-parties"><div><span className="lbl">À l'attention de</span><b>Socrate Institute</b><span>Paris</span></div><div><span className="lbl">Date</span><b>{frDate(TODAY)}</b><span>Échéance à 30 jours</span></div></div>
-          <table className="paper-lines">
-            <thead><tr><th>Mission</th><th>Jours</th><th>Total HT</th></tr></thead>
-            <tbody>
-              <AnimatePresence>{lines.map((m) => <motion.tr key={m.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }}><td>{m.title}</td><td>{m.days}</td><td>{eur2(m.days * me.rate)}</td></motion.tr>)}</AnimatePresence>
-            </tbody>
-          </table>
-          <div className="paper-total">
-            <div><span>Total HT</span><b>{eur2(ht)}</b></div>
-            {me.vat ? <div className="big"><span>Total TTC</span><b>{eur2(ht * 1.2)}</b></div> : <div className="big"><span>Net à payer</span><b>{eur2(ht)}</b></div>}
-          </div>
-          <p className="paper-legal">{me.vat ? "TVA 20 % incluse." : "TVA non applicable, article 293 B du CGI."} Règlement par virement.</p>
+        <div className="fl-side">
+          {shown
+            ? <InvoicePaper me={me} num={shown.num} date={shown.date} lines={shown.lines} state={shown.state} />
+            : <InvoicePaper me={me} num={num} date={TODAY} lines={chosen.map((m) => lineOf(m, me.rate))} />}
           <div className="row end">
-            {sent ? <Tag tone="ok">Envoyée à Socrate</Tag> : <Button disabled={!lines.length} onClick={() => { setSent(true); notify("Facture envoyée. Pauline la valide, le virement suit."); }} icon={<Glyph.arrow />}>Envoyer la facture</Button>}
+            {shown
+              ? <><Tag tone="ok">Envoyée à Socrate</Tag><button type="button" className="link" onClick={() => print(shown.id)}>Télécharger en PDF</button></>
+              : <><button type="button" className="link" disabled={!chosen.length} onClick={() => print(null)}>Aperçu PDF</button><Button disabled={!chosen.length} onClick={send} icon={<Glyph.arrow />}>Envoyer la facture</Button></>}
           </div>
-        </motion.div>
+        </div>
       </div>
     </>
   );
 }
 
-/* ---------- La Socrate Academy : pour les jeunes talents du luxe ---------- */
-const TIPS = [
-  { t: "Le CV qui entre chez une Maison", d: "Une page, sobre, un mot sur la Maison qui vous attire et pourquoi. Le luxe lit d'abord la retenue.", tag: "CV" },
-  { t: "Préparer un entretien en boutique", d: "Visitez la boutique avant. Notez l'accueil, le geste, le silence. On vous le demandera.", tag: "Entretien" },
-  { t: "Dire « Maison », jamais « marque »", d: "Le vocabulaire est le premier signe d'appartenance. Le glossaire Socrate en donne cinquante.", tag: "Codes" },
-  { t: "Suivre l'actualité en dix minutes", d: "Chaque lundi, trois faits du luxe résumés par l'équipe, avec la source.", tag: "Veille" },
-];
-const NEWS = [
-  { t: "Les ventes de seconde main certifiée progressent encore", s: "Veille Socrate · semaine 49" },
-  { t: "Les Maisons ouvrent leurs ateliers au public pour les fêtes", s: "Veille Socrate · semaine 49" },
-  { t: "Le retour du service sur rendez-vous en boutique", s: "Veille Socrate · semaine 48" },
-];
+/* ---------- La Socrate Academy : pour les jeunes talents du luxe (voir Academy.tsx) ---------- */
 function Academy() {
-  const { notify } = useStore();
-  const [cv, setCv] = useState({ name: "Jade Bonnet", house: "Une Maison de joaillerie", why: "Le geste de l'artisan et la transmission." });
-  return (
-    <>
-      <PageHead eyebrow="Pour les jeunes talents du luxe" title={<Lettrine>Socrate Academy</Lettrine>} />
-      <div className="academy">
-        {TIPS.map((x, i) => (
-          <Reveal key={x.t} delay={i * 0.06} className="card tip"><Tag tone="latte">{x.tag}</Tag><b>{x.t}</b><span className="muted">{x.d}</span></Reveal>
-        ))}
-      </div>
-      <div className="grid-2">
-        <Reveal className="card">
-          <h2>Mon CV en une page</h2>
-          <p className="muted small">Remplissez trois lignes, la mise en page est faite à la charte.</p>
-          <label className="mini-field">Nom<input value={cv.name} onChange={(e) => setCv({ ...cv, name: e.target.value })} /></label>
-          <label className="mini-field">La Maison qui m'attire<input value={cv.house} onChange={(e) => setCv({ ...cv, house: e.target.value })} /></label>
-          <label className="mini-field">Pourquoi, en une phrase<input value={cv.why} onChange={(e) => setCv({ ...cv, why: e.target.value })} /></label>
-          <div className="cv-preview"><b>{cv.name}</b><span className="eyebrow">{cv.house}</span><em>« {cv.why} »</em></div>
-          <Button variant="ghost" onClick={() => notify("Votre CV est prêt à être téléchargé en PDF.")} icon={<Glyph.arrow />}>Télécharger</Button>
-        </Reveal>
-        <Reveal className="card" delay={0.1}>
-          <h2>L'actualité du luxe</h2>
-          <ul className="feed">{NEWS.map((n) => <li key={n.t}><i className="dot ok" /><div><b>{n.t}</b><span>{n.s}</span></div></li>)}</ul>
-        </Reveal>
-      </div>
-    </>
-  );
+  return <AcademySpace />;
 }
 
 function Kit() {

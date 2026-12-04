@@ -79,7 +79,7 @@ const MAILS: Mail[] = [
         <div className="m-ill"><Column /></div>
         <h1><Lettrine>Bienvenue</Lettrine> chez Socrate</h1>
         <p>Pauline vous confie <b>Culture Luxe</b> à Madrid. Votre kit vous attend : supports, déroulé minute par minute, quiz prêts à lancer.</p>
-        <a className="m-cta" href="#admin-formateurs">Ouvrir mon kit</a>
+        <a className="m-cta" href="#formateur-kit">Ouvrir mon kit</a>
         <p className="m-small">Knowledge is Power.</p>
       </>
     ),

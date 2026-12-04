@@ -1,15 +1,31 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { MAISONS, type Doc, type Maison, type Participant, type Status } from "./data";
+import { BILLS, FREELANCERS, type Bill, type Freelancer } from "./office";
+
+/* Fil commun : chaque action d'un espace laisse une trace visible dans les autres
+   (une facture envoyée par un trainer arrive dans la facturation admin, etc.). */
+export interface Activity { id: string; at: number; space: "admin" | "maison" | "participant" | "formateur" | "stagiaire"; text: string; href?: string }
+export interface Signature { id: string; at: number; name: string; session: string; maison?: string; role: "participant" | "formateur" }
 
 // Démo : état partagé entre les espaces (ce qu'une Maison ajoute apparaît chez Socrate),
 // gardé dans le navigateur de la personne qui regarde. Un vrai back-end remplacera ce fichier.
 
-const KEY = "socrate-demo-v1";
+const KEY = "socrate-demo-v2";
+
+const fresh = (): Omit<State, "toast"> => ({
+  maisons: structuredClone(MAISONS), logos: {},
+  bills: structuredClone(BILLS), freelancers: structuredClone(FREELANCERS),
+  signatures: [], activity: [],
+});
 
 interface State {
   maisons: Maison[];
   logos: Record<string, string>; // id maison -> data URL du logo importé
   toast: string | null;
+  bills: Bill[];
+  freelancers: Freelancer[];
+  signatures: Signature[];
+  activity: Activity[];
 }
 
 interface Api extends State {
@@ -21,6 +37,13 @@ interface Api extends State {
   setLogo: (mid: string, url: string | null) => void;
   addDoc: (mid: string, d: Omit<Doc, "id">, programme?: Partial<Maison["programme"]>) => void;
   notify: (t: string) => void;
+  /* Interconnexion */
+  addBill: (b: Omit<Bill, "id">) => string;
+  updateBill: (id: string, patch: Partial<Bill>) => void;
+  addFreelancer: (f: Freelancer) => void;
+  updateFreelancer: (id: string, patch: Partial<Freelancer>) => void;
+  addSignature: (s: Omit<Signature, "id" | "at">) => void;
+  log: (space: Activity["space"], text: string, href?: string) => void;
   reset: () => void;
 }
 
@@ -29,9 +52,9 @@ const Ctx = createContext<Api>(null as any);
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...JSON.parse(raw), toast: null };
+    if (raw) return { ...fresh(), ...JSON.parse(raw), toast: null };
   } catch {}
-  return { maisons: structuredClone(MAISONS), logos: {}, toast: null };
+  return { ...fresh(), toast: null };
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -39,9 +62,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ maisons: st.maisons, logos: st.logos }));
+      const { toast: _t, ...keep } = st;
+      localStorage.setItem(KEY, JSON.stringify(keep));
     } catch {}
-  }, [st.maisons, st.logos]);
+  }, [st.maisons, st.logos, st.bills, st.freelancers, st.signatures, st.activity]);
 
   useEffect(() => {
     if (!st.toast) return;
@@ -86,7 +110,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           docs: [{ ...d, id: "d" + Date.now() }, ...m.docs.filter((x) => !(d.kind === "devis" && x.kind === "devis" && x.state === "a-signer"))],
         })),
       notify: (t) => setSt((s) => ({ ...s, toast: t })),
-      reset: () => setSt({ maisons: structuredClone(MAISONS), logos: {}, toast: "Démo réinitialisée" }),
+      addBill: (b) => {
+        const id = "b" + Date.now() + Math.random().toString(36).slice(2, 5);
+        setSt((s) => ({ ...s, bills: [{ ...b, id } as Bill, ...s.bills] }));
+        return id;
+      },
+      updateBill: (id, patch) => setSt((s) => ({ ...s, bills: s.bills.map((b) => (b.id === id ? { ...b, ...patch } : b)) })),
+      addFreelancer: (f) => setSt((s) => ({ ...s, freelancers: [...s.freelancers.filter((x) => x.id !== f.id), f] })),
+      updateFreelancer: (id, patch) => setSt((s) => ({ ...s, freelancers: s.freelancers.map((f) => (f.id === id ? { ...f, ...patch } : f)) })),
+      addSignature: (sg) => setSt((s) => ({ ...s, signatures: [{ ...sg, id: "s" + Date.now(), at: Date.now() }, ...s.signatures] })),
+      log: (space, text, href) =>
+        setSt((s) => ({ ...s, activity: [{ id: "a" + Date.now() + Math.random().toString(36).slice(2, 5), at: Date.now(), space, text, href }, ...s.activity].slice(0, 80) })),
+      reset: () => {
+        try { ["socrate-maison2-v1", "socrate-quiz2-v1", "socrate-academy-v1", "socrate-elearning-elegance", "socrate-carnet"].forEach((k) => localStorage.removeItem(k)); } catch {}
+        setSt({ ...fresh(), toast: "Démo réinitialisée" });
+      },
     };
   }, [st]);
 

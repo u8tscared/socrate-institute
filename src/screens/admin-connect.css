@@ -1,0 +1,51 @@
+/* Espace admin interconnecté : fil d'activité, pipeline depuis les devis, émargements, mobile. */
+
+/* La colonne principale ne doit jamais s'élargir à la taille de son contenu le plus large. */
+.shell > .main { min-width: 0; }
+
+/* ---------- Fil d'activité ---------- */
+.actfeed ul { list-style: none; margin: 0; padding: 0; }
+.actfeed li { border-bottom: 1px solid var(--line); }
+.actfeed li:last-child { border-bottom: 0; }
+.actfeed li > a, .actfeed li > div { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: baseline; gap: 14px; padding: 13px 0; color: inherit; text-decoration: none; }
+.actfeed li > a { transition: background-color .5s var(--ease), padding .5s var(--ease); border-radius: 12px; }
+.actfeed li > a:hover { background: var(--warm); padding-left: 10px; padding-right: 10px; }
+.actfeed-space { justify-self: start; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line-2); }
+.actfeed-space.admin { background: var(--ink); color: var(--sand); border-color: var(--ink); }
+.actfeed-space.maison { background: var(--clatte); border-color: var(--clatte); color: var(--ink); }
+.actfeed-space.participant { background: var(--latte); border-color: var(--latte); color: var(--ink); }
+.actfeed-text { min-width: 0; overflow-wrap: anywhere; }
+.actfeed time { font-size: 12px; white-space: nowrap; }
+.actfeed-empty { margin: 6px 0 0; }
+.section.actfeed-card { margin-top: 28px; }
+
+/* ---------- Pipeline : colonnes nourries par les devis ---------- */
+.main .kanban { grid-template-columns: repeat(5, minmax(158px, 1fr)); gap: 12px; }
+.main .kcol { padding: 10px; }
+.deal a.deal-link { color: inherit; text-decoration: none; display: grid; gap: 2px; }
+.deal .deal-num { font-size: 11px; letter-spacing: .08em; color: var(--ink-3); }
+.kcol-sum { display: block; padding: 0 8px 4px; font-size: 12px; color: var(--ink-2); }
+.deal-add { display: grid; place-items: center; min-height: 64px; border: 1px dashed var(--line-2); border-radius: 18px; font-size: 13px; color: var(--ink-2); background: none; cursor: pointer; transition: border-color .4s var(--ease), color .4s var(--ease); }
+.deal-add:hover { border-color: var(--ink); color: var(--ink); }
+
+/* ---------- Qualiopi : émargements signés ---------- */
+.sig-list { list-style: none; margin: 0; padding: 0; }
+.sig-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.sig-list li:last-child { border-bottom: 0; }
+.sig-list li > div { display: grid; min-width: 0; }
+.sig-list li > div span { font-size: 13px; color: var(--ink-2); }
+.sig-list time { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+
+/* ---------- Factures : relance ---------- */
+.bill-relance { font-size: 13px; color: var(--ink-2); margin: 0 0 12px; }
+
+/* ---------- Téléphone ---------- */
+@media (max-width: 680px) {
+  .page-actions { flex-wrap: wrap; }
+  .page-actions .btn { max-width: 100%; }
+  .main .kanban { grid-template-columns: repeat(5, minmax(230px, 78vw)); scroll-snap-type: x mandatory; }
+  .main .kcol { scroll-snap-align: start; min-height: 0; }
+  .actfeed li > a, .actfeed li > div { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+  .actfeed-space { grid-column: 1 / -1; }
+  .main .offers { grid-template-columns: 1fr; }
+}

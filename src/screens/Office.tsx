@@ -3,18 +3,17 @@ import { useMemo, useRef, useState } from "react";
 import { Lettrine, Wordmark } from "../components/Brand";
 import { Balance, Column, Glyph, Quill } from "../components/Illus";
 import { PageHead } from "../components/Shell";
-import { Avatar, Button, Modal, Reveal, Tabs, Tag, ease } from "../components/UI";
+import { Avatar, Button, Field, Modal, Reveal, Tabs, Tag, ease } from "../components/UI";
 import {
-  BILLS, BILL_LABEL, CLIENTS, FREELANCERS, STATE_LABEL, STATE_TONE, clientName, eur, eur2, findClient, frDate, guessName, total,
+  BILL_LABEL, CLIENTS, STATE_LABEL, STATE_TONE, clientName, eur, eur2, findClient, frDate, guessName, total,
   type Bill, type Freelancer,
 } from "../lib/office";
 import { go } from "../lib/router";
 import { useStore } from "../lib/store";
+import { TODAY, useBillActions, type BillX } from "./admin-connect";
 
 /* La gestion du cabinet : devis et factures, contacts des Maisons, trainers et stagiaires. */
 
-const TODAY = "2026-12-04";
-const addDays = (iso: string, n: number) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 
 /* ---------- La page d'un devis ou d'une facture, à la charte ---------- */
 export function BillPaper({ b, to }: { b: Bill; to?: { name: string; group?: string; city?: string } }) {
@@ -69,10 +68,11 @@ const FILTERS = [
 ] as const;
 
 export function Billing() {
-  const { notify } = useStore();
-  const [bills, setBills] = useState<Bill[]>(BILLS);
+  const { bills } = useStore();
+  const act = useBillActions();
   const [f, setF] = useState<(typeof FILTERS)[number]["id"]>("tout");
-  const [open, setOpen] = useState<Bill | null>(null);
+  const [openId, setOpenId] = useState<string | null>(() => { try { const v = localStorage.getItem("socrate-bill"); localStorage.removeItem("socrate-bill"); return v; } catch { return null; } });
+  const open = (bills.find((b) => b.id === openId) ?? null) as BillX | null;
   const [syncing, setSyncing] = useState(false);
 
   const list = bills.filter((b) =>
@@ -82,26 +82,17 @@ export function Billing() {
   const paid = factures.filter((b) => b.state === "regle").reduce((s, b) => s + total(b), 0);
   const late = bills.filter((b) => b.state === "en-retard").reduce((s, b) => s + total(b), 0);
   const pending = bills.filter((b) => b.kind === "devis" && b.state === "envoye").reduce((s, b) => s + total(b), 0);
-  const unsynced = factures.filter((b) => !b.synced).length;
+  const unsynced = factures.filter((b) => !b.synced);
 
-  const upd = (id: string, p: Partial<Bill>) => { setBills((l) => l.map((b) => (b.id === id ? { ...b, ...p } : b))); setOpen((o) => (o && o.id === id ? { ...o, ...p } : o)); };
-  const toInvoice = (d: Bill) => {
-    const n = bills.filter((b) => b.num.startsWith("F-2027")).length + 12;
-    const inv: Bill = { ...d, id: "n" + Date.now(), kind: "facture", num: `F-2027-0${n}`, date: TODAY, due: addDays(TODAY, 30), state: "a-regler", from: d.num, synced: false, title: d.title };
-    setBills((l) => [inv, ...l]);
-    upd(d.id, { state: "signe" });
-    setOpen(inv);
-    notify(`Facture ${inv.num} créée à partir du devis ${d.num}.`);
-  };
   const sync = () => {
     setSyncing(true);
-    setTimeout(() => { setBills((l) => l.map((b) => (b.kind !== "devis" ? { ...b, synced: true } : b))); setSyncing(false); notify("Factures envoyées à la comptabilité."); }, 1800);
+    setTimeout(() => { act.sync(unsynced); setSyncing(false); }, 1800);
   };
 
   return (
     <>
       <PageHead eyebrow="Devis, acomptes, factures, avoirs" title={<Lettrine>Facturation</Lettrine>}>
-        <Button variant="ghost" onClick={sync} disabled={syncing || !unsynced} icon={<Glyph.upload />}>{syncing ? "Envoi…" : unsynced ? `Envoyer ${unsynced} à la compta` : "Compta à jour"}</Button>
+        <Button variant="ghost" onClick={sync} disabled={syncing || !unsynced.length} icon={<Glyph.upload />}>{syncing ? "Envoi…" : unsynced.length ? `Envoyer ${unsynced.length} à la compta` : "Compta à jour"}</Button>
         <Button onClick={() => go("admin", "proposition")} icon={<Glyph.plus />}>Nouveau devis</Button>
       </PageHead>
       <div className="kpis">
@@ -116,7 +107,7 @@ export function Billing() {
           <div className="ledger-head"><span>Numéro</span><span>Maison</span><span>Objet</span><span>Date</span><span>Montant HT</span><span>État</span></div>
           <AnimatePresence mode="popLayout">
             {list.map((b) => (
-              <motion.button layout key={b.id} type="button" className={"ledger-row" + (b.kind === "avoir" ? " neg" : "")} onClick={() => setOpen(b)}
+              <motion.button layout key={b.id} type="button" className={"ledger-row" + (b.kind === "avoir" ? " neg" : "")} onClick={() => setOpenId(b.id)}
                 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.5, ease }}>
                 <span className="ledger-num"><i className={"kind-dot " + b.kind} />{b.num}</span>
                 <span>{clientName(b.client)}</span>
@@ -131,7 +122,7 @@ export function Billing() {
       </LayoutGroup>
       <p className="muted small">Le point à droite indique si la facture est passée en comptabilité. Avec Pennylane, l'envoi se fait tout seul.</p>
 
-      <Modal open={!!open} onClose={() => setOpen(null)} label="Document">
+      <Modal open={!!open} onClose={() => setOpenId(null)} label="Document">
         {open && (
           <div className="bill-modal">
             <BillPaper b={open} />
@@ -139,12 +130,14 @@ export function Billing() {
               <div className="eyebrow">{BILL_LABEL[open.kind]} · {STATE_LABEL[open.state]}</div>
               <h2>{clientName(open.client)}</h2>
               <Timeline b={open} />
+              {open.relance && <p className="bill-relance">Relancée le {frDate(open.relance)}.</p>}
               <div className="bill-actions">
-                {open.kind === "devis" && open.state === "brouillon" && <Button onClick={() => { upd(open.id, { state: "envoye" }); notify(`Devis ${open.num} envoyé à ${clientName(open.client)}.`); }} icon={<Glyph.mail />}>Envoyer à la Maison</Button>}
-                {open.kind === "devis" && open.state === "envoye" && <Button variant="ghost" onClick={() => { upd(open.id, { state: "signe" }); notify(`${clientName(open.client)} a signé le devis.`); }} icon={<Glyph.sign />}>Simuler la signature</Button>}
-                {open.kind === "devis" && open.state === "signe" && <Button onClick={() => toInvoice(open)} icon={<Glyph.arrow />}>Créer la facture</Button>}
-                {(open.state === "a-regler" || open.state === "en-retard") && <Button variant="ghost" onClick={() => notify(`Relance envoyée pour ${open.num}.`)} icon={<Glyph.mail />}>Relancer</Button>}
-                {(open.state === "a-regler" || open.state === "en-retard") && <Button onClick={() => { upd(open.id, { state: "regle" }); notify(`${open.num} marquée comme réglée.`); }} icon={<Glyph.check />}>Paiement reçu</Button>}
+                {open.kind === "devis" && open.state === "brouillon" && <Button onClick={() => act.send(open)} icon={<Glyph.mail />}>Envoyer à la Maison</Button>}
+                {open.kind === "devis" && open.state === "envoye" && <Button variant="ghost" onClick={() => act.remind(open)} icon={<Glyph.mail />}>Relancer</Button>}
+                {open.kind === "devis" && open.state === "envoye" && <Button variant="ghost" onClick={() => act.sign(open)} icon={<Glyph.sign />}>Simuler la signature</Button>}
+                {open.kind === "devis" && open.state === "signe" && !bills.some((x) => x.from === open.num) && <Button onClick={() => setOpenId(act.invoice(open))} icon={<Glyph.arrow />}>Créer la facture</Button>}
+                {(open.state === "a-regler" || open.state === "en-retard") && <Button variant="ghost" onClick={() => act.remind(open)} icon={<Glyph.mail />}>Relancer</Button>}
+                {(open.state === "a-regler" || open.state === "en-retard") && <Button onClick={() => act.paid(open)} icon={<Glyph.check />}>Paiement reçu</Button>}
                 <button type="button" className="link" onClick={() => window.print()}>Imprimer ou PDF</button>
               </div>
             </aside>
@@ -174,7 +167,7 @@ export function Timeline({ b }: { b: Bill }) {
 const SAMPLE = "camille.martin@maison-verlaine.com\njulie.robert@maison-verlaine.com\nines.morel@celeste-paris.com\njames.hart@hartwell.co.uk\nlucia.ortega@duras.com\nmarie.dubois@lysandre.fr\nantoine.perrin@maison-nouvelle.com";
 
 export function Contacts() {
-  const { notify } = useStore();
+  const { notify, log } = useStore();
   const [text, setText] = useState("");
   const [added, setAdded] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -193,6 +186,7 @@ export function Contacts() {
     if (!f) return;
     if (/\.xlsx?$/i.test(f.name)) { notify("Pour la démo, enregistre l'Excel en CSV. La version finale lit l'Excel directement."); return; }
     setText(await f.text()); setAdded(false);
+    log("admin", `Fichier « ${f.name} » déposé dans les contacts`, "#admin-contacts");
   };
 
   return (
@@ -229,7 +223,7 @@ export function Contacts() {
           </LayoutGroup>
           {emails.length > 0 && (
             <div className="row end">
-              {added ? <Tag tone="ok">Ajoutés et invités</Tag> : <Button onClick={() => { setAdded(true); notify(`${emails.length} personnes ajoutées. Les doublons ont été ignorés.`); }} icon={<Glyph.check />}>Ajouter {emails.length} personnes</Button>}
+              {added ? <Tag tone="ok">Ajoutés et invités</Tag> : <Button onClick={() => { setAdded(true); log("admin", `${emails.length} contact${emails.length > 1 ? "s" : ""} importé${emails.length > 1 ? "s" : ""}, rangé${emails.length > 1 ? "s" : ""} dans ${groups.length} Maison${groups.length > 1 ? "s" : ""}${groups.some(([, g]) => !g.known) ? " (dont " + groups.filter(([, g]) => !g.known).length + " à créer)" : ""}`, "#admin-contacts"); notify(`${emails.length} personnes ajoutées. Les doublons ont été ignorés.`); }} icon={<Glyph.check />}>Ajouter {emails.length} personnes</Button>}
             </div>
           )}
         </div>
@@ -250,20 +244,59 @@ export function Contacts() {
 const PAPER_TONE = { signe: "ok", recu: "ok", "a-signer": "wait", expire: "dark" } as const;
 const PAPER_LABEL = { signe: "Signé", recu: "Reçu", "a-signer": "À signer", expire: "Expiré" };
 
+const BLANK = { first: "", last: "", email: "", city: "Paris", spec: "", rate: "" };
+
 export function Team() {
-  const { notify } = useStore();
+  const { freelancers, addFreelancer, updateFreelancer, log, notify } = useStore();
   const [role, setRole] = useState<"trainer" | "stagiaire">("trainer");
-  const [sel, setSel] = useState<Freelancer | null>(null);
-  const list = FREELANCERS.filter((f) => f.role === role);
+  const [selId, setSelId] = useState<string | null>(null);
+  const sel = freelancers.find((f) => f.id === selId) ?? null;
+  const [inv, setInv] = useState<null | typeof BLANK>(null);
+  const list = freelancers.filter((f) => f.role === role);
   const missing = (f: Freelancer) => f.papers.filter((p) => p.state === "a-signer" || p.state === "expire").length;
   const toBill = (f: Freelancer) => f.missions.filter((m) => !m.invoiced && m.date <= TODAY).reduce((s, m) => s + m.days * f.rate, 0);
+  const space = role === "trainer" ? "formateur" : "stagiaire";
+
+  const invite = () => {
+    if (!inv) return;
+    const id = "f" + Date.now();
+    const t = role === "trainer";
+    const f: Freelancer = {
+      id, role, first: inv.first.trim(), last: inv.last.trim(), email: inv.email.trim(), city: inv.city.trim() || "Paris",
+      spec: inv.spec.trim() || (t ? "Culture Luxe" : "Ingénierie pédagogique"), rate: +inv.rate || (t ? 950 : 160),
+      siret: "À renseigner", vat: false, since: "déc. 2026",
+      papers: [
+        { id: "p1", title: t ? "Contrat de prestation" : "Contrat de prestation freelance", kind: "contrat", state: "a-signer" },
+        { id: "p2", title: "Accord de confidentialité", kind: "nda", state: "a-signer" },
+        t ? { id: "p3", title: "Charte pédagogique Socrate", kind: "charte", state: "a-signer" } : { id: "p3", title: "Avis de situation SIRENE", kind: "kbis", state: "a-signer" },
+      ],
+      missions: [],
+    };
+    addFreelancer(f);
+    log("admin", `${f.first} ${f.last} invité·e comme ${t ? "trainer" : "stagiaire"} : contrat, confidentialité et ${t ? "charte" : "SIRENE"} à signer`, "#admin-equipe");
+    log(space, `Invitation reçue par ${f.first} ${f.last}`, "#" + space);
+    notify(`Invitation envoyée à ${f.first}. Ses documents sont à signer en ligne.`);
+    setInv(null);
+  };
+
+  const chase = (f: Freelancer, pid: string) => {
+    const p = f.papers.find((x) => x.id === pid);
+    if (!p) return;
+    const update = p.state === "expire";
+    updateFreelancer(f.id, { papers: f.papers.map((x) => (x.id === pid ? { ...x, state: "a-signer", date: undefined, until: undefined } : x)) });
+    log("admin", `${update ? "Mise à jour demandée" : "Rappel de signature envoyé"} à ${f.first} ${f.last} : ${p.title}`, "#admin-equipe");
+    log(f.role === "trainer" ? "formateur" : "stagiaire", `${p.title} : ${update ? "nouvelle version demandée par Socrate" : "rappel de signature"}`, "#" + (f.role === "trainer" ? "formateur" : "stagiaire"));
+    notify(update ? "Demande de mise à jour envoyée." : "Rappel de signature envoyé.");
+  };
+
+  const ok = !!inv && inv.first.trim() && inv.last.trim() && /@.+\./.test(inv.email);
   return (
     <>
       <PageHead eyebrow="Trainers associés et stagiaires freelances" title={<Lettrine>L'équipe</Lettrine>}>
-        <Button variant="ghost" onClick={() => go(role === "trainer" ? "formateur" : "stagiaire")} icon={<Glyph.eye />}>Voir son espace</Button>
-        <Button onClick={() => notify("Invitation envoyée : contrat, confidentialité et charte sont à signer en ligne.")} icon={<Glyph.plus />}>Inviter</Button>
+        <Button variant="ghost" onClick={() => go(space)} icon={<Glyph.eye />}>Voir son espace</Button>
+        <Button onClick={() => setInv({ ...BLANK })} icon={<Glyph.plus />}>Inviter</Button>
       </PageHead>
-      <div className="fam-tabs"><Tabs layoutId="team-r" value={role} onChange={(v) => { setRole(v); setSel(null); }} items={[{ id: "trainer", label: "Trainers" }, { id: "stagiaire", label: "Stagiaires" }]} /></div>
+      <div className="fam-tabs"><Tabs layoutId="team-r" value={role} onChange={(v) => { setRole(v); setSelId(null); }} items={[{ id: "trainer", label: "Trainers" }, { id: "stagiaire", label: "Stagiaires" }]} /></div>
       <div className="team">
         {list.map((f, i) => (
           <Reveal key={f.id} delay={i * 0.06} className="card person">
@@ -278,11 +311,11 @@ export function Team() {
               <span><em>{f.missions.filter((m) => m.date > TODAY).length}</em> à venir</span>
               <span><em>{eur(toBill(f))}</em> à facturer</span>
             </div>
-            <button type="button" className="link" onClick={() => setSel(f)}>Ouvrir le dossier</button>
+            <button type="button" className="link" onClick={() => setSelId(f.id)}>Ouvrir le dossier</button>
           </Reveal>
         ))}
       </div>
-      <Modal open={!!sel} onClose={() => setSel(null)} label="Dossier">
+      <Modal open={!!sel} onClose={() => setSelId(null)} label="Dossier">
         {sel && (
           <div className="dossier">
             <div className="row"><Avatar first={sel.first} last={sel.last} /><div><h2>{sel.first} {sel.last}</h2><span className="muted">{sel.spec} · SIRET {sel.siret} · depuis {sel.since}</span></div></div>
@@ -290,16 +323,37 @@ export function Team() {
             <ul className="paper-list">
               {sel.papers.map((p) => (
                 <li key={p.id}><Glyph.documents /><div><b>{p.title}</b><span>{p.date ? "Signé le " + frDate(p.date) : p.until ? "Valable jusqu'au " + frDate(p.until) : "En attente"}</span></div><Tag tone={PAPER_TONE[p.state]}>{PAPER_LABEL[p.state]}</Tag>
-                  {p.state !== "signe" && p.state !== "recu" && <button type="button" className="link" onClick={() => notify(p.state === "expire" ? "Demande de mise à jour envoyée." : "Rappel de signature envoyé.")}>Relancer</button>}</li>
+                  {p.state !== "signe" && p.state !== "recu" && <button type="button" className="link" onClick={() => chase(sel, p.id)}>{p.state === "expire" ? "Demander la mise à jour" : "Relancer"}</button>}</li>
               ))}
             </ul>
             <div className="lbl">Missions</div>
-            <ul className="paper-list">
-              {sel.missions.map((m) => (
-                <li key={m.id}><Glyph.sessions /><div><b>{m.title}</b><span>{clientName(m.client)} · {frDate(m.date)} · {m.days} j</span></div><Tag tone={m.invoiced ? "ok" : m.date > TODAY ? "neutral" : "wait"}>{m.invoiced ? "Facturée" : m.date > TODAY ? "À venir" : "À facturer"}</Tag></li>
-              ))}
-            </ul>
+            {sel.missions.length ? (
+              <ul className="paper-list">
+                {sel.missions.map((m) => (
+                  <li key={m.id}><Glyph.sessions /><div><b>{m.title}</b><span>{clientName(m.client)} · {frDate(m.date)} · {m.days} j</span></div><Tag tone={m.invoiced ? "ok" : m.date > TODAY ? "neutral" : "wait"}>{m.invoiced ? "Facturée" : m.date > TODAY ? "À venir" : "À facturer"}</Tag></li>
+                ))}
+              </ul>
+            ) : <p className="muted small">Aucune mission confiée pour l'instant.</p>}
           </div>
+        )}
+      </Modal>
+      <Modal open={!!inv} onClose={() => setInv(null)} label={role === "trainer" ? "Inviter un trainer" : "Inviter un stagiaire"}>
+        {inv && (
+          <form className="modal-form" onSubmit={(e) => { e.preventDefault(); if (ok) invite(); }}>
+            <h2><Lettrine>Inviter</Lettrine> {role === "trainer" ? "un trainer" : "un stagiaire"}</h2>
+            <p className="muted">Il ou elle reçoit un lien vers son espace : contrat, confidentialité et {role === "trainer" ? "charte" : "avis SIRENE"} à signer en ligne.</p>
+            <div className="two">
+              <Field id="inv-f" label="Prénom" value={inv.first} onChange={(v) => setInv({ ...inv, first: v })} autoFocus />
+              <Field id="inv-l" label="Nom" value={inv.last} onChange={(v) => setInv({ ...inv, last: v })} />
+            </div>
+            <Field id="inv-e" label="E-mail" type="email" value={inv.email} onChange={(v) => setInv({ ...inv, email: v })} />
+            <Field id="inv-s" label={role === "trainer" ? "Spécialité" : "Mission principale"} value={inv.spec} onChange={(v) => setInv({ ...inv, spec: v })} />
+            <div className="two">
+              <Field id="inv-c" label="Ville" value={inv.city} onChange={(v) => setInv({ ...inv, city: v })} />
+              <Field id="inv-r" label="Tarif journalier (€)" type="number" value={inv.rate} onChange={(v) => setInv({ ...inv, rate: v })} />
+            </div>
+            <div className="row end"><button type="button" className="link" onClick={() => setInv(null)}>Annuler</button><Button type="submit" disabled={!ok} icon={<Glyph.arrow />}>Envoyer l'invitation</Button></div>
+          </form>
         )}
       </Modal>
     </>
