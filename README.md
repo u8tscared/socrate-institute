@@ -38,5 +38,5 @@ Le dépôt est public : toutes les Maisons, personnes et montants sont **fictifs
 ```
 npm install
 npm run dev      # développement
-npm run build    # version statique dans dist/
+npm run build    # version statique dans docs/ (servie par GitHub Pages)
 ```
