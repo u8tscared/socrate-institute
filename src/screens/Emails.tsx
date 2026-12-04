@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Lettrine, MaisonMark, Seal, Wordmark } from "../components/Brand";
 import { CalendarArch, Chandelier, Column, Envelope, Laurel, Quill } from "../components/Illus";
-import { Tabs, ease } from "../components/UI";
+import { ease } from "../components/UI";
 import { go } from "../lib/router";
 import { useStore } from "../lib/store";
 
@@ -90,7 +90,6 @@ export default function Emails({ tab }: { tab: string }) {
   const { maison } = useStore();
   const m = maison("verlaine");
   const cur = MAILS.find((x) => x.id === tab) ?? MAILS[0];
-  const [view, setView] = useState<"desktop" | "mobile">("desktop");
   return (
     <div className="emails">
       <aside className="mail-list">
@@ -107,9 +106,8 @@ export default function Emails({ tab }: { tab: string }) {
       <main className="mail-main">
         <div className="mail-bar">
           <div><span className="muted">De</span> Socrate Institute <span className="muted">· à</span> {cur.who}<div className="mail-subj">{cur.subject}</div></div>
-          <Tabs layoutId="mailview" value={view} onChange={(v) => setView(v as "desktop" | "mobile")} items={[{ id: "desktop", label: "Ordinateur" }, { id: "mobile", label: "Téléphone" }]} />
         </div>
-        <motion.div className={"mail-canvas " + view} layout transition={{ duration: 0.7, ease }}>
+        <motion.div className="mail-canvas">
           <AnimatePresence mode="wait">
             <motion.div key={cur.id} className="mail-doc" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.8, ease }}>
               <div className="m-head"><Wordmark width={104} /></div>

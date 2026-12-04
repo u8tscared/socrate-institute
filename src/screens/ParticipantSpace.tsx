@@ -18,41 +18,33 @@ const TABS = [
 export default function ParticipantSpace({ tab }: { tab: string }) {
   return (
     <div className="pspace">
-      <div className="phone-frame">
-        <header className="p-top">
-          <Wordmark width={92} />
-          <span className="avatar dark">CM</span>
-        </header>
-        <div className="p-body">
-          <AnimatePresence mode="wait">
-            <motion.div key={tab} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.6, ease }}>
-              {tab === "" && <Today />}
-              {tab === "quiz" && <Quiz />}
-              {tab === "classement" && <Ranking />}
-              {tab === "documents" && <Docs />}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-        <nav className="p-tabs" aria-label="Navigation participant">
-          {TABS.map((t) => {
-            const Icon = Glyph[t.icon];
-            const on = tab === t.id;
-            return (
-              <a key={t.id} href={"#participant" + (t.id ? "-" + t.id : "")} className={"p-tab" + (on ? " on" : "")} aria-current={on ? "page" : undefined}>
-                {on && <motion.span layoutId="ptab" className="p-tab-pill" transition={{ duration: 0.5, ease }} />}
-                <Icon />
-                <span>{t.label}</span>
-              </a>
-            );
-          })}
-        </nav>
-      </div>
-      <aside className="p-aside">
-        <div className="eyebrow">Espace participant</div>
-        <h2><Lettrine>Pensé</Lettrine> pour le téléphone</h2>
-        <p className="muted">Camille l'ouvre en boutique, dans le métro, et pendant la journée de formation pour les quiz en direct. Sur ordinateur, la même interface s'affiche en colonne.</p>
-        <a className="link" href="#onboarding">Revoir l'onboarding de Camille</a>
-      </aside>
+      <header className="p-top">
+        <a href="#" aria-label="Sommaire de la démo"><Wordmark width={104} /></a>
+        <div className="p-me"><span className="p-me-txt"><b>Camille Martin</b><span>Maison Verlaine · Culture Luxe</span></span><span className="avatar dark">CM</span></div>
+      </header>
+      <nav className="p-tabs" aria-label="Navigation participant">
+        {TABS.map((t) => {
+          const Icon = Glyph[t.icon];
+          const on = tab === t.id;
+          return (
+            <a key={t.id} href={"#participant" + (t.id ? "-" + t.id : "")} className={"p-tab" + (on ? " on" : "")} aria-current={on ? "page" : undefined}>
+              {on && <motion.span layoutId="ptab" className="p-tab-pill" transition={{ duration: 0.5, ease }} />}
+              <Icon />
+              <span>{t.label}</span>
+            </a>
+          );
+        })}
+      </nav>
+      <main className="p-body">
+        <AnimatePresence mode="wait">
+          <motion.div key={tab} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.6, ease }}>
+            {tab === "" && <Today />}
+            {tab === "quiz" && <Quiz />}
+            {tab === "classement" && <Ranking />}
+            {tab === "documents" && <Docs />}
+          </motion.div>
+        </AnimatePresence>
+      </main>
     </div>
   );
 }
@@ -63,8 +55,8 @@ function Today() {
   const me = m.participants.find((p) => p.id === "p1");
   const present = me?.status !== "absent";
   return (
-    <div className="p-stack">
-      <div>
+    <div className="p-stack p-today">
+      <div className="p-hello">
         <div className="eyebrow">Jeudi 21 janvier</div>
         <h1 className="p-h1"><Lettrine>Bonjour</Lettrine> Camille</h1>
       </div>
@@ -118,7 +110,7 @@ function Quiz() {
   const next = () => { setI(i + 1); setPick(null); setLeft(20); setGain(0); };
   const R = 26, C = 2 * Math.PI * R;
   return (
-    <div className="p-stack">
+    <div className="p-stack p-quiz">
       <div className="quiz-head">
         <div><div className="eyebrow">Quiz en direct · question {(i % QUIZ.length) + 1}/{QUIZ.length}</div><b className="quiz-score">{score.toLocaleString("fr-FR")} pts</b></div>
         <div className="ring">
@@ -157,8 +149,8 @@ function Ranking() {
   const podium = [ps[1], ps[0], ps[2]].filter(Boolean);
   const h = [70, 100, 50];
   return (
-    <div className="p-stack">
-      <div><div className="eyebrow">Classement final · Culture Luxe</div><h1 className="p-h1"><Lettrine>Le</Lettrine> podium</h1></div>
+    <div className="p-stack p-rank">
+      <div className="p-hello"><div className="eyebrow">Classement final · Culture Luxe</div><h1 className="p-h1"><Lettrine>Le</Lettrine> podium</h1></div>
       <div className="podium">
         {podium.map((p, k) => (
           <div key={p.id} className={"pod" + (k === 1 ? " first" : "")}>
@@ -193,8 +185,8 @@ function Docs() {
     { id: "c1", kind: "certificat", title: "Certificat Culture Luxe", ref: "Camille Martin · 2027", date: "", state: "disponible" },
   ];
   return (
-    <div className="p-stack">
-      <div><div className="eyebrow">À garder</div><h1 className="p-h1"><Lettrine>Vos</Lettrine> documents</h1></div>
+    <div className="p-stack p-docs">
+      <div className="p-hello"><div className="eyebrow">À garder</div><h1 className="p-h1"><Lettrine>Vos</Lettrine> documents</h1></div>
       <div className="p-covers">
         {docs.map((d) => <DocCover key={d.id} doc={d} maison={m} small onClick={() => d.kind === "certificat" && setCert(true)} />)}
       </div>
