@@ -24,12 +24,13 @@ export interface RoleL extends Base { kind: "roleplay"; client: string; brief: s
 export interface RecoItem { art: ArtId; opts: string[]; a: number; why: string }
 export interface RecoL extends Base { kind: "reco"; intro: string; items: RecoItem[] }
 export interface EleganceL extends Base { kind: "elegance" }
-export type Lesson = Lecture | MotionL | QuizL | CasL | RoleL | RecoL | EleganceL;
+export interface FilmL extends Base { kind: "film"; film: "peak-end" }
+export type Lesson = Lecture | MotionL | QuizL | CasL | RoleL | RecoL | EleganceL | FilmL;
 export interface Module { id: string; title: string; blurb: string; lessons: Lesson[] }
 export interface Bloc { id: string; n: string; title: string; competence: string; hours: number; modules: Module[] }
 
 export const KIND_LABEL: Record<Lesson["kind"], string> = {
-  lecture: "Lecture", motion: "Leçon animée", quiz: "Quiz", cas: "Étude de cas", roleplay: "Mise en situation", reco: "Reconnaissance", elegance: "Module animé",
+  lecture: "Lecture", motion: "Leçon animée", quiz: "Quiz", cas: "Étude de cas", roleplay: "Mise en situation", reco: "Reconnaissance", elegance: "Module animé", film: "Leçon narrée",
 };
 
 export const BLOCS: Bloc[] = [
@@ -420,10 +421,7 @@ export const BLOCS: Bloc[] = [
             aside: { t: "La charte Socrate", p: "Comprendre un biais pour mieux servir : oui. L'exploiter pour faire acheter ce dont le client n'a pas besoin : jamais." },
           },
           {
-            id: "comportement-2", kind: "motion", title: "Le pic et la fin", minutes: 6, scene: "picfin",
-            caps: ["Une visite en boutique, minute après minute.", "Une attente, un essayage, une découverte : l'émotion monte et descend.", "Pourtant la mémoire ne retient que deux points : le pic…", "… et la fin. Soignez le dernier geste : c'est lui qui reste."],
-            quote: "On ne se souvient pas d'une moyenne.",
-            keep: ["La mémoire retient le moment le plus fort et le dernier", "Une fin soignée rachète une attente", "Le raccompagnement est un investissement"],
+            id: "comportement-2", kind: "film", title: "Le pic et la fin · leçon narrée", minutes: 4, film: "peak-end",
           },
           {
             id: "comportement-3", kind: "cas", title: "Étude de cas · la file d'attente de décembre", minutes: 14, maison: "Maison Ombelle, boutique de la rive gauche",

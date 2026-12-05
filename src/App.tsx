@@ -50,11 +50,12 @@ function Screen() {
 }
 
 export default function App() {
-  const { space } = useRoute();
+  const { space, tab } = useRoute();
+  const studio = space === "academy" && tab.startsWith("studio");
   return (
     <MotionConfig reducedMotion="user">
       <StoreProvider>
-        {space && !["onboarding", "live", "fonctionnalites", "parcours", "cabinet", "pilote", "salle"].includes(space) && <DemoBar />}
+        {space && !studio && !["onboarding", "live", "fonctionnalites", "parcours", "cabinet", "pilote", "salle"].includes(space) && <DemoBar />}
         <Screen />
         <Toast />
       </StoreProvider>

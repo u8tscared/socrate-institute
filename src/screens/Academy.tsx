@@ -17,6 +17,7 @@ import { markDay, pctOf, useSchool, type LearnerId } from "../academy/school-sto
 import { useStore } from "../lib/store";
 import "../styles/elearning.css";
 import "../styles/academy.css";
+import Studio from "../academy/studio/Studio";
 
 /* ==========================================================================
    Socrate Academy · l'école en ligne des codes du luxe (B2C)
@@ -24,6 +25,7 @@ import "../styles/academy.css";
    Admission   #academy-orientation, #academy-candidature, #academy-financement, #academy-confirmation
    Apprenant   #academy-campus, #academy-parcours, #academy-lecon-<id>, #academy-elegance,
                #academy-evaluations, #academy-carnet, #academy-certificat
+   Studio      #academy-studio, #academy-studio-podcast, #academy-studio-fabrique (leçon narrée)
    Suivi       #academy-masterclasses, #academy-coaching, #academy-cv | lettre | entretien,
                #academy-metiers, #academy-promo
    Côté Socrate : AcademyAdminPanel (src/academy/admin.tsx).
@@ -50,6 +52,7 @@ function Router({ tab }: { tab: string }) {
     else if (LEGACY[tab]) location.replace("#academy-" + LEGACY[tab]);
   }, [tab]);
   if (tab === "elegance") return <EleganceRoute />;
+  if (tab === "studio" || tab.startsWith("studio-")) return <Studio tab={tab.slice(7)} />;
   if (PUBLIC.includes(tab)) return (
     <PublicFrame tab={tab}>
       {tab === "" && <Vitrine />}
