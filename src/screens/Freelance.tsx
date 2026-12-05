@@ -7,12 +7,13 @@ import { Button, Reveal, Tag, ease } from "../components/UI";
 import { clientName, eur2, frDate, ics, STATE_LABEL, STATE_TONE, type Bill, type Freelancer, type Line, type Mission } from "../lib/office";
 import { useStore } from "../lib/store";
 import { Pad } from "./Extras";
-import AcademySpace from "./Academy";
+import StagiaireSpace from "../stagiaire/Space";
 import "../styles/f-freelance.css";
 import { openDoc } from "../docs";
 
-/* L'espace d'un trainer ou d'un stagiaire freelance : missions, documents à signer, factures qui se font seules.
-   La personne affichée vient de l'état partagé : quand Socrate invite quelqu'un, il apparaît ici. */
+/* L'espace d'un trainer : missions, documents à signer, factures qui se font seules.
+   La personne affichée vient de l'état partagé : quand Socrate invite quelqu'un, il apparaît ici.
+   L'espace « stagiaire » est désormais l'espace de travail interne de l'équipe Socrate : src/stagiaire/. */
 
 const TODAY = new Date().toLocaleDateString("sv-SE");
 const DUE = "2027-01-03";
@@ -20,6 +21,10 @@ type Answer = "accepte" | "decline";
 type M = Mission & { answer?: Answer };
 
 export default function FreelanceSpace({ role, tab }: { role: "trainer" | "stagiaire"; tab: string }) {
+  return role === "stagiaire" ? <StagiaireSpace tab={tab} /> : <TrainerSpace role={role} tab={tab} />;
+}
+
+function TrainerSpace({ role, tab }: { role: "trainer" | "stagiaire"; tab: string }) {
   const { freelancers } = useStore();
   const pool = freelancers.filter((f) => f.role === role);
   const KEY = "socrate-voir-" + role;
@@ -38,7 +43,7 @@ export default function FreelanceSpace({ role, tab }: { role: "trainer" | "stagi
         { id: "", label: "Mes missions", icon: "sessions" },
         { id: "documents", label: "Mes documents", icon: "documents", badge: todo || undefined },
         { id: "factures", label: "Mes factures", icon: "sign" },
-        ...(role === "stagiaire" ? [{ id: "academy", label: "Academy", icon: "book" as const }] : [{ id: "kit", label: "Le kit", icon: "book" as const }]),
+        { id: "kit", label: "Le kit", icon: "book" as const },
       ]}
       top={pool.length > 1 ? (
         <div className="maison-switch">
@@ -52,7 +57,6 @@ export default function FreelanceSpace({ role, tab }: { role: "trainer" | "stagi
       {tab === "" && <Missions key={me.id} me={me} />}
       {tab === "documents" && <Papers key={me.id} me={me} />}
       {tab === "factures" && <Invoices key={me.id} me={me} />}
-      {tab === "academy" && <Academy />}
       {tab === "kit" && <Kit />}
     </Shell>
   );
@@ -264,11 +268,6 @@ function Invoices({ me }: { me: Freelancer }) {
       </div>
     </>
   );
-}
-
-/* ---------- La Socrate Academy : pour les jeunes talents du luxe (voir Academy.tsx) ---------- */
-function Academy() {
-  return <AcademySpace embedded />;
 }
 
 function Kit() {

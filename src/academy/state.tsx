@@ -7,7 +7,7 @@ export interface Exp { id: string; role: string; house: string; place: string; f
 export interface Edu { id: string; school: string; degree: string; year: string }
 export interface Lang { id: string; name: string; level: string }
 export interface CV {
-  first: string; last: string; title: string; email: string; phone: string; city: string; link: string; summary: string;
+  first: string; last: string; title: string; email: string; phone: string; city: string; link: string; summary: string; owner?: string;
   exps: Exp[]; edu: Edu[]; langs: Lang[]; skills: string; dreams: string[]; why: string;
 }
 export interface Interview { id: string; at: number; maison: string; role: string; n: number; scores: Record<string, number>; avg: number; minutes: number }

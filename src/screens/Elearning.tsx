@@ -8,7 +8,7 @@ import { useStore } from "../lib/store";
 import "../styles/elearning.css";
 
 /* ==========================================================================
-   Trainings digitaux finançables CPF
+   Trainings digitaux finançables CPF · désormais servis par la Socrate Academy (voie Reconversion)
    #digital                   le catalogue en ligne
    #digital-<formation>       la fiche (mentions Qualiopi)
    #digital-elegance-lecteur  le module « Élégance à la française », jouable
@@ -24,7 +24,7 @@ type Course = {
   playable?: boolean; art: () => ReactNode;
 };
 
-const COURSES: Course[] = [
+export const COURSES: Course[] = [
   {
     id: "elegance", title: "Élégance à la française", sub: "Les codes du savoir-être des grandes Maisons",
     pitch: "Huit chapitres animés pour accueillir, se tenir, parler, présenter et raccompagner comme le font les Maisons françaises. Ce qu'elles attendent de chacun, sans jamais l'écrire.",
@@ -123,25 +123,25 @@ const euro = (n: number) => n.toLocaleString("fr-FR") + " €";
    Tout se dessine au trait charbon, un seul aplat latte par scène.
    Une scène reçoit un « temps » b (0 à 3) : chaque élément apparaît à son temps. */
 
-const DRAW = [0.65, 0, 0.35, 1] as const;
+export const DRAW = [0.65, 0, 0.35, 1] as const;
 
-function D({ d, on, delay = 0, w, dur = 1.5 }: { d: string; on: boolean; delay?: number; w?: number; dur?: number }) {
+export function D({ d, on, delay = 0, w, dur = 1.5 }: { d: string; on: boolean; delay?: number; w?: number; dur?: number }) {
   return (
     <motion.path d={d} strokeWidth={w} initial={{ pathLength: 0, opacity: 0 }}
       animate={on ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
       transition={{ pathLength: { duration: dur, delay: on ? delay : 0, ease: DRAW }, opacity: { duration: 0.25, delay: on ? delay : 0 } }} />
   );
 }
-function Fl({ d, on, delay = 0, color = "var(--latte)" }: { d: string; on: boolean; delay?: number; color?: string }) {
+export function Fl({ d, on, delay = 0, color = "var(--latte)" }: { d: string; on: boolean; delay?: number; color?: string }) {
   return <motion.path d={d} fill={color} stroke="none" initial={{ opacity: 0 }} animate={{ opacity: on ? 1 : 0 }} transition={{ duration: 1.2, delay: on ? delay : 0, ease }} />;
 }
-function Ci({ cx, cy, r, on, delay = 0, fill }: { cx: number; cy: number; r: number; on: boolean; delay?: number; fill?: string }) {
+export function Ci({ cx, cy, r, on, delay = 0, fill }: { cx: number; cy: number; r: number; on: boolean; delay?: number; fill?: string }) {
   return fill
     ? <motion.circle cx={cx} cy={cy} r={r} fill={fill} stroke="none" initial={{ opacity: 0 }} animate={{ opacity: on ? 1 : 0 }} transition={{ duration: 1.1, delay: on ? delay : 0, ease }} />
     : <motion.circle cx={cx} cy={cy} r={r} initial={{ pathLength: 0, opacity: 0 }} animate={on ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
         transition={{ pathLength: { duration: 1.4, delay: on ? delay : 0, ease: DRAW }, opacity: { duration: 0.25, delay: on ? delay : 0 } }} />;
 }
-function Tx({ x, y, on, delay = 0, size = 14, script, anchor = "middle", muted, spacing, children }: {
+export function Tx({ x, y, on, delay = 0, size = 14, script, anchor = "middle", muted, spacing, children }: {
   x: number; y: number; on: boolean; delay?: number; size?: number; script?: boolean; anchor?: "start" | "middle" | "end"; muted?: boolean; spacing?: number; children: ReactNode;
 }) {
   return (
@@ -151,12 +151,12 @@ function Tx({ x, y, on, delay = 0, size = 14, script, anchor = "middle", muted, 
     </motion.g>
   );
 }
-const show = (on: boolean, delay = 0, extra: Record<string, number> = {}) => ({
+export const show = (on: boolean, delay = 0, extra: Record<string, number> = {}) => ({
   initial: { opacity: 0 }, animate: { opacity: on ? 1 : 0, ...extra }, transition: { duration: 1.1, delay: on ? delay : 0, ease },
 });
 
 /* Une silhouette debout, pieds au point (x, 340). */
-function Figure({ x, to, on, delay = 0, s = 1, fill, bag, walk = 1.4, children }: {
+export function Figure({ x, to, on, delay = 0, s = 1, fill, bag, walk = 1.4, children }: {
   x: number; to?: number; on: boolean; delay?: number; s?: number; fill?: boolean; bag?: boolean; walk?: number; children?: ReactNode;
 }) {
   return (
@@ -178,7 +178,7 @@ function Figure({ x, to, on, delay = 0, s = 1, fill, bag, walk = 1.4, children }
   );
 }
 
-function Stage({ children, label, slice }: { children: ReactNode; label: string; slice?: boolean }) {
+export function Stage({ children, label, slice }: { children: ReactNode; label: string; slice?: boolean }) {
   return (
     <svg className="el-svg" viewBox="0 0 640 400" preserveAspectRatio={slice ? "xMidYMid slice" : "xMidYMid meet"} fill="none" stroke="currentColor"
       strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={label}>
@@ -411,7 +411,7 @@ function SSortie({ b }: S) {
 
 type Chapter = { n: string; t: string; quote: string; caps: string[]; keep: string[]; Scene: (p: S) => ReactNode; quiz: { q: string; opts: string[]; a: number; why: string } };
 
-const CH: Chapter[] = [
+export const CH: Chapter[] = [
   {
     n: "01", t: "Le seuil", quote: "Accueillir, c'est ouvrir une porte.", Scene: SSeuil,
     caps: ["Avant le premier mot, il y a le seuil.", "La porte s'ouvre : la cliente entre chez la Maison, et chez vous.", "Se lever, faire trois pas vers elle, sourire avec les yeux.", "« Bonjour Madame, bienvenue. » Puis laisser respirer."],
@@ -464,7 +464,8 @@ const CH: Chapter[] = [
 const PASS = 6;
 
 type Prog = { ch: number; phase: "scene" | "quiz" | "fin"; max: number; answers: Record<number, number>; retake?: boolean; name: string; doneAt?: number; ref?: string };
-const KEY = "socrate-elearning-elegance";
+export const ELEGANCE_KEY = "socrate-elearning-elegance";
+const KEY = ELEGANCE_KEY;
 const fresh = (name = ""): Prog => ({ ch: 0, phase: "scene", max: 0, answers: {}, name });
 function load(): Prog {
   try {
@@ -501,13 +502,18 @@ function MiniTasse() {
 
 /* ---------- Écrans ---------- */
 
+/* #digital n'est plus un catalogue à part : les trainings digitaux finançables par le CPF
+   forment la voie « Reconversion » de la Socrate Academy. Les anciennes adresses y mènent. */
 export default function Elearning() {
   const { tab } = useRoute();
-  if (tab === "elegance-lecteur") return <Lecteur />;
-  const c = COURSES.find((x) => x.id === tab);
-  if (c) return <Fiche key={c.id} c={c} />;
-  return <Catalogue />;
+  useEffect(() => {
+    location.replace(tab === "elegance-lecteur" ? "#academy-elegance" : "#academy-reconversion");
+  }, [tab]);
+  return null;
 }
+
+/* Anciennes vues du catalogue, gardées pour référence (fiche Qualiopi d'un training digital). */
+export { Catalogue as LegacyCatalogue, Fiche as LegacyFiche };
 
 function CpfBadge({ dark }: { dark?: boolean }) {
   return <span className={"el-cpf" + (dark ? " dark" : "")}><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" /><path d="M5.3 8.2l1.8 1.8 3.6-3.8" /></svg>Éligible CPF</span>;
@@ -523,7 +529,7 @@ function Top({ right }: { right?: ReactNode }) {
 }
 
 /* La bande-annonce : les scènes du module défilent en boucle. */
-function Trailer() {
+export function Trailer() {
   const [i, setI] = useState(0);
   const [b, setB] = useState(0);
   useEffect(() => {
@@ -731,7 +737,7 @@ function Section({ n, t, children }: { n: string; t: string; children: ReactNode
 
 /* ---------- Le lecteur ---------- */
 
-function Lecteur() {
+export function Lecteur({ back = "#academy-parcours", backLabel = "Mon parcours", onDone }: { back?: string; backLabel?: string; onDone?: (score: number, name: string) => void } = {}) {
   const { log, notify } = useStore();
   const [p, setP] = useState<Prog>(load);
   const [beat, setBeat] = useState(0);
@@ -769,7 +775,8 @@ function Lecteur() {
     const name = p.name.trim();
     const ref = "SI-EL-" + Date.now().toString(36).toUpperCase().slice(-6);
     setP((x) => ({ ...x, name, doneAt: Date.now(), ref }));
-    log("participant", `${name} a terminé Élégance à la française (${score}/${CH.length})`, "#digital");
+    log("participant", `Socrate Academy · ${name} a terminé le module animé Élégance à la française (${score}/${CH.length})`, "#academy-elegance");
+    onDone?.(score, name);
     notify("Attestation prête · " + name);
   };
 
@@ -777,7 +784,7 @@ function Lecteur() {
   return (
     <div className="el el-player">
       <header className="el-ptop">
-        <a href="#digital" className="el-back" aria-label="Retour au catalogue"><Glyph.back /><span>Catalogue</span></a>
+        <a href={back} className="el-back" aria-label={"Retour : " + backLabel}><Glyph.back /><span>{backLabel}</span></a>
         <div className="el-ptitle"><span className="eyebrow">Élégance à la française</span><b>{p.phase === "fin" ? "Évaluation finale" : `Chapitre ${c.n} · ${c.t}`}</b></div>
         <div className="el-pbar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progression du module">
           {CH.map((_, k) => <span key={k} className={p.answers[k] !== undefined ? "done" : k === p.ch && p.phase !== "fin" ? "on" : ""} />)}

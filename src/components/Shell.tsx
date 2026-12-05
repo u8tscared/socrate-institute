@@ -67,8 +67,9 @@ export function PageHead({ eyebrow, title, children }: { eyebrow: string; title:
 export const SOMMAIRE: { title: string; links: { href: string; label: string }[] }[] = [
   { title: "Socrate", links: [{ href: "#admin", label: "Vue d'ensemble" }, { href: "#admin-proposition", label: "Composer une proposition" }, { href: "#admin-facturation", label: "Devis et factures" }, { href: "#admin-sessions", label: "Trainings et planning" }, { href: "#admin-qualiopi", label: "Qualiopi" }, { href: "#documents", label: "Bibliothèque de documents" }] },
   { title: "Maisons et participants", links: [{ href: "#maison", label: "Espace Maison" }, { href: "#onboarding", label: "Onboarding participant" }, { href: "#participant", label: "Espace participant" }, { href: "#emails", label: "Les e-mails" }] },
-  { title: "Formateurs et stagiaires", links: [{ href: "#formateur", label: "Espace formateur" }, { href: "#stagiaire", label: "Espace stagiaire" }, { href: "#academy", label: "Socrate Academy" }] },
-  { title: "Digital et en direct", links: [{ href: "#digital", label: "Trainings digitaux (CPF)" }, { href: "#parcours", label: "Parcours Culture Luxe" }, { href: "#quiz", label: "Quiz" }, { href: "#pilote", label: "Pilote du live" }, { href: "#salle", label: "Salle de formation" }] },
+  { title: "Équipe et formateurs", links: [{ href: "#stagiaire", label: "Espace équipe (stagiaires, salariés)" }, { href: "#formateur", label: "Espace formateur" }] },
+  { title: "Socrate Academy, l'école", links: [{ href: "#academy", label: "La vitrine" }, { href: "#academy-candidature", label: "Candidater" }, { href: "#academy-reconversion", label: "Reconversion (CPF)" }, { href: "#admin-academy", label: "Pilotage de l'Academy" }] },
+  { title: "Digital et en direct", links: [{ href: "#academy-reconversion", label: "Formations CPF (Academy)" }, { href: "#parcours", label: "Parcours Culture Luxe" }, { href: "#quiz", label: "Quiz" }, { href: "#pilote", label: "Pilote du live" }, { href: "#salle", label: "Salle de formation" }] },
   { title: "Le réel", links: [{ href: "#cabinet", label: "Espace réel protégé" }, { href: "#langage", label: "Le langage visuel" }] },
 ];
 
@@ -77,12 +78,12 @@ export const TOUR: { href: string; t: string; say: string; sec: number }[] = [
   { href: "#admin-proposition", t: "Une proposition en une minute", say: "Choisir une Maison, un programme, un format : la proposition se chiffre et part à la charte.", sec: 35 },
   { href: "#maison", t: "La Maison signe et inscrit", say: "Côté client : le programme, la signature, l'inscription des collaborateurs. Ce que la Maison fait apparaît chez Socrate.", sec: 35 },
   { href: "#participant", t: "Le participant vit la journée", say: "Sur son téléphone : la journée, la présence, le quiz en direct, ses distinctions et son certificat.", sec: 35 },
-  { href: "#stagiaire-factures", t: "Les freelances facturent en un clic", say: "Les missions réalisées deviennent une facture conforme, envoyée à Socrate sans ressaisie.", sec: 30 },
-  { href: "#academy", t: "La Socrate Academy", say: "L'école des jeunes talents : CV et lettre à la charte, onboarding, Bible du stagiaire, culture luxe, certificats.", sec: 35 },
+  { href: "#stagiaire", t: "L'espace de l'équipe Socrate", say: "Stagiaires et salariés : tâches du jour, missions, feuille de temps qui devient une facture, documents RH à signer, Bible du stagiaire.", sec: 30 },
+  { href: "#academy", t: "La Socrate Academy", say: "L'école des métiers du luxe : deux voies (Talents et Reconversion CPF), candidature en ligne, espace apprenant, jury blanc et certificat.", sec: 35 },
   { href: "#academy-entretien", t: "Le simulateur d'entretien", say: "Questions tirées au sort, chrono, réponse écrite ou à voix haute, grille d'auto-évaluation et historique.", sec: 30 },
   { href: "#pilote", t: "Le training en direct", say: "Pauline lance un quiz depuis le cockpit : les téléphones des participants sonnent, ils rejoignent d'un tap, les réponses s'affichent en direct.", sec: 40 },
   { href: "#documents", t: "Les documents, pour de vrai", say: "Fiches mémo, livret participant, support projeté, convention, attestation : tout se lit, s'imprime et se partage.", sec: 30 },
-  { href: "#digital", t: "Le digital, éligible au CPF", say: "Des micro-formations courtes qui prolongent le présentiel.", sec: 25 },
+  { href: "#academy-reconversion", t: "La reconversion, éligible au CPF", say: "Un parcours certifiant et des formations digitales, achetées sur Mon Compte Formation.", sec: 25 },
   { href: "#admin-qualiopi", t: "Qualiopi sans ressaisie", say: "Émargements, évaluations, preuves : tout est rangé par indicateur, prêt pour l'audit.", sec: 30 },
 ];
 const TKEY = "socrate-tour";
@@ -143,7 +144,7 @@ export function DemoBar() {
                   </div>
                 ))}
               </div>
-              <a href="#academy" className="sm-academy"><span className="L">S</span><span>ocrate Academy</span><small>CV, entretien, Bible du stagiaire, certificats</small></a>
+              <a href="#academy" className="sm-academy"><span className="L">S</span><span>ocrate Academy</span><small>École des métiers du luxe, candidature, CPF</small></a>
             </motion.nav>
           </>
         )}

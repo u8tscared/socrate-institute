@@ -55,7 +55,7 @@ export default function Interview() {
     const avg = Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10;
     const minutes = Math.max(1, Math.round((Date.now() - startAt) / 60000));
     setS((x) => ({ ...x, interviews: [{ id: uid(), at: Date.now(), maison, role, n: qs.length, scores, avg, minutes }, ...x.interviews].slice(0, 20) }));
-    log("stagiaire", `${s.cv.first} ${s.cv.last} a passé une simulation d'entretien (${maison}, ${qs.length} questions, ${avg}/4)`, "#academy-entretien");
+    log("participant", `Socrate Academy · ${s.cv.first} ${s.cv.last} a passé une simulation d'entretien (${maison}, ${qs.length} questions, ${avg}/4)`, "#academy-entretien");
     notify("Simulation enregistrée dans votre historique.");
     setResult({ avg, minutes });
     setPhase("done");

@@ -1,3 +1,4 @@
+import { AcademyAdminPanel } from "../academy/admin";
 import { Catalogue, Contents, Proposition, Qualiopi } from "./Studio";
 import { Billing, Contacts, NewMaison, Team } from "./Office";
 import { LayoutGroup, motion } from "motion/react";
@@ -66,6 +67,7 @@ export default function AdminSpace({ tab }: { tab: string }) {
         { id: "equipe", label: "Équipe et stagiaires", icon: "people" },
         { id: "automatisations", label: "Automatisations", icon: "mail" },
         { id: "analytics", label: "Analyses", icon: "overview" },
+        { id: "academy", label: "Socrate Academy", icon: "overview" },
         { id: "qualiopi", label: "Qualiopi", icon: "seal" },
       ]}
     >
@@ -87,6 +89,7 @@ export default function AdminSpace({ tab }: { tab: string }) {
       {tab === "contenus" && <Contents />}
       {tab === "automatisations" && <Automations />}
       {tab === "analytics" && <Analytics />}
+      {tab === "academy" && <AcademyAdminPanel />}
       {tab === "qualiopi" && <Qualiopi />}
       <Palette open={pal} onClose={() => setPal(false)} />
       <NotifCenter open={notifs} onClose={() => setNotifs(false)} list={list} />

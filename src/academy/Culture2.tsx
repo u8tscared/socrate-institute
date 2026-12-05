@@ -18,7 +18,7 @@ export function Revue() {
   const read = (a: Article) => { setOpen(a); if (!s.press.includes(a.id)) setS((x) => ({ ...x, press: [...x.press, a.id] })); };
   const sub = () => {
     setS((x) => ({ ...x, subscribed: !x.subscribed }));
-    if (!s.subscribed) log("stagiaire", `${s.cv.first} ${s.cv.last} s'est abonné(e) à la revue culture luxe de l'Academy`, "#academy-revue");
+    if (!s.subscribed) log("participant", `Socrate Academy · ${s.cv.first} ${s.cv.last} s'est abonné(e) à la revue culture luxe de l'Academy`, "#academy-revue");
     notify(s.subscribed ? "Abonnement suspendu." : "Abonné(e) : chaque nouveau cahier arrivera dans votre boîte.");
   };
   const submit = () => {
@@ -122,7 +122,7 @@ export function Metiers() {
     const scored = METIERS.map((m) => ({ m, n: m.tags.filter((t) => tags.includes(t)).length + tags.filter((t) => m.tags.includes(t)).length })).sort((a, b) => b.n - a.n);
     const best = scored[0].m;
     setS((x) => ({ ...x, metierMatch: best.id, metiers: x.metiers.includes(best.id) ? x.metiers : [...x.metiers, best.id] }));
-    log("stagiaire", `${s.cv.first} ${s.cv.last} a fait le test des métiers du luxe : ${best.title}`, "#academy-metiers");
+    log("participant", `Socrate Academy · ${s.cv.first} ${s.cv.last} a fait le test des métiers du luxe : ${best.title}`, "#academy-metiers");
     notify(`Votre piste : ${best.title}.`);
     setTest(null);
   };

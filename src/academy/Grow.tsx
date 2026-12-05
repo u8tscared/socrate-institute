@@ -30,7 +30,7 @@ export function Mentorat() {
     if (!time) return;
     const b = { id: uid(), mentor, date: day, time, topic, note };
     setS((x) => ({ ...x, bookings: [...x.bookings, b].sort((a, c) => (a.date + hhmm(a.time)).localeCompare(c.date + hhmm(c.time))) }));
-    log("stagiaire", `${s.cv.first} ${s.cv.last} a réservé un mentorat avec ${m.first} ${m.last} (${topic}, ${frDay(new Date(day + "T12:00"))} à ${time})`, "#academy-mentorat");
+    log("participant", `Socrate Academy · ${s.cv.first} ${s.cv.last} a réservé un mentorat avec ${m.first} ${m.last} (${topic}, ${frDay(new Date(day + "T12:00"))} à ${time})`, "#academy-mentorat");
     notify(`Rendez-vous confirmé avec ${m.first}.`);
     setTime(""); setNote("");
   };
@@ -96,14 +96,14 @@ export function Evenements() {
   const toggle = (e: (typeof list)[number]) => {
     const on = s.events.includes(e.id);
     setS((x) => ({ ...x, events: on ? x.events.filter((v) => v !== e.id) : [...x.events, e.id] }));
-    if (!on) log("stagiaire", `${s.cv.first} ${s.cv.last} s'est inscrit(e) à « ${e.t} »`, "#academy-evenements");
+    if (!on) log("participant", `Socrate Academy · ${s.cv.first} ${s.cv.last} s'est inscrit(e) à « ${e.t} »`, "#academy-evenements");
     notify(on ? "Inscription annulée." : "Inscription confirmée. Ajoutez-la à votre agenda.");
   };
   const cal = (e: (typeof list)[number]) => ics([{ title: e.t, start: `${iso(e.date)}T${hhmm(e.time)}:00`, end: `${iso(e.date)}T${plus(e.time, e.dur)}:00`, place: e.place, detail: e.d }], `academy-${e.id}.ics`);
   const send = () => {
     const v = idea.trim(); if (!v) return;
     setS((x) => ({ ...x, ideas: [v, ...x.ideas] }));
-    log("stagiaire", `Idée d'événement proposée à l'Academy : « ${v} »`, "#academy-evenements");
+    log("participant", `Socrate Academy · Idée d'événement proposée à l'Academy : « ${v} »`, "#academy-evenements");
     notify("Merci : l'idée est transmise à l'équipe Socrate.");
     setIdea("");
   };
@@ -179,7 +179,7 @@ export function Certificats({ go }: { go: (sec: string) => void }) {
     const c = CERTS.find((x) => x.id === id)!;
     const no = `SA-${new Date().getFullYear()}-${Math.random().toString().slice(2, 6)}`;
     setS((x) => ({ ...x, certs: { ...x.certs, [id]: { at: Date.now(), no } } }));
-    log("stagiaire", `Certificat Socrate Academy délivré à ${name} : « ${c.title} » (n° ${no})`, "#academy-certificats");
+    log("participant", `Socrate Academy · Certificat Socrate Academy délivré à ${name} : « ${c.title} » (n° ${no})`, "#academy-certificats");
     notify(`Certificat « ${c.title} » délivré.`);
   };
   const doPrint = (id: string) => {

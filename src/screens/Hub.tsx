@@ -5,6 +5,7 @@ import { startTour, TOUR } from "../components/Shell";
 import { Reveal, Rule, ease } from "../components/UI";
 import { Compteur, Filet } from "../design";
 import { AcademyEmblem } from "../academy/kit";
+import { ALL_MODULES } from "../academy/curriculum";
 import { useStore } from "../lib/store";
 import "../styles/hub-home.css";
 
@@ -36,8 +37,8 @@ const UNIVERS: Univ[] = [
   { href: "#maison", who: "Les Maisons", t: "L'espace client", d: "Signer, inscrire ses collaborateurs, suivre le programme et le bilan.", Ill: Facade, links: [{ href: "#maison-participants", l: "Participants" }, { href: "#maison-bilan", l: "Bilan" }] },
   { href: "#participant", who: "Les participants", t: "La journée, du premier e-mail au certificat", d: "Invitation scellée, présence, quiz en direct, distinctions.", Ill: Chandelier, links: [{ href: "#onboarding", l: "Onboarding" }, { href: "#emails", l: "E-mails" }] },
   { href: "#formateur", who: "Formateurs et stagiaires", t: "Les freelances de Socrate", d: "Missions, contrats à signer, factures qui se font seules.", Ill: Quill, links: [{ href: "#formateur", l: "Trainer" }, { href: "#stagiaire", l: "Stagiaire" }, { href: "#stagiaire-factures", l: "Facturer" }] },
-  { href: "#academy", who: "Socrate Academy", t: "L'école des jeunes talents du luxe", d: "CV et lettre à la charte, simulateur d'entretien, Bible du stagiaire, onboarding J1 → J30, culture, mentorat, certificats.", Ill: AcademyEmblem, cls: "acad-card", links: [{ href: "#academy-entretien", l: "Entretien" }, { href: "#academy-cv", l: "CV" }, { href: "#academy-bible", l: "Bible" }, { href: "#academy-charte", l: "Charte" }, { href: "#academy-certificats", l: "Certificats" }] },
-  { href: "#digital", who: "Digital et CPF", t: "Apprendre entre deux sessions", d: "Micro-formations, parcours Culture Luxe, quiz sourcés.", Ill: Phone, links: [{ href: "#parcours", l: "Parcours" }, { href: "#quiz", l: "Quiz" }] },
+  { href: "#academy", who: "Socrate Academy", t: "L'école qui forme aux métiers du luxe", d: "Étudiants d'école de commerce et personnes en reconversion (CPF) : parcours certifiant, candidature en ligne, espace apprenant, coaching et préparation à l'emploi.", Ill: AcademyEmblem, cls: "acad-card", links: [{ href: "#academy-talents", l: "Talents" }, { href: "#academy-reconversion", l: "Reconversion" }, { href: "#academy-candidature", l: "Candidater" }, { href: "#academy-campus", l: "Espace apprenant" }] },
+  { href: "#academy-reconversion", who: "Digital et CPF", t: "Apprendre entre deux sessions", d: "Formations éligibles au CPF via la Socrate Academy, parcours Culture Luxe, quiz sourcés.", Ill: Phone, links: [{ href: "#academy-reconversion", l: "CPF" }, { href: "#parcours", l: "Parcours" }, { href: "#quiz", l: "Quiz" }] },
   { href: "#pilote", who: "En direct", t: "La salle de formation", d: "Le formateur pilote, la salle répond sur son téléphone, le classement s'anime.", Ill: Podium, links: [{ href: "#pilote", l: "Pilote" }, { href: "#salle", l: "Salle" }, { href: "#live-fondations-luxe", l: "Quiz projeté" }] },
   { href: "#cabinet", who: "Espace réel protégé", t: "Le cabinet de Socrate", d: "Connexion protégée : vraies Maisons, devis, factures et calendrier, hors de la démo.", Ill: Key, cls: "real", links: [] },
 ];
@@ -48,7 +49,7 @@ const TOOLS = [
   { href: "#live-fondations-luxe", t: "Quiz projeté en live", d: "Code de salle, réponses en direct, classement.", n: "02" },
   { href: "#admin-proposition", t: "Composer une proposition", d: "Chiffrée et envoyée à la Maison en une minute.", n: "03" },
   { href: "#admin-catalogue", t: "Le catalogue", d: "L'offre 2025-2026, programme par programme.", n: "04" },
-  { href: "#digital", t: "Micro-formation digitale", d: "L'élégance à la française, en cinq codes.", n: "05" },
+  { href: "#academy-elegance", t: "Micro-formation digitale", d: "L'élégance à la française, en cinq codes.", n: "05" },
   { href: "#emargement", t: "Émargement et satisfaction", d: "Signé sur le téléphone, prêt pour Qualiopi.", n: "06" },
   { href: "#admin-qualiopi", t: "Qualiopi sans ressaisie", d: "Indicateurs et preuves, rangés tout seuls.", n: "07" },
   { href: "#parcours", t: "Parcours Culture Luxe", d: "Avant la formation : programme, jeu des sacs, niveau, carnet.", n: "08" },
@@ -57,7 +58,7 @@ const TOOLS = [
   { href: "#admin-equipe", t: "Trainers et stagiaires", d: "Dossiers, documents signés, missions.", n: "11" },
   { href: "#academy-entretien", t: "Simulateur d'entretien", d: "Tirage au sort, chrono, réponse vocale, grille.", n: "12" },
   { href: "#academy-lettre", t: "Lettre de motivation guidée", d: "Cinq temps, un Word et un PDF à la charte.", n: "13" },
-  { href: "#academy-charte", t: "Atelier de diapositives", d: "Composer à la charte Socrate, exporter en SVG ou PDF.", n: "14" },
+  { href: "#stagiaire-charte", t: "Atelier de diapositives", d: "Composer à la charte Socrate, exporter en SVG ou PDF.", n: "14" },
   { href: "#langage", t: "Le langage visuel", d: "Pictogrammes, ornements, sceaux, monogrammes.", n: "15" },
 ];
 
@@ -100,7 +101,7 @@ export default function Hub() {
           { n: maisons.length, l: "Maisons clientes" },
           { n: freelancers.length, l: "Formateurs et stagiaires" },
           { n: bills.length, l: "Devis et factures" },
-          { n: 15, l: "Rubriques de l'Academy" },
+          { n: ALL_MODULES.length, l: "Modules de l'Academy" },
         ].map((k, i) => (
           <Reveal key={k.l} delay={i * 0.06} className="hh-kpi"><b><Compteur to={k.n} /></b><span>{k.l}</span></Reveal>
         ))}

@@ -48,7 +48,7 @@ export default function LetterBuilder() {
     const html = `<p>${esc(name)}<br>${esc(s.cv.email)}<br>${esc(s.cv.phone)}</p><p style="text-align:right">${esc(l.maison)}<br>À l'attention du service recrutement</p><p style="text-align:right">${esc(l.city)}, le ${date}</p><p><b>Objet : candidature au poste de ${esc(l.role.toLowerCase())}</b></p><p>Madame, Monsieur,</p>${paras.map((p) => `<p>${esc(p)}</p>`).join("")}<p style="margin-top:24pt">${esc(name)}</p>`;
     download(`Lettre ${l.maison} - ${name}.doc`, wordDoc(`Lettre ${l.maison}`, html), "application/msword");
     setS((x) => ({ ...x, letterExports: x.letterExports + 1 }));
-    log("stagiaire", `${name} a rédigé une lettre de motivation pour ${l.maison} (Socrate Academy)`, "#academy-lettre");
+    log("participant", `Socrate Academy · ${name} a rédigé une lettre de motivation pour ${l.maison}`, "#academy-lettre");
     notify("Lettre téléchargée au format Word.");
   };
   const pdf = () => {
