@@ -1075,3 +1075,9 @@ input, select { font: inherit; color: inherit; }
 
 body { padding-bottom: 72px; }
 
+@media (max-width: 680px) {
+  .m-table { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+  .emails > * { min-width: 0; }
+}
+@media (max-width: 980px) { .mail-list { max-width: 100vw; min-width: 0; } }
+@media (max-width: 680px) { .mail-bar, .mail-canvas, .mail-doc { min-width: 0; max-width: 100%; } .m-table b { white-space: normal; overflow-wrap: anywhere; } .emails { overflow-x: hidden; } }
