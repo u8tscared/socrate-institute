@@ -76,9 +76,9 @@ export const MAISONS: Maison[] = [
       p("p6", "Sarah", "Benali", "Conseillère de vente", "Champs-Élysées", "absent", 0),
     ],
     docs: [
-      { id: "d1", kind: "devis", title: "Proposition Culture Luxe", ref: "Devis n° 2027-004", date: "3 déc.", amount: "18 400 € HT", state: "a-signer" },
+      { id: "d1", kind: "devis", title: "Proposition Culture Luxe", ref: "Devis n° 2027-004", date: "3 déc.", amount: "18 400 € HT", state: "a-signer" },
       { id: "d2", kind: "convention", title: "Convention de formation", ref: "Qualiopi · CF-2027-004", date: "3 déc.", state: "signe" },
-      { id: "d3", kind: "facture", title: "Facture d'acompte", ref: "Facture n° F-2027-011", date: "Échéance 15 janv.", amount: "5 520 € HT", state: "a-regler" },
+      { id: "d3", kind: "facture", title: "Facture d'acompte", ref: "Facture n° F-2027-011", date: "Échéance 15 janv.", amount: "5 520 € HT", state: "a-regler" },
       { id: "d4", kind: "programme", title: "Programme détaillé", ref: "Deux journées · 12 places", date: "Mis à jour le 2 déc.", state: "disponible" },
     ],
   },
@@ -98,7 +98,7 @@ export const MAISONS: Maison[] = [
       p("c2", "Clara", "Fontaine", "Conseillère de vente", "Cambon", "invite"),
     ],
     docs: [
-      { id: "d1", kind: "devis", title: "Proposition Fitting Ceremony", ref: "Devis n° 2027-009", date: "28 nov.", amount: "9 800 € HT", state: "a-signer" },
+      { id: "d1", kind: "devis", title: "Proposition Fitting Ceremony", ref: "Devis n° 2027-009", date: "28 nov.", amount: "9 800 € HT", state: "a-signer" },
     ],
   },
   {
@@ -112,7 +112,7 @@ export const MAISONS: Maison[] = [
     sessions: [],
     participants: [],
     docs: [
-      { id: "d1", kind: "devis", title: "Proposition d'accompagnement", ref: "Devis n° 2027-012", date: "1 déc.", amount: "7 200 € HT", state: "a-signer" },
+      { id: "d1", kind: "devis", title: "Proposition d'accompagnement", ref: "Devis n° 2027-012", date: "1 déc.", amount: "7 200 € HT", state: "a-signer" },
     ],
   },
 ];

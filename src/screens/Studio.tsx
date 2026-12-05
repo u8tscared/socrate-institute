@@ -59,6 +59,7 @@ export function Catalogue() {
             <p className="muted small">Public : {open.audience}</p>
             <div className="row end">
               <button type="button" className="link" onClick={() => setOpen(null)}>Fermer</button>
+              <button type="button" className="link" onClick={() => { try { localStorage.setItem("socrate-admin-prog", "prog-" + open.id); } catch {} go("admin", "programmes"); }}>Programme minute par minute</button>
               <Button onClick={() => { try { localStorage.setItem("socrate-offer", open.id); } catch {} go("admin", "proposition"); }} icon={<Glyph.arrow />}>Proposer ce programme</Button>
             </div>
           </div>
@@ -192,7 +193,8 @@ export function Contents() {
     <>
       <PageHead eyebrow="Ingénierie pédagogique" title={<Lettrine>Contenus</Lettrine>}>
         <Button variant="ghost" onClick={() => go("digital")} icon={<Glyph.arrow />}>Module e-learning</Button>
-        <Button onClick={() => go("live", QUIZZES[0].id)} icon={<Glyph.arrow />}>Lancer un quiz live</Button>
+        <Button variant="ghost" onClick={() => go("live", QUIZZES[0].id)} icon={<Glyph.arrow />}>Projeter un quiz</Button>
+        <Button onClick={() => go("pilote")} icon={<Glyph.arrow />}>Piloter en direct</Button>
       </PageHead>
       <Reveal className="section-head"><h2>La bibliothèque de quiz</h2><a className="link" href="#quiz">Vue participant</a></Reveal>
       <div className="qlib">
@@ -210,7 +212,7 @@ export function Contents() {
         })}
       </div>
       <div className="section">
-        <div className="section-head"><h2>Programme Culture Luxe</h2><Tabs layoutId="cl-day" value={day} onChange={setDay} items={CULTURE_LUXE.days.map((x, k) => ({ id: String(k), label: "Jour " + (k + 1) }))} /></div>
+        <div className="section-head"><h2>Programme Culture Luxe</h2><a className="link" href="#admin-programmes">Éditer</a><Tabs layoutId="cl-day" value={day} onChange={setDay} items={CULTURE_LUXE.days.map((x, k) => ({ id: String(k), label: "Jour " + (k + 1) }))} /></div>
         <p className="muted" style={{ marginBottom: 18 }}>{CULTURE_LUXE.pitch}</p>
         <AnimatePresence mode="wait">
           <motion.ol key={day} className="timeline" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>

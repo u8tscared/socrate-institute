@@ -10,6 +10,9 @@ import { BADGES, GOOD, byMaison, individuals, recordRun, resetProgress, streakBo
 import { go } from "../lib/router";
 import { useStore } from "../lib/store";
 import "../styles/quiz2.css";
+import { readHost } from "../live/host";
+import { QrCode } from "../live/kit";
+import { roomUrl } from "../live/protocol";
 
 /* Les quiz Culture Luxe : une banque par journée, trois niveaux, sept mécaniques,
    des badges qui restent, la revanche sur ses erreurs, un classement par Maison. */
@@ -322,6 +325,12 @@ type Phase = "lobby" | "question" | "reveal" | "board" | "end";
 
 export function Live({ id }: { id: string }) {
   const quiz = QUIZ_BANK.find((q) => q.id === id) ?? QUIZ_BANK[0];
+  /* La salle en direct ouverte dans le cockpit (#pilote), s'il y en a une : vrai code, vrai QR. */
+  const [room] = useState(readHost);
+  const toPhones = () => {
+    if (room) try { localStorage.setItem("socrate-live-pending", JSON.stringify({ kind: "quiz", quizId: quiz.id })); } catch {}
+    go("pilote");
+  };
   const [phase, setPhase] = useState<Phase>("lobby");
   const [i, setI] = useState(0);
   const [joined, setJoined] = useState(0);
@@ -382,17 +391,18 @@ export function Live({ id }: { id: string }) {
       <header className="live-top">
         <Wordmark width={110} />
         <span className="live-title">{quiz.title}</span>
-        <span className="live-code">Code <b>4821</b></span>
+        <span className="live-code">{room ? <>Code <b>{room.code}</b></> : <>Démo <b>simulée</b></>}</span>
       </header>
       <AnimatePresence mode="wait">
         {phase === "lobby" && (
           <motion.section key="lobby" className="live-lobby" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -30 }} transition={{ duration: 0.7, ease }}>
             <div className="lobby-join">
-              <Seal size={190} text="REJOIGNEZ LE QUIZ · SOCRATE INSTITUTE · " />
+              {room ? <span className="live-qr-arch"><QrCode text={roomUrl(room.code)} size={170} /></span> : <Seal size={190} text="REJOIGNEZ LE QUIZ · SOCRATE INSTITUTE · " />}
               <div>
                 <div className="eyebrow">Sur votre téléphone</div>
-                <h1>socrate.app<br /><span className="muted">code</span> 4821</h1>
-                <p className="lead">Ou ouvrez votre espace participant : le quiz s'affiche tout seul.</p>
+                {room ? <h1>Scannez<br /><span className="muted">ou code</span> {room.code}</h1> : <h1>Salle simulée<br /><span className="muted">pour la démo</span></h1>}
+                <p className="lead">{room ? "La salle du cockpit est ouverte : envoyez ce quiz aux téléphones, ils le reçoivent en notification." : "Ouvrez une salle en direct dans le cockpit : les téléphones la rejoignent par QR code et reçoivent le quiz en notification."}</p>
+                <div className="row" style={{ marginTop: 18 }}><Button variant="ghost" onClick={toPhones} icon={<Glyph.arrow />}>{room ? "Jouer sur les téléphones" : "Ouvrir une salle en direct"}</Button></div>
               </div>
             </div>
             <div className="lobby-crowd">

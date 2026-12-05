@@ -10,142 +10,30 @@ import {
 } from "../lib/office";
 import { go } from "../lib/router";
 import { useStore } from "../lib/store";
-import { TODAY, useBillActions, type BillX } from "./admin-connect";
+import { TODAY } from "./admin-connect";
+import { DemoBilling } from "../billing/demo";
+import { A4, Sheet } from "../billing/Paper";
+import { DEMO_SETTINGS } from "../billing/model";
+import "../billing/billing.css";
 
 /* La gestion du cabinet : devis et factures, contacts des Maisons, trainers et stagiaires. */
 
 
-/* ---------- La page d'un devis ou d'une facture, à la charte ---------- */
+/* ---------- La page d'un devis ou d'une facture, à la charte ----------
+   Même dessin que les PDF du module de facturation (src/billing/Paper.tsx), en largeur fluide. */
 export function BillPaper({ b, to }: { b: Bill; to?: { name: string; group?: string; city?: string } }) {
-  const c = to ?? CLIENTS.find((x) => x.id === b.client);
-  const ht = Math.abs(total(b));
-  const sign = b.kind === "avoir" ? -1 : 1;
+  const c = CLIENTS.find((x) => x.id === b.client);
+  const client = { id: b.client, name: to?.name ?? c?.name ?? b.client, group: to?.group ?? c?.group, city: to?.city ?? c?.city, contacts: [] };
   return (
-    <div className="paper">
-      <div className="paper-top">
-        <Wordmark width={120} />
-        <div className="paper-kind"><b>{BILL_LABEL[b.kind]}</b><span>{b.num}</span></div>
-      </div>
-      <div className="paper-parties">
-        <div><span className="lbl">De</span><b>Socrate Institute</b><span>Paris</span><span>Organisme de formation certifié Qualiopi</span></div>
-        <div><span className="lbl">Pour</span><b>{c?.name}</b><span>{c?.group}</span><span>{c?.city}</span></div>
-      </div>
-      <div className="paper-meta">
-        <span>Émis le {frDate(b.date)}</span>
-        {b.due && <span>Échéance {frDate(b.due)}</span>}
-        {b.from && <span>Réf. {b.from}</span>}
-        {b.order && <span>Commande {b.order}</span>}
-      </div>
-      <h3 className="paper-title">{b.title}</h3>
-      <table className="paper-lines">
-        <thead><tr><th>Désignation</th><th>Qté</th><th>Prix unitaire</th><th>Total HT</th></tr></thead>
-        <tbody>
-          {b.lines.map((l, i) => (
-            <motion.tr key={i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.07, duration: 0.6, ease }}>
-              <td>{l.label}</td><td>{l.qty} {l.unit}</td><td>{eur2(l.price)}</td><td>{eur2(sign * l.qty * l.price)}</td>
-            </motion.tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="paper-total">
-        {!!b.discount && <div><span>Remise</span><b>{eur2(-b.discount)}</b></div>}
-        <div><span>Total HT</span><b>{eur2(sign * ht)}</b></div>
-        <div><span>TVA 20 %</span><b>{eur2(sign * ht * 0.2)}</b></div>
-        <div className="big"><span>Total TTC</span><b>{eur2(sign * ht * 1.2)}</b></div>
-      </div>
-      <p className="paper-legal">
-        {b.kind === "devis"
-          ? "Devis valable 60 jours. Bon pour accord : signature électronique dans l'espace de la Maison."
-          : "Paiement à 30 jours par virement. Pénalités de retard : trois fois le taux d'intérêt légal ; indemnité forfaitaire de recouvrement : 40 €. Facture au format Factur-X."}
-      </p>
+    <div className="paper bl-fluid">
+      <A4><Sheet b={b} client={client} settings={DEMO_SETTINGS} /></A4>
     </div>
   );
 }
 
-/* ---------- Facturation ---------- */
-const FILTERS = [
-  { id: "tout", label: "Tout" }, { id: "devis", label: "Devis" }, { id: "facture", label: "Factures" }, { id: "retard", label: "À relancer" },
-] as const;
-
+/* ---------- Facturation : le module complet (src/billing), branché sur l'état de la démo ---------- */
 export function Billing() {
-  const { bills } = useStore();
-  const act = useBillActions();
-  const [f, setF] = useState<(typeof FILTERS)[number]["id"]>("tout");
-  const [openId, setOpenId] = useState<string | null>(() => { try { const v = localStorage.getItem("socrate-bill"); localStorage.removeItem("socrate-bill"); return v; } catch { return null; } });
-  const open = (bills.find((b) => b.id === openId) ?? null) as BillX | null;
-  const [syncing, setSyncing] = useState(false);
-
-  const list = bills.filter((b) =>
-    f === "tout" ? true : f === "devis" ? b.kind === "devis" : f === "facture" ? b.kind !== "devis" : b.state === "en-retard" || b.state === "a-regler");
-  const factures = bills.filter((b) => b.kind !== "devis");
-  const billed = factures.reduce((s, b) => s + total(b), 0);
-  const paid = factures.filter((b) => b.state === "regle").reduce((s, b) => s + total(b), 0);
-  const late = bills.filter((b) => b.state === "en-retard").reduce((s, b) => s + total(b), 0);
-  const pending = bills.filter((b) => b.kind === "devis" && b.state === "envoye").reduce((s, b) => s + total(b), 0);
-  const unsynced = factures.filter((b) => !b.synced);
-
-  const sync = () => {
-    setSyncing(true);
-    setTimeout(() => { act.sync(unsynced); setSyncing(false); }, 1800);
-  };
-
-  return (
-    <>
-      <PageHead eyebrow="Devis, acomptes, factures, avoirs" title={<Lettrine>Facturation</Lettrine>}>
-        <Button variant="ghost" onClick={sync} disabled={syncing || !unsynced.length} icon={<Glyph.upload />}>{syncing ? "Envoi…" : unsynced.length ? `Envoyer ${unsynced.length} à la compta` : "Compta à jour"}</Button>
-        <Button onClick={() => go("admin", "proposition")} icon={<Glyph.plus />}>Nouveau devis</Button>
-      </PageHead>
-      <div className="kpis">
-        <div className="kpi latte"><span>Facturé</span><b>{eur(billed)}</b></div>
-        <div className="kpi"><span>Encaissé</span><b>{eur(paid)}</b></div>
-        <div className="kpi"><span>Devis en attente</span><b>{eur(pending)}</b></div>
-        <div className="kpi"><span>En retard</span><b>{eur(late)}</b></div>
-      </div>
-      <div className="fam-tabs"><Tabs layoutId="bill-f" value={f} onChange={(v) => setF(v as typeof f)} items={FILTERS.map((x) => ({ id: x.id as typeof f, label: x.label }))} /></div>
-      <LayoutGroup>
-        <motion.div className="ledger" layout>
-          <div className="ledger-head"><span>Numéro</span><span>Maison</span><span>Objet</span><span>Date</span><span>Montant HT</span><span>État</span></div>
-          <AnimatePresence mode="popLayout">
-            {list.map((b) => (
-              <motion.button layout key={b.id} type="button" className={"ledger-row" + (b.kind === "avoir" ? " neg" : "")} onClick={() => setOpenId(b.id)}
-                initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.5, ease }}>
-                <span className="ledger-num"><i className={"kind-dot " + b.kind} />{b.num}</span>
-                <span>{clientName(b.client)}</span>
-                <span className="muted">{b.title}</span>
-                <span className="muted">{frDate(b.date)}</span>
-                <span className="num">{eur(total(b))}</span>
-                <span className="ledger-state"><Tag tone={STATE_TONE[b.state]}>{STATE_LABEL[b.state]}</Tag>{b.kind !== "devis" && <i className={"sync" + (b.synced ? " on" : "")} title={b.synced ? "En compta" : "Pas encore en compta"} />}</span>
-              </motion.button>
-            ))}
-          </AnimatePresence>
-        </motion.div>
-      </LayoutGroup>
-      <p className="muted small">Le point à droite indique si la facture est passée en comptabilité. Avec Pennylane, l'envoi se fait tout seul.</p>
-
-      <Modal open={!!open} onClose={() => setOpenId(null)} label="Document">
-        {open && (
-          <div className="bill-modal">
-            <BillPaper b={open} />
-            <aside className="bill-side">
-              <div className="eyebrow">{BILL_LABEL[open.kind]} · {STATE_LABEL[open.state]}</div>
-              <h2>{clientName(open.client)}</h2>
-              <Timeline b={open} />
-              {open.relance && <p className="bill-relance">Relancée le {frDate(open.relance)}.</p>}
-              <div className="bill-actions">
-                {open.kind === "devis" && open.state === "brouillon" && <Button onClick={() => act.send(open)} icon={<Glyph.mail />}>Envoyer à la Maison</Button>}
-                {open.kind === "devis" && open.state === "envoye" && <Button variant="ghost" onClick={() => act.remind(open)} icon={<Glyph.mail />}>Relancer</Button>}
-                {open.kind === "devis" && open.state === "envoye" && <Button variant="ghost" onClick={() => act.sign(open)} icon={<Glyph.sign />}>Simuler la signature</Button>}
-                {open.kind === "devis" && open.state === "signe" && !bills.some((x) => x.from === open.num) && <Button onClick={() => setOpenId(act.invoice(open))} icon={<Glyph.arrow />}>Créer la facture</Button>}
-                {(open.state === "a-regler" || open.state === "en-retard") && <Button variant="ghost" onClick={() => act.remind(open)} icon={<Glyph.mail />}>Relancer</Button>}
-                {(open.state === "a-regler" || open.state === "en-retard") && <Button onClick={() => act.paid(open)} icon={<Glyph.check />}>Paiement reçu</Button>}
-                <button type="button" className="link" onClick={() => window.print()}>Imprimer ou PDF</button>
-              </div>
-            </aside>
-          </div>
-        )}
-      </Modal>
-    </>
-  );
+  return <DemoBilling />;
 }
 
 export function Timeline({ b }: { b: Bill }) {
@@ -296,7 +184,7 @@ export function Team() {
         <Button variant="ghost" onClick={() => go(space)} icon={<Glyph.eye />}>Voir son espace</Button>
         <Button onClick={() => setInv({ ...BLANK })} icon={<Glyph.plus />}>Inviter</Button>
       </PageHead>
-      <div className="fam-tabs"><Tabs layoutId="team-r" value={role} onChange={(v) => { setRole(v); setSelId(null); }} items={[{ id: "trainer", label: "Trainers" }, { id: "stagiaire", label: "Stagiaires" }]} /></div>
+      <div className="fam-tabs"><Tabs layoutId="team-r" value={role} onChange={(v) => { setRole(v); setSelId(null); }} items={[{ id: "trainer", label: "Formateurs" }, { id: "stagiaire", label: "Stagiaires" }]} /></div>
       <div className="team">
         {list.map((f, i) => (
           <Reveal key={f.id} delay={i * 0.06} className="card person">

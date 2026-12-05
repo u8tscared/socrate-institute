@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Lettrine, MaisonMark, Seal, Wordmark } from "../components/Brand";
 import { CalendarArch, Facade, Glyph, Quill } from "../components/Illus";
-import { PageHead, Shell } from "../components/Shell";
+import { PageHead } from "../components/Shell";
 import { Avatar, Button, DocCover, Field, Modal, Reveal, Tag, ease } from "../components/UI";
 import { STEPS, type Doc, type Maison } from "../lib/data";
 import { go } from "../lib/router";
@@ -12,49 +12,116 @@ import { DocViewer, PayModal } from "./maison-docs";
 import { ImportModal } from "./maison-import";
 import { billFor, stateOf, useM2 } from "./maison-lib";
 import { Organisation } from "./maison-organisation";
+import { ArchReveal, Monogramme, Picto, Rideau, type PictoName } from "../design";
+import { Salon } from "../maison/Salon";
+import { Tableau } from "../maison/Tableau";
+import { Carte } from "../maison/Carte";
+import { Malle } from "../maison/Malle";
+import { Projet } from "../maison/Projet";
+import { Validations } from "../maison/Validations";
+import { Agenda } from "../maison/Agenda";
+import { Competences, Trombi } from "../maison/Equipes";
+import { Budget } from "../maison/Budget";
+import { Echanges } from "../maison/Echanges";
+import { Rapport } from "../maison/Rapport";
+import { Presentation } from "../maison/Presentation";
+import { actorOf, ROLES, useMS } from "../maison/state";
 import "../styles/maison2.css";
 
-/* Espace Maison : la responsable formation suit son programme, signe, inscrit, retrouve ses documents. */
+/* Espace Maison « salon privé » : la Maison cliente retrouve tout son programme avec Socrate,
+   dans le langage visuel Socrate (src/design). Les écrans neufs vivent dans src/maison/. */
+
+const NAV: { g: string; items: { id: string; label: string; p: PictoName }[] }[] = [
+  { g: "Le salon", items: [{ id: "", label: "Salon privé", p: "maison" }, { id: "echanges", label: "Échanges", p: "bulle" }] },
+  { g: "Le programme", items: [
+    { id: "tableau", label: "Tableau de bord", p: "graphe" }, { id: "programme", label: "Programme", p: "boussole" }, { id: "sessions", label: "Sessions", p: "colonne" },
+    { id: "agenda", label: "Réserver des dates", p: "agenda" }, { id: "projet", label: "Nouveau projet", p: "plume" },
+  ] },
+  { g: "Les équipes", items: [
+    { id: "participants", label: "Participants", p: "participant" }, { id: "trombinoscope", label: "Trombinoscope", p: "comite" },
+    { id: "competences", label: "Compétences", p: "oeil" }, { id: "carte", label: "La carte", p: "epingle" },
+  ] },
+  { g: "Les livrables", items: [{ id: "malle", label: "La Malle", p: "malle" }, { id: "documents", label: "Documents", p: "facture" }, { id: "bilan", label: "Bilan de session", p: "certificat" }] },
+  { g: "Le pilotage", items: [
+    { id: "budget", label: "Budget", p: "bourse" }, { id: "validations", label: "Validations", p: "sceau" }, { id: "organisation", label: "Organisation", p: "cle" },
+    { id: "rapport", label: "Bilan de l'année", p: "laurier" }, { id: "presentation", label: "Mode comité", p: "couronne" }, { id: "reglages", label: "Votre Maison", p: "flacon" },
+  ] },
+];
 
 export default function MaisonSpace({ tab }: { tab: string }) {
   const st = useStore();
   const [mid, setMid] = useState(() => { try { return localStorage.getItem("socrate-maison") || "verlaine"; } catch { return "verlaine"; } });
   useEffect(() => { try { localStorage.setItem("socrate-maison", mid); } catch {} }, [mid]);
   const m = st.maison(mid);
+  const ms = useMS(m);
+  const me = actorOf(ms);
   const toSign = m.docs.filter((d) => d.state === "a-signer").length;
-  const [first, ...rest] = m.contact.name.split(" ");
-
+  const waiting = ms.projects.filter((p) => p.status.startsWith("attente")).length;
+  const badge: Record<string, number | undefined> = { documents: toSign || undefined, validations: waiting || undefined, participants: m.participants.length || undefined };
+  if (tab === "presentation") return <Presentation key={m.id} m={m} />;
   return (
-    <Shell
-      space="maison"
-      tab={tab}
-      user={{ first, last: rest.join(" "), line: m.contact.role }}
-      nav={[
-        { id: "", label: "Programme", icon: "programme" },
-        { id: "participants", label: "Participants", icon: "people", badge: m.participants.length || undefined },
-        { id: "sessions", label: "Sessions", icon: "sessions" },
-        { id: "documents", label: "Documents", icon: "documents", badge: toSign || undefined },
-        { id: "bilan", label: "Bilan", icon: "laurel" },
-        { id: "organisation", label: "Organisation", icon: "trainers" },
-        { id: "reglages", label: "Votre Maison", icon: "maisons" },
-      ]}
-      top={
+    <div className="m3-shell">
+      <aside className="m3-side">
+        <a href="#" className="m3-side-brand" aria-label="Retour au sommaire de la démo"><Wordmark width={108} /></a>
+        <a href="#maison" className="m3-side-house" aria-label={"Salon de " + m.name}>
+          <Monogramme key={m.id} name={m.name} size={46} animate={false} />
+          <span><b>{m.name}</b><small>{m.group}</small></span>
+        </a>
         <div className="maison-switch">
           <label htmlFor="msw">Maison (démo)</label>
           <select id="msw" value={mid} onChange={(e) => setMid(e.target.value)}>
             {st.maisons.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
           </select>
         </div>
-      }
-    >
-      {tab === "" && <Overview m={m} />}
-      {tab === "participants" && <People m={m} />}
-      {tab === "sessions" && <Sessions m={m} />}
-      {tab === "documents" && <Documents m={m} />}
-      {tab === "bilan" && <Bilan m={m} />}
-      {tab === "organisation" && <Organisation m={m} />}
-      {tab === "reglages" && <Settings m={m} />}
-    </Shell>
+        <nav className="m3-nav" aria-label="Navigation de l'espace Maison">
+          {NAV.map((g) => (
+            <div key={g.g} className="m3-nav-g">
+              <span className="m3-nav-t">{g.g}</span>
+              {g.items.map((n) => {
+                const on = tab === n.id;
+                return (
+                  <a key={n.id} href={"#maison" + (n.id ? "-" + n.id : "")} className={"m3-link" + (on ? " on" : "")} aria-current={on ? "page" : undefined}>
+                    {on && <motion.span layoutId="m3-pill" className="m3-pill" transition={{ duration: 0.6, ease }} />}
+                    <Picto name={n.p} size={18} flat={!on} />
+                    <span>{n.label}</span>
+                    {badge[n.id] ? <span className="side-badge">{badge[n.id]}</span> : null}
+                  </a>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+        <a href="#maison-validations" className="side-user">
+          <Avatar first={me.name.split(" ")[0]} last={me.name.split(" ").slice(1).join(" ")} />
+          <div><b>{me.name}</b><span>{ROLES[me.role].label}</span></div>
+        </a>
+      </aside>
+      <main className="main m3-main">
+        <Rideau k={tab} />
+        <ArchReveal k={tab + m.id}>
+          {tab === "" && <Salon m={m} />}
+          {tab === "tableau" && <Tableau m={m} />}
+          {tab === "programme" && <Overview m={m} />}
+          {tab === "participants" && <People m={m} />}
+          {tab === "sessions" && <Sessions m={m} />}
+          {tab === "agenda" && <Agenda m={m} />}
+          {tab === "projet" && <Projet key={m.id} m={m} />}
+          {tab === "trombinoscope" && <Trombi m={m} />}
+          {tab === "competences" && <Competences m={m} />}
+          {tab === "carte" && <Carte m={m} />}
+          {tab === "malle" && <Malle m={m} />}
+          {tab === "documents" && <Documents m={m} />}
+          {tab === "bilan" && <Bilan m={m} />}
+          {tab === "budget" && <Budget m={m} />}
+          {tab === "validations" && <Validations m={m} />}
+          {tab === "organisation" && <Organisation m={m} />}
+          {tab === "echanges" && <Echanges m={m} />}
+          {tab === "rapport" && <Rapport m={m} />}
+          {tab === "reglages" && <Settings m={m} />}
+          {!NAV.some((g) => g.items.some((n) => n.id === tab)) && <Salon m={m} />}
+        </ArchReveal>
+      </main>
+    </div>
   );
 }
 

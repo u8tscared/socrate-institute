@@ -1,13 +1,14 @@
 import { AnimatePresence, motion } from "motion/react";
 import { ease } from "../components/UI";
 import { clientName, type Bill } from "../lib/office";
+import { balanceLines, ev, nextNumber } from "../billing/model";
 import { useStore, type Activity } from "../lib/store";
 import "./admin-connect.css";
 
 /* Interconnexion de l'espace admin : actions sur les devis et factures partagées
    (facturation, pipeline, propositions) et fil d'activité commun à tous les espaces. */
 
-export const TODAY = "2026-12-04";
+export const TODAY = new Date().toLocaleDateString("sv-SE");
 export const addDays = (iso: string, n: number) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 
 /* La date de relance n'existe pas dans le type Bill : on la garde à côté, dans le même objet. */
@@ -25,12 +26,12 @@ export function useBillActions() {
   const who = (b: Bill) => clientName(b.client);
   return {
     send: (b: Bill) => {
-      updateBill(b.id, { state: "envoye", date: TODAY });
+      updateBill(b.id, { state: "envoye", date: TODAY, sentAt: new Date().toISOString(), events: [...(b.events ?? []), ev("Envoyé à la Maison", "Pauline · Socrate")] });
       log("admin", `Devis ${b.num} envoyé à ${who(b)}`, "#admin-facturation");
       notify(`Devis ${b.num} envoyé à ${who(b)}.`);
     },
     sign: (b: Bill) => {
-      updateBill(b.id, { state: "signe" });
+      updateBill(b.id, { state: "signe", signedAt: new Date().toISOString(), events: [...(b.events ?? []), ev("Marqué signé depuis le pipeline", "Pauline · Socrate")] });
       log("maison", `${who(b)} a signé le devis ${b.num}`, "#admin-pipeline");
       notify(`${who(b)} a signé le devis.`);
     },
@@ -40,8 +41,9 @@ export function useBillActions() {
       notify(`Devis ${b.num} classé comme refusé.`);
     },
     invoice: (d: Bill) => {
-      const num = nextNum(bills, "F");
-      const id = addBill({ kind: "facture", num, client: d.client, title: d.title, date: TODAY, due: addDays(TODAY, 30), lines: d.lines, discount: d.discount, ht: d.ht, state: "a-regler", from: d.num, synced: false });
+      const num = nextNumber(bills, "F", TODAY);
+      const deps = bills.filter((x) => x.kind === "acompte" && x.from === d.num);
+      const id = addBill({ kind: "facture", num, client: d.client, title: (deps.length ? "Solde · " : "") + d.title, date: TODAY, due: addDays(TODAY, d.terms ?? 30), lines: balanceLines(d, deps), ht: d.ht, state: "a-regler", from: d.num, synced: false, locked: true, lang: d.lang, contact: d.contact, order: d.order, events: [ev(`Émise depuis le devis ${d.num}`, "Pauline · Socrate")] });
       if (d.state !== "signe") updateBill(d.id, { state: "signe" });
       log("admin", `Facture ${num} créée à partir du devis ${d.num} (${who(d)})`, "#admin-facturation");
       notify(`Facture ${num} créée à partir du devis ${d.num}.`);

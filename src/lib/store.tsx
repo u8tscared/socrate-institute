@@ -122,7 +122,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       log: (space, text, href) =>
         setSt((s) => ({ ...s, activity: [{ id: "a" + Date.now() + Math.random().toString(36).slice(2, 5), at: Date.now(), space, text, href }, ...s.activity].slice(0, 80) })),
       reset: () => {
-        try { ["socrate-maison2-v1", "socrate-quiz2-v1", "socrate-academy-v1", "socrate-elearning-elegance", "socrate-carnet"].forEach((k) => localStorage.removeItem(k)); } catch {}
+        try { Object.keys(localStorage).filter((k) => k.startsWith("socrate-") && k !== "socrate-session" && !k.includes("cabinet") && k !== KEY).forEach((k) => localStorage.removeItem(k)); } catch {}
+        setTimeout(() => location.reload(), 400);
         setSt({ ...fresh(), toast: "Démo réinitialisée" });
       },
     };

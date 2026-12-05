@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from "motion/react";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Balance, Book, CalendarArch, Column, Laurel, Quill } from "./Illus";
 import { MaisonMark, Wordmark } from "./Brand";
 import type { Doc, DocKind, Maison } from "../lib/data";
@@ -74,6 +74,12 @@ export function Toast() {
 }
 
 export function Modal({ open, onClose, children, label }: { open: boolean; onClose: () => void; children: ReactNode; label: string }) {
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    addEventListener("keydown", k);
+    return () => removeEventListener("keydown", k);
+  }, [open, onClose]);
   return (
     <AnimatePresence>
       {open && (
@@ -89,6 +95,7 @@ export function Modal({ open, onClose, children, label }: { open: boolean; onClo
             transition={{ duration: 0.7, ease }}
             onClick={(e) => e.stopPropagation()}
           >
+            <button type="button" className="modal-x" aria-label="Fermer" onClick={onClose}>×</button>
             {children}
           </motion.div>
         </motion.div>

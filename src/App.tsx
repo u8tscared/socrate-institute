@@ -14,6 +14,11 @@ import { Digital, Emargement, Features } from "./screens/Extras";
 import FreelanceSpace from "./screens/Freelance";
 import Parcours from "./screens/Parcours";
 import Cabinet from "./screens/Cabinet";
+import Academy from "./screens/Academy";
+import Langage from "./design/Langage";
+import Pilote from "./live/Pilote";
+import Salle from "./live/Salle";
+import Documents from "./docs/Documents";
 
 /* Une adresse par espace : #onboarding, #maison, #participant, #admin, #emails.
    L'onglet suit après un tiret : #maison-participants, #emails-certificat… */
@@ -33,6 +38,11 @@ function Screen() {
     case "fonctionnalites": return <Features />;
     case "parcours": return <Parcours />;
     case "cabinet": return <Cabinet tab={tab} />;
+    case "academy": return <Academy tab={tab} />;
+    case "langage": return <Langage />;
+    case "documents": return <Documents tab={tab} />;
+    case "pilote": return <Pilote />;
+    case "salle": return <Salle key={tab} code={tab} />;
     case "formateur": return <FreelanceSpace key="t" role="trainer" tab={tab} />;
     case "stagiaire": return <FreelanceSpace key="s" role="stagiaire" tab={tab} />;
     default: return <Hub />;
@@ -44,7 +54,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <StoreProvider>
-        {space && !["onboarding", "live", "fonctionnalites", "parcours", "cabinet"].includes(space) && <DemoBar />}
+        {space && !["onboarding", "live", "fonctionnalites", "parcours", "cabinet", "pilote", "salle"].includes(space) && <DemoBar />}
         <Screen />
         <Toast />
       </StoreProvider>

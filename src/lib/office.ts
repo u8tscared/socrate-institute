@@ -28,41 +28,84 @@ export const guessName = (email: string) => {
 
 /* ---------- Devis et factures ---------- */
 export type BillKind = "devis" | "acompte" | "facture" | "avoir";
-export type BillState = "brouillon" | "envoye" | "signe" | "a-regler" | "en-retard" | "regle" | "refuse";
-export interface Line { label: string; qty: number; unit: string; price: number }
+export type BillState = "brouillon" | "envoye" | "vu" | "signe" | "a-regler" | "en-retard" | "regle" | "refuse" | "expire";
+/* Une ligne de pièce. Les champs ajoutés sont tous facultatifs : une ligne simple reste { label, qty, unit, price }. */
+export interface Line {
+  label: string; qty: number; unit: string; price: number;
+  id?: string;
+  type?: "item" | "section" | "subtotal" | "note"; // item par défaut
+  detail?: string;        // livrables, précisions (en petit sous la désignation)
+  mult?: number;          // multiplicateur : participants, sessions…
+  discount?: number;      // remise de ligne, en %
+  vat?: number;           // 20 ou 0 (exonération formation professionnelle)
+  optional?: boolean;     // ligne en option : comptée seulement si retenue
+  picked?: boolean;       // option retenue par la Maison
+  ref?: string;           // programme du catalogue
+  travel?: boolean;       // frais de déplacement
+}
+export interface Payment { id: string; date: string; amount: number; method: string; ref?: string }
+export interface Reminder { id: string; date: string; level: number; to?: string; subject?: string }
+export interface BillEvent { at: string; text: string; who?: string }
+export interface BillSignature { name: string; role?: string; at: string; img?: string; ip?: string }
 export interface Bill {
   id: string; kind: BillKind; num: string; client: string; title: string;
   date: string; due?: string; lines: Line[]; state: BillState; from?: string; synced?: boolean;
   ht?: number; discount?: number; review?: boolean; order?: string;
+  /* Module de facturation */
+  lang?: "fr" | "en";
+  contact?: { name: string; email?: string; role?: string };
+  address?: string;
+  globalDiscount?: number;   // remise globale en %
+  deposit?: number;          // acompte demandé à la commande, en %
+  schedule?: { label: string; pct: number; when?: string }[];
+  terms?: number;            // délai de paiement en jours (0 = à réception)
+  termsText?: string;
+  validity?: number;         // validité du devis en jours
+  notes?: string;
+  excluded?: boolean;        // mention « frais non inclus »
+  cover?: boolean; cgv?: boolean;
+  payments?: Payment[]; reminders?: Reminder[]; events?: BillEvent[];
+  signature?: BillSignature; sentAt?: string; viewedAt?: string; signedAt?: string;
+  locked?: boolean; relance?: string; reason?: string;
 }
-export const total = (b: Bill) => (b.ht ?? b.lines.reduce((s, l) => s + l.qty * l.price, 0) - (b.discount ?? 0)) * (b.kind === "avoir" ? -1 : 1);
+/* Montant HT d'une ligne, remise de ligne déduite (0 pour un titre, un sous-total ou une note). */
+export const lineHT = (l: Line) => (!l.type || l.type === "item") ? l.qty * (l.mult ?? 1) * l.price * (1 - (l.discount ?? 0) / 100) : 0;
+export const counts = (l: Line) => (!l.type || l.type === "item") && (!l.optional || !!l.picked);
+export const htOf = (b: Bill) => {
+  const gross = b.lines.filter(counts).reduce((s, l) => s + lineHT(l), 0);
+  return gross * (1 - (b.globalDiscount ?? 0) / 100) - (b.discount ?? 0);
+};
+export const total = (b: Bill) => (b.ht ?? htOf(b)) * (b.kind === "avoir" ? -1 : 1);
 
 const DAY = 4600;
 export const BILLS: Bill[] = [
-  { id: "b1", kind: "devis", num: "D-2027-004", client: "verlaine", title: "Culture Luxe · Retail Paris", date: "2026-12-03", state: "envoye",
-    lines: [{ label: "Culture Luxe, deux journées en présentiel", qty: 2, unit: "jour", price: DAY }, { label: "Participants au-delà de 8", qty: 4, unit: "pers.", price: 240 }, { label: "Livret participant imprimé", qty: 12, unit: "ex.", price: 45 }, { label: "Ingénierie et adaptation aux codes de la Maison", qty: 1, unit: "forfait", price: 7660 }] },
-  { id: "b2", kind: "acompte", num: "F-2027-011", client: "verlaine", title: "Acompte 30 % · Culture Luxe", date: "2026-12-03", due: "2027-01-15", state: "a-regler", from: "D-2027-004", synced: true,
+  { id: "b1", kind: "devis", num: "D-2027-004", client: "verlaine", title: "Culture Luxe · Retail Paris", date: "2026-12-03", state: "vu", deposit: 30, validity: 60, terms: 30, cover: true, cgv: true, excluded: true, contact: { name: "Sophie Laurent", role: "Responsable formation retail", email: "sophie.laurent@maison-verlaine.com" },
+    events: [{ at: "2026-12-03T09:12:00", text: "Devis créé", who: "Pauline · Socrate" }, { at: "2026-12-03T09:40:00", text: "Envoyé à sophie.laurent@maison-verlaine.com", who: "Pauline · Socrate" }, { at: "2026-12-03T14:05:00", text: "Ouvert par Sophie Laurent" }],
+    lines: [{ label: "Culture Luxe, deux journées en présentiel", qty: 2, unit: "jour", price: DAY }, { label: "Participants au-delà de 8", qty: 4, unit: "pers.", price: 240 }, { label: "Livret participant imprimé", qty: 12, unit: "ex.", price: 45 }, { label: "Ingénierie et adaptation aux codes de la Maison", qty: 1, unit: "forfait", price: 7700 }] },
+  { id: "b2", kind: "acompte", num: "F-2027-011", client: "verlaine", title: "Acompte 30 % · Culture Luxe", date: "2026-12-03", due: "2027-01-15", state: "a-regler", from: "D-2027-004", synced: true, locked: true,
+    payments: [{ id: "p1", date: "2026-12-04", amount: 3000, method: "virement", ref: "VIR VERLAINE ACPT" }],
     lines: [{ label: "Acompte de 30 % sur le devis D-2027-004", qty: 1, unit: "forfait", price: 5520 }] },
-  { id: "b3", kind: "devis", num: "D-2027-009", client: "celeste", title: "Fitting Ceremony", date: "2026-11-28", state: "signe",
+  { id: "b3", kind: "devis", num: "D-2027-009", client: "celeste", title: "Fitting Ceremony", date: "2026-11-28", state: "signe", deposit: 50, signedAt: "2026-11-30T10:20:00", signature: { name: "Anaïs Roux", role: "Learning & Development", at: "2026-11-30T10:20:00" },
     lines: [{ label: "Fitting Ceremony, une journée", qty: 1, unit: "jour", price: DAY }, { label: "Conception des mises en situation", qty: 1, unit: "forfait", price: 3800 }, { label: "Participants au-delà de 8", qty: 2, unit: "pers.", price: 240 }, { label: "Kit atelier", qty: 10, unit: "ex.", price: 44 }] },
   { id: "b4", kind: "devis", num: "D-2027-012", client: "ombelle", title: "Les essentiels de l'Horlogerie", date: "2026-12-01", state: "envoye",
     lines: [{ label: "Les essentiels de l'Horlogerie, une journée", qty: 1, unit: "jour", price: DAY }, { label: "Visite d'atelier et intervenant", qty: 1, unit: "forfait", price: 2600 }] },
-  { id: "b5", kind: "facture", num: "F-2026-087", client: "hartwell", title: "Étude de marque · solde", date: "2026-10-30", due: "2026-11-29", state: "en-retard", synced: true,
+  { id: "b5", kind: "facture", num: "F-2026-087", client: "hartwell", title: "Étude de marque · solde", date: "2026-10-30", due: "2026-11-29", state: "en-retard", synced: true, locked: true, lang: "en", contact: { name: "James Hart", role: "Head of Retail Training", email: "james.hart@hartwell.co.uk" },
+    reminders: [{ id: "r1", date: "2026-12-02", level: 7, to: "james.hart@hartwell.co.uk", subject: "Friendly reminder · invoice F-2026-087" }], relance: "2026-12-02",
     lines: [{ label: "Étude de perception de marque, restitution", qty: 1, unit: "forfait", price: 8400 }, { label: "Entretiens qualitatifs", qty: 12, unit: "entretien", price: 300 }] },
-  { id: "b6", kind: "facture", num: "F-2026-081", client: "duras", title: "Culture Luxe en espagnol · Madrid", date: "2026-10-12", due: "2026-11-11", state: "regle", synced: true,
+  { id: "b6", kind: "facture", num: "F-2026-081", client: "duras", title: "Culture Luxe en espagnol · Madrid", date: "2026-10-12", due: "2026-11-11", state: "regle", synced: true, locked: true, payments: [{ id: "p1", date: "2026-10-14", amount: 816, method: "avoir", ref: "A-2026-003" }, { id: "p2", date: "2026-11-08", amount: 14880, method: "virement" }],
     lines: [{ label: "Culture Luxe, deux journées, Madrid", qty: 2, unit: "jour", price: DAY }, { label: "Traduction et adaptation des supports", qty: 1, unit: "forfait", price: 3200 }, { label: "Déplacement formatrice", qty: 1, unit: "forfait", price: 680 }] },
-  { id: "b7", kind: "facture", num: "F-2026-074", client: "verlaine", title: "Vibrant Management · cohorte 2", date: "2026-09-20", due: "2026-10-20", state: "regle", synced: true,
+  { id: "b7", kind: "facture", num: "F-2026-074", client: "verlaine", title: "Vibrant Management · cohorte 2", date: "2026-09-20", due: "2026-10-20", state: "regle", synced: true, locked: true, payments: [{ id: "p1", date: "2026-10-16", amount: 19800, method: "virement" }],
     lines: [{ label: "Vibrant Management, trois journées", qty: 3, unit: "jour", price: DAY }, { label: "Coaching individuel", qty: 6, unit: "séance", price: 450 }] },
   { id: "b8", kind: "avoir", num: "A-2026-003", client: "duras", title: "Avoir · journée reportée", date: "2026-10-14", state: "regle", from: "F-2026-081", synced: true,
     lines: [{ label: "Déplacement non engagé", qty: 1, unit: "forfait", price: 680 }] },
-  { id: "b9", kind: "facture", num: "F-2026-069", client: "celeste", title: "Selling across cultures", date: "2026-09-02", due: "2026-10-02", state: "regle", synced: true,
+  { id: "b9", kind: "facture", num: "F-2026-069", client: "celeste", title: "Selling across cultures", date: "2026-09-02", due: "2026-10-02", state: "regle", synced: true, locked: true, payments: [{ id: "p1", date: "2026-09-29", amount: 11040, method: "virement" }],
     lines: [{ label: "Selling across cultures, deux journées", qty: 2, unit: "jour", price: DAY }] },
   { id: "b10", kind: "devis", num: "D-2027-014", client: "lysandre", title: "Culture Luxe · nouvelle boutique", date: "2026-12-04", state: "brouillon",
     lines: [{ label: "Culture Luxe, une journée condensée", qty: 1, unit: "jour", price: DAY }] },
 ];
 export const BILL_LABEL: Record<BillKind, string> = { devis: "Devis", acompte: "Acompte", facture: "Facture", avoir: "Avoir" };
-export const STATE_LABEL: Record<BillState, string> = { brouillon: "Brouillon", envoye: "Envoyé", signe: "Signé", "a-regler": "À régler", "en-retard": "En retard", regle: "Réglé", refuse: "Refusé" };
-export const STATE_TONE: Record<BillState, "ok" | "wait" | "neutral" | "latte" | "dark"> = { brouillon: "neutral", envoye: "wait", signe: "ok", "a-regler": "wait", "en-retard": "dark", regle: "ok", refuse: "neutral" };
+export const STATE_LABEL: Record<BillState, string> = { brouillon: "Brouillon", envoye: "Envoyé", vu: "Vu", signe: "Signé", "a-regler": "À régler", "en-retard": "En retard", regle: "Réglé", refuse: "Refusé", expire: "Expiré" };
+export const STATE_TONE: Record<BillState, "ok" | "wait" | "neutral" | "latte" | "dark"> = { brouillon: "neutral", envoye: "wait", vu: "latte", signe: "ok", "a-regler": "wait", "en-retard": "dark", regle: "ok", refuse: "neutral", expire: "neutral" };
 export const frDate = (iso?: string) => iso ? new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "";
 
 /* ---------- Trainers et stagiaires (freelances) ---------- */

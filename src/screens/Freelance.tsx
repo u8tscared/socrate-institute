@@ -9,11 +9,12 @@ import { useStore } from "../lib/store";
 import { Pad } from "./Extras";
 import AcademySpace from "./Academy";
 import "../styles/f-freelance.css";
+import { openDoc } from "../docs";
 
 /* L'espace d'un trainer ou d'un stagiaire freelance : missions, documents à signer, factures qui se font seules.
    La personne affichée vient de l'état partagé : quand Socrate invite quelqu'un, il apparaît ici. */
 
-const TODAY = "2026-12-04";
+const TODAY = new Date().toLocaleDateString("sv-SE");
 const DUE = "2027-01-03";
 type Answer = "accepte" | "decline";
 type M = Mission & { answer?: Answer };
@@ -267,7 +268,7 @@ function Invoices({ me }: { me: Freelancer }) {
 
 /* ---------- La Socrate Academy : pour les jeunes talents du luxe (voir Academy.tsx) ---------- */
 function Academy() {
-  return <AcademySpace />;
+  return <AcademySpace embedded />;
 }
 
 function Kit() {
@@ -280,7 +281,13 @@ function Kit() {
           { t: "Quiz live à projeter", d: "Code de salle, classement animé.", href: "#live-fondations-luxe" },
           { t: "Émargement", d: "Les participants signent sur leur téléphone.", href: "#emargement" },
           { t: "Les codes de l'élégance", d: "La micro-formation à faire avant.", href: "#digital" },
-        ].map((x, i) => <Reveal key={x.t} delay={i * 0.06} className="card tip"><b>{x.t}</b><span className="muted">{x.d}</span><a className="link" href={x.href}>Ouvrir</a></Reveal>)}
+          { t: "Livret d'accueil formateur", d: "Standards, check-list du jour J, facturation.", doc: "livret-accueil-formateur" },
+          { t: "Support projeté · Journée 1", d: "Quatorze diapositives, mode présentation.", doc: "support-culture-luxe-j1" },
+          { t: "Livret participant", d: "Dix pages, exercices et quiz d'auto-évaluation.", doc: "livret-culture-luxe" },
+          { t: "Feuille d'émargement papier", d: "La version de secours, à imprimer.", doc: "feuille-emargement" },
+          { t: "Lettre de mission", d: "Le modèle Socrate, avec un exemple.", doc: "lettre-de-mission" },
+          { t: "Kit Qualiopi", d: "Votre rôle, indicateur par indicateur.", doc: "kit-qualiopi" },
+        ].map((x: { t: string; d: string; href?: string; doc?: string }, i) => <Reveal key={x.t} delay={i * 0.06} className="card tip"><b>{x.t}</b><span className="muted">{x.d}</span>{x.doc ? <button type="button" className="link" onClick={() => openDoc(x.doc!)}>Ouvrir</button> : <a className="link" href={x.href}>Ouvrir</a>}</Reveal>)}
       </div>
     </>
   );

@@ -1,56 +1,62 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Lettrine, Wordmark } from "../components/Brand";
-import { Bag, Facade, Glyph, Key, Quill } from "../components/Illus";
-import { PageHead } from "../components/Shell";
-import { Button, Modal, Reveal, Tabs, Tag, ease } from "../components/UI";
+import { Seal, Wordmark } from "../components/Brand";
+import { ArchScene, Bag, Balance, Book, CalendarArch, Chandelier, Column, Envelope, Facade, Glyph, Hourglass, Key, Laurel, Medal, Quill } from "../components/Illus";
+import { Button, Modal, Reveal, Tag, ease } from "../components/UI";
 import { useStore } from "../lib/store";
 import { DREAM_HOUSES, FICHES, GLOSSARY, LEVELS, MODULES, type Fiche, type FicheCat, type Module } from "./academy-content";
+import { AcademyProvider, uid, useAcad, type AState, type CV } from "../academy/state";
+import { AcHead, AcademyEmblem, Ring } from "../academy/kit";
+import Interview from "../academy/Interview";
+import LetterBuilder from "../academy/Letter";
+import { Bible, Onboarding, Statut } from "../academy/Bible";
+import Charte from "../academy/Charte";
+import { Metiers, Revue } from "../academy/Culture2";
+import { Certificats, Evenements, Mentorat, certCriteria } from "../academy/Grow";
+import { BIBLE, CERTS, ONBOARD, REVUE, STATUT_STEPS } from "../academy/content";
 import "../styles/academy.css";
 
-/* La Socrate Academy : l'espace des stagiaires et jeunes talents du luxe.
-   Un CV à la charte qui s'imprime en PDF, des modules courts avec badge, des fiches culture et un glossaire.
-   La progression est gardée dans le navigateur (localStorage). */
+/* La Socrate Academy : l'école des stagiaires et jeunes talents du luxe.
+   Une route à elle (#academy, #academy-cv, #academy-entretien…) et la même Academy dans l'espace stagiaire.
+   Toute la progression vit dans src/academy/state.tsx (navigateur), partagée par les deux entrées. */
 
-type Sec = "accueil" | "cv" | "conseils" | "culture" | "glossaire";
-interface Exp { id: string; role: string; house: string; place: string; from: string; to: string; detail: string }
-interface Edu { id: string; school: string; degree: string; year: string }
-interface Lang { id: string; name: string; level: string }
-interface CV {
-  first: string; last: string; title: string; email: string; phone: string; city: string; link: string; summary: string;
-  exps: Exp[]; edu: Edu[]; langs: Lang[]; skills: string; dreams: string[]; why: string;
-}
-interface AState { cv: CV; badges: Record<string, number>; marks: string[]; read: string[]; words: string[]; exports: number }
-
-const KEY = "socrate-academy-v1";
-const uid = () => Math.random().toString(36).slice(2, 8);
-
-const START: AState = {
-  cv: {
-    first: "Jade", last: "Bonnet", title: "Ingénierie pédagogique · expérience client", email: "jade@exemple.fr", phone: "06 00 00 00 00", city: "Paris", link: "linkedin.com/in/jade-exemple",
-    summary: "Formée à la pédagogie et passionnée par la transmission des savoir-faire, je souhaite rejoindre une Maison où le geste de l'artisan se raconte au client.",
-    exps: [
-      { id: "e1", role: "Stagiaire freelance, conception pédagogique", house: "Socrate Institute", place: "Paris", from: "Sept. 2026", to: "Aujourd'hui", detail: "Conception de fiches mémo et de quiz pour des formations Culture Luxe destinées aux équipes de boutique." },
-      { id: "e2", role: "Conseillère de vente saisonnière", house: "Maison Lisière", place: "Paris", from: "Déc. 2025", to: "Janv. 2026", detail: "Accueil de la clientèle internationale, emballage cadeau, suivi des demandes de retouches." },
-    ],
-    edu: [{ id: "d1", school: "École de management (fictive)", degree: "Master Management du luxe", year: "2027" }],
-    langs: [{ id: "l1", name: "Français", level: "Langue maternelle" }, { id: "l2", name: "Anglais", level: "Courant (C1)" }, { id: "l3", name: "Italien", level: "Intermédiaire (B1)" }],
-    skills: "Accueil client, Storytelling produit, Conception pédagogique, Suite bureautique",
-    dreams: ["Maison Céleste", "Joaillerie Vasseur"],
-    why: "Le geste de l'artisan et la transmission.",
-  },
-  badges: {}, marks: [], read: [], words: [], exports: 0,
+type Sec = "" | "cv" | "lettre" | "entretien" | "conseils" | "onboarding" | "bible" | "statut" | "charte" | "culture" | "revue" | "metiers" | "glossaire" | "mentorat" | "evenements" | "certificats";
+interface SecDef { id: Sec; label: string; d: string; Ill: (p: any) => any }
+const GROUPS: { title: string; items: SecDef[] }[] = [
+  { title: "Se présenter", items: [
+    { id: "cv", label: "Mon CV", d: "Un CV à la charte, en PDF.", Ill: Quill },
+    { id: "lettre", label: "Lettre de motivation", d: "Cinq temps guidés.", Ill: Envelope },
+    { id: "entretien", label: "Entretien simulé", d: "Tirage au sort, chrono, grille.", Ill: Facade },
+    { id: "conseils", label: "Conseils", d: "Quatre modules, quatre badges.", Ill: Bag },
+  ] },
+  { title: "Entrer chez Socrate", items: [
+    { id: "onboarding", label: "Le premier mois", d: "De J1 à J30.", Ill: Hourglass },
+    { id: "bible", label: "Bible du stagiaire", d: "Les règles de travail.", Ill: Book },
+    { id: "statut", label: "Statut et facturation", d: "Auto-entrepreneur, pas à pas.", Ill: Balance },
+    { id: "charte", label: "Charte graphique", d: "Composer à la charte.", Ill: Column },
+  ] },
+  { title: "Culture", items: [
+    { id: "culture", label: "Fiches culture", d: "Maisons-types, métiers d'art.", Ill: Key },
+    { id: "revue", label: "La revue", d: "Des cahiers intemporels.", Ill: Chandelier },
+    { id: "metiers", label: "Les métiers", d: "Dix métiers, un test.", Ill: Medal },
+    { id: "glossaire", label: "Glossaire", d: "Le mot juste.", Ill: Book },
+  ] },
+  { title: "Grandir", items: [
+    { id: "mentorat", label: "Mentorat", d: "Réserver un rendez-vous.", Ill: ArchScene },
+    { id: "evenements", label: "Événements", d: "Masterclasses et visites.", Ill: CalendarArch },
+    { id: "certificats", label: "Certificats", d: "Imprimables, numérotés.", Ill: Laurel },
+  ] },
+];
+const ALL = GROUPS.flatMap((g) => g.items);
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV"];
+const numOf = (id: Sec) => ROMAN[ALL.findIndex((x) => x.id === id)] ?? "";
+const LEGACY: Partial<Record<Sec, { kicker: string; title: string; lead: string }>> = {
+  cv: { kicker: "Se présenter", title: "Mon CV", lead: "Remplissez à gauche, la page A4 se compose à droite, à la charte. Un clic, et elle part en PDF." },
+  conseils: { kicker: "Se présenter", title: "Conseils", lead: "Quatre modules de cinq minutes. Lisez, répondez aux trois questions : deux bonnes réponses suffisent pour obtenir le badge." },
+  culture: { kicker: "Culture", title: "Fiches culture", lead: "Des fiches courtes pour comprendre les Maisons, leurs métiers et leurs codes. Les Maisons citées sont des portraits-types." },
+  glossaire: { kicker: "Culture", title: "Glossaire", lead: "Le mot juste est le premier signe d'appartenance." },
 };
-
-function useAcademy() {
-  const [s, setS] = useState<AState>(() => {
-    try { const raw = localStorage.getItem(KEY); if (raw) return { ...START, ...JSON.parse(raw) }; } catch {}
-    return START;
-  });
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} }, [s]);
-  return [s, setS] as const;
-}
 
 /* Taux de complétude du CV : ce qu'un recruteur regarde d'abord. */
 function cvScore(cv: CV) {
@@ -58,96 +64,188 @@ function cvScore(cv: CV) {
   return Math.round((checks.filter(Boolean).length / checks.length) * 100);
 }
 
-export default function Academy() {
-  const [s, setS] = useAcademy();
-  const [sec, setSec] = useState<Sec>("accueil");
-  const top = useRef<HTMLDivElement>(null);
-  const goTo = (x: Sec) => { setSec(x); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+/* Avancement de chaque rubrique, de 0 à 1. */
+function progress(s: AState): Record<string, number> {
+  const onb = ONBOARD.reduce((a, b) => a + b.steps.length, 0);
+  const c = (x: number) => Math.max(0, Math.min(1, x));
+  return {
+    cv: c((cvScore(s.cv) / 100) * 0.7 + (s.exports ? 0.3 : 0)),
+    lettre: s.letterExports ? 1 : 0,
+    entretien: c(s.interviews.length / 3),
+    conseils: c(Object.keys(s.badges).length / MODULES.length),
+    onboarding: c(s.onboard.length / onb),
+    bible: c((s.bible.length / BIBLE.length) * 0.7 + ((s.bibleQuiz ?? 0) >= 4 ? 0.3 : 0)),
+    statut: c(s.statut.length / STATUT_STEPS.length),
+    charte: c((s.slides ? 0.5 : 0) + (s.charteQuiz === 4 ? 0.5 : 0)),
+    culture: c(s.read.length / 3),
+    revue: c((s.press.length / REVUE.length) * 0.6 + ((s.pressQuiz ?? 0) >= 4 ? 0.4 : 0)),
+    metiers: s.metierMatch ? 1 : c(s.metiers.length / 3),
+    glossaire: c(s.words.length / 10),
+    mentorat: s.bookings.length ? 1 : 0,
+    evenements: c(s.events.length / 2),
+    certificats: c(Object.keys(s.certs).length / CERTS.length),
+  };
+}
+
+export default function Academy({ tab = "", embedded = false }: { tab?: string; embedded?: boolean }) {
+  return <AcademyProvider><AcademyFrame tab={tab} embedded={embedded} /></AcademyProvider>;
+}
+
+function AcademyFrame({ tab, embedded }: { tab: string; embedded: boolean }) {
+  const [inner, setInner] = useState<Sec>("");
+  const sec: Sec = embedded ? inner : (ALL.some((x) => x.id === tab) ? (tab as Sec) : "");
+  const go = (x: string) => {
+    if (embedded) { setInner(x as Sec); document.querySelector(".ac-embed")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    else location.hash = x ? "academy-" + x : "academy";
+  };
+  const [s] = useAcad();
+  const pr = progress(s);
+  const content = (
+    <AnimatePresence mode="wait">
+      <motion.div key={sec} className="ac-content" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.55, ease }}>
+        {sec !== "" && LEGACY[sec] && <AcHead kicker={LEGACY[sec]!.kicker} title={LEGACY[sec]!.title}>{LEGACY[sec]!.lead}</AcHead>}
+        {sec === "" && <Home go={go} pr={pr} />}
+        {sec === "cv" && <CvBuilder />}
+        {sec === "lettre" && <LetterBuilder />}
+        {sec === "entretien" && <Interview />}
+        {sec === "conseils" && <Modules />}
+        {sec === "onboarding" && <Onboarding go={go} />}
+        {sec === "bible" && <Bible />}
+        {sec === "statut" && <Statut />}
+        {sec === "charte" && <Charte />}
+        {sec === "culture" && <Culture />}
+        {sec === "revue" && <Revue />}
+        {sec === "metiers" && <Metiers />}
+        {sec === "glossaire" && <Glossary />}
+        {sec === "mentorat" && <Mentorat />}
+        {sec === "evenements" && <Evenements />}
+        {sec === "certificats" && <Certificats go={go} />}
+      </motion.div>
+    </AnimatePresence>
+  );
+
+  if (embedded) return (
+    <div className="ac-embed acad">
+      <header className="ac-embed-head">
+        <AcademyEmblem size={64} />
+        <div><span className="eyebrow">L'école des jeunes talents</span><h1><span className="L">S</span>ocrate Academy</h1></div>
+        <a className="link" href={"#academy" + (sec ? "-" + sec : "")}>Ouvrir en plein écran</a>
+      </header>
+      <nav className="ac-strip" aria-label="Rubriques de l'Academy">
+        <button type="button" className={"chip" + (sec === "" ? " on" : "")} onClick={() => go("")}>Accueil</button>
+        {ALL.map((x) => <button key={x.id} type="button" className={"chip" + (sec === x.id ? " on" : "")} onClick={() => go(x.id)}>{x.label}</button>)}
+      </nav>
+      {content}
+    </div>
+  );
+
   return (
-    <div className="acad" ref={top}>
-      <PageHead eyebrow="Pour les jeunes talents du luxe" title={<Lettrine>Socrate Academy</Lettrine>} />
-      <div className="acad-tabs">
-        <Tabs<Sec> value={sec} onChange={setSec} layoutId="acad-tab" items={[
-          { id: "accueil", label: "Mon parcours" }, { id: "cv", label: "Mon CV" }, { id: "conseils", label: "Conseils" },
-          { id: "culture", label: "Fiches culture" }, { id: "glossaire", label: "Glossaire" },
-        ]} />
+    <div className="ac-app acad">
+      <header className="ac-top">
+        <a href="#" className="ac-top-brand" aria-label="Retour à l'accueil de la plateforme"><Wordmark width={104} /></a>
+        <a href="#academy" className="ac-top-title" aria-label="Accueil de l'Academy">
+          <AcademyEmblem size={40} play={false} />
+          <span><span className="L">S</span>ocrate Academy</span>
+        </a>
+        <a href="#stagiaire" className="ac-top-user"><span className="avatar">{s.cv.first[0]}{s.cv.last[0]}</span><span><b>{s.cv.first} {s.cv.last}</b><span>Espace stagiaire</span></span></a>
+      </header>
+      <div className="ac-body">
+        <nav className="ac-nav" aria-label="Rubriques de l'Academy">
+          <a href="#academy" className={"ac-nav-home" + (sec === "" ? " on" : "")} aria-current={sec === "" ? "page" : undefined}>
+            {sec === "" && <motion.span layoutId="ac-nav-pill" className="ac-nav-pill" transition={{ duration: 0.55, ease }} />}
+            <span>Accueil</span>
+          </a>
+          {GROUPS.map((g) => (
+            <div key={g.title} className="ac-nav-g">
+              <span className="ac-nav-gt">{g.title}</span>
+              {g.items.map((x) => (
+                <a key={x.id} href={"#academy-" + x.id} className={"ac-nav-a" + (sec === x.id ? " on" : "")} aria-current={sec === x.id ? "page" : undefined}>
+                  {sec === x.id && <motion.span layoutId="ac-nav-pill" className="ac-nav-pill" transition={{ duration: 0.55, ease }} />}
+                  <i>{numOf(x.id)}</i><span>{x.label}</span>
+                  {pr[x.id] >= 1 ? <Glyph.check /> : pr[x.id] > 0 ? <em style={{ ["--p" as any]: pr[x.id] }} /> : null}
+                </a>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <main className="ac-main">{content}</main>
       </div>
-      <AnimatePresence mode="wait">
-        <motion.div key={sec} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.55, ease }}>
-          {sec === "accueil" && <Home s={s} go={goTo} />}
-          {sec === "cv" && <CvBuilder s={s} setS={setS} />}
-          {sec === "conseils" && <Modules s={s} setS={setS} />}
-          {sec === "culture" && <Culture s={s} setS={setS} />}
-          {sec === "glossaire" && <Glossary s={s} setS={setS} />}
-        </motion.div>
-      </AnimatePresence>
     </div>
   );
 }
 
-type Props = { s: AState; setS: (f: (s: AState) => AState) => void };
-
 /* ---------- Accueil : la progression ---------- */
 
-function Home({ s, go }: { s: AState; go: (x: Sec) => void }) {
-  const score = cvScore(s.cv);
-  const steps: { label: string; detail: string; done: boolean; sec: Sec }[] = [
-    { label: "Compléter mon CV", detail: `${score} % rempli`, done: score >= 90, sec: "cv" },
-    { label: "Télécharger mon CV en PDF", detail: s.exports ? `Téléchargé ${s.exports} fois` : "Pas encore", done: s.exports > 0, sec: "cv" },
-    ...MODULES.map((m) => ({ label: `Badge « ${m.badge} »`, detail: m.title, done: !!s.badges[m.id], sec: "conseils" as Sec })),
-    { label: "Lire trois fiches culture", detail: `${Math.min(s.read.length, 3)} sur 3`, done: s.read.length >= 3, sec: "culture" },
-    { label: "Apprendre dix mots du glossaire", detail: `${Math.min(s.words.length, 10)} sur 10`, done: s.words.length >= 10, sec: "glossaire" },
-  ];
-  const done = steps.filter((x) => x.done).length;
-  const pct = Math.round((done / steps.length) * 100);
-  const next = steps.find((x) => !x.done);
+function Home({ go, pr }: { go: (x: string) => void; pr: Record<string, number> }) {
+  const [s] = useAcad();
+  const pct = Math.round((Object.values(pr).reduce((a, b) => a + b, 0) / ALL.length) * 100);
+  const done = ALL.filter((x) => pr[x.id] >= 1).length;
+  const next = ALL.find((x) => pr[x.id] < 1);
+  const crit = certCriteria(s);
+  const ready = CERTS.filter((c) => !s.certs[c.id] && crit[c.id].every((x) => x.ok));
+  const hour = new Date().getHours();
   return (
     <>
-      <div className="acad-hero">
-        <Reveal className="acad-hero-text">
-          <div className="eyebrow">Bonjour Jade</div>
-          <h2>Votre entrée dans le luxe, <em>une marche après l'autre.</em></h2>
-          <p className="muted">Un CV à la charte, quatre modules courts avec leur badge, des fiches pour comprendre les Maisons et leurs métiers, et le vocabulaire juste.</p>
+      <section className="ac-hero">
+        <div className="ac-hero-text">
+          <motion.div className="eyebrow" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }}>{hour >= 18 ? "Bonsoir" : "Bonjour"} {s.cv.first}</motion.div>
+          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease }}>Votre entrée dans le luxe, <em>une marche après l'autre.</em></motion.h1>
+          <p className="muted">Quinze rubriques pour se présenter, entrer chez Socrate, se cultiver et grandir. Chaque pas est gardé ; l'équipe Socrate suit votre progression dans son journal.</p>
           <div className="acad-meter" aria-label={`Progression : ${pct} %`}>
-            <div className="acad-meter-top"><b>{pct} %</b><span className="muted">{done} étape{done > 1 ? "s" : ""} sur {steps.length}</span></div>
+            <div className="acad-meter-top"><b>{pct} %</b><span className="muted">{done} rubrique{done > 1 ? "s" : ""} terminée{done > 1 ? "s" : ""} sur {ALL.length}</span></div>
             <div className="acad-bar"><motion.span initial={{ scaleX: 0 }} animate={{ scaleX: pct / 100 }} transition={{ duration: 1.4, ease }} /></div>
           </div>
-          {next && <Button onClick={() => go(next.sec)} icon={<Glyph.arrow />}>{next.label}</Button>}
-          {!next && <Tag tone="ok">Parcours complet. Bravo.</Tag>}
-        </Reveal>
-        <div className="acad-art"><Stairs done={done} total={steps.length} /></div>
-      </div>
+          <div className="row">
+            {next && <Button onClick={() => go(next.id)} icon={<Glyph.arrow />}>{pct === 0 ? "Commencer" : "Continuer"} : {next.label}</Button>}
+            {ready.length > 0 && <button type="button" className="link" onClick={() => go("certificats")}>{ready.length} certificat{ready.length > 1 ? "s" : ""} à délivrer</button>}
+          </div>
+        </div>
+        <div className="ac-hero-art">
+          <div className="ac-hero-seal"><Seal size={150} text="SOCRATE ACADEMY · L'ÉCOLE DES JEUNES TALENTS · " /></div>
+          <Stairs done={Math.round((pct / 100) * 10)} total={10} />
+        </div>
+      </section>
 
-      <div className="grid-2 acad-home-grid">
-        <Reveal className="card">
-          <h3>Votre parcours</h3>
-          <ol className="acad-steps">
-            {steps.map((x, i) => (
-              <li key={x.label} className={x.done ? "done" : ""}>
-                <span className="acad-step-n">{x.done ? <Glyph.check /> : i + 1}</span>
-                <div><b>{x.label}</b><span className="muted small">{x.detail}</span></div>
-                {!x.done && <button type="button" className="link" onClick={() => go(x.sec)}>Ouvrir</button>}
-              </li>
+      {GROUPS.map((g, gi) => (
+        <section key={g.title} className="ac-chapter">
+          <div className="ac-chapter-h"><span className="ac-chapter-n">{["I", "II", "III", "IV"][gi]}</span><h2>{g.title}</h2><span className="ac-chapter-rule" /></div>
+          <div className="ac-tiles">
+            {g.items.map((x, k) => (
+              <motion.button key={x.id} type="button" className={"ac-tile" + (pr[x.id] >= 1 ? " done" : "")} onClick={() => go(x.id)}
+                initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.8, delay: k * 0.06, ease }} whileHover={{ y: -6 }}>
+                <span className="ac-tile-arch"><x.Ill play={false} /></span>
+                <span className="ac-tile-n">{numOf(x.id)}</span>
+                <b>{x.label}</b>
+                <span className="muted small">{x.d}</span>
+                <span className="ac-tile-bar"><motion.i initial={{ scaleX: 0 }} whileInView={{ scaleX: pr[x.id] }} viewport={{ once: true }} transition={{ duration: 1.1, delay: 0.2, ease }} /></span>
+              </motion.button>
             ))}
-          </ol>
+          </div>
+        </section>
+      ))}
+
+      <div className="grid-2 ac-home-grid">
+        <Reveal className="card">
+          <h3>Mes badges</h3>
+          <p className="muted small">Un badge par module de conseils réussi.</p>
+          <div className="acad-badges">{MODULES.map((m, i) => <BadgeSeal key={m.id} m={m} n={i + 1} on={!!s.badges[m.id]} />)}</div>
         </Reveal>
         <Reveal className="card" delay={0.1}>
-          <h3>Mes badges</h3>
-          <p className="muted small">Un badge par module réussi. Ils sont visibles par l'équipe Socrate.</p>
-          <div className="acad-badges">
-            {MODULES.map((m, i) => <BadgeSeal key={m.id} m={m} n={i + 1} on={!!s.badges[m.id]} />)}
-          </div>
-          <div className="lbl">Marque-pages</div>
-          {s.marks.length === 0 ? <p className="muted small">Aucune fiche gardée pour l'instant.</p> : (
-            <ul className="acad-marklist">{s.marks.map((id) => { const f = FICHES.find((x) => x.id === id); return f ? <li key={id}><Glyph.book /><span>{f.title}</span></li> : null; })}</ul>
+          <h3>À venir</h3>
+          {s.bookings.length === 0 && s.events.length === 0 ? <p className="muted small">Aucun rendez-vous. <button type="button" className="link" onClick={() => go("mentorat")}>Réserver un mentorat</button></p> : (
+            <ul className="acad-marklist">
+              {s.bookings.slice(0, 3).map((b) => <li key={b.id}><Glyph.today /><span>Mentorat · {new Date(b.date + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} à {b.time}</span></li>)}
+              {s.events.slice(0, 3).map((id) => <li key={id}><Glyph.sessions /><span>Inscrit(e) · {id === "ev1" ? "Masterclass" : id === "ev2" ? "Visite d'atelier" : id === "ev3" ? "Atelier CV et lettre" : id === "ev4" ? "Café des stagiaires" : "Simulation en public"}</span></li>)}
+            </ul>
           )}
+          <div className="lbl">Certificats</div>
+          <div className="ac-mini-certs">{CERTS.map((c) => <span key={c.id} className={s.certs[c.id] ? "on" : ""} title={c.title}><Ring pct={Math.round((crit[c.id].filter((x) => x.ok).length / crit[c.id].length) * 100)} size={44} label={c.title} /><small>{c.title}</small></span>)}</div>
         </Reveal>
       </div>
     </>
   );
 }
 
-/* Illustration maison : une arche, un escalier dont les marches se teintent à mesure que l'on progresse. */
 function Stairs({ done, total }: { done: number; total: number }) {
   const n = total;
   const w = 200 / n;
@@ -198,7 +296,8 @@ function BadgeSeal({ m, n, on }: { m: Module; n: number; on: boolean }) {
 
 /* ---------- Le constructeur de CV ---------- */
 
-function CvBuilder({ s, setS }: Props) {
+function CvBuilder() {
+  const [s, setS] = useAcad();
   const { log, notify } = useStore();
   const cv = s.cv;
   const set = (patch: Partial<CV>) => setS((x) => ({ ...x, cv: { ...x.cv, ...patch } }));
@@ -220,7 +319,7 @@ function CvBuilder({ s, setS }: Props) {
   const download = () => {
     setPrinting(true);
     setS((x) => ({ ...x, exports: x.exports + 1 }));
-    log("stagiaire", `${cv.first} ${cv.last} a téléchargé son CV luxe (PDF) depuis la Socrate Academy`, "#stagiaire-academy");
+    log("stagiaire", `${cv.first} ${cv.last} a téléchargé son CV luxe (PDF) depuis la Socrate Academy`, "#academy-cv");
     notify("Choisissez « Enregistrer en PDF » dans la fenêtre d'impression.");
   };
 
@@ -396,14 +495,14 @@ function CvSheet({ cv }: { cv: CV }) {
 
 const ILL: Record<string, (p: any) => ReactNode> = { entretien: Facade, vestiaire: Bag, linkedin: Key, lettre: Quill };
 
-function Modules({ s, setS }: Props) {
+function Modules() {
+  const [s, setS] = useAcad();
   const [open, setOpen] = useState<string | null>(null);
   const m = MODULES.find((x) => x.id === open);
-  if (m) return <ModuleView m={m} s={s} setS={setS} back={() => setOpen(null)} />;
+  if (m) return <ModuleView m={m} back={() => setOpen(null)} />;
   return (
     <>
-      <p className="muted acad-lead">Quatre modules de cinq minutes. Lisez, répondez aux trois questions : deux bonnes réponses suffisent pour obtenir le badge.</p>
-      <div className="acad-mods">
+            <div className="acad-mods">
         {MODULES.map((x, i) => { const Ill = ILL[x.id]; const got = !!s.badges[x.id]; return (
           <Reveal key={x.id} delay={i * 0.06}>
             <button type="button" className={"card acad-mod" + (got ? " got" : "")} onClick={() => setOpen(x.id)}>
@@ -419,7 +518,8 @@ function Modules({ s, setS }: Props) {
   );
 }
 
-function ModuleView({ m, s, setS, back }: Props & { m: Module; back: () => void }) {
+function ModuleView({ m, back }: { m: Module; back: () => void }) {
+  const [s, setS] = useAcad();
   const { log, notify } = useStore();
   const [phase, setPhase] = useState<"lire" | "quiz" | "fin">("lire");
   const [q, setQ] = useState(0);
@@ -434,7 +534,7 @@ function ModuleView({ m, s, setS, back }: Props & { m: Module; back: () => void 
     setPhase("fin");
     if (good >= 2 && !s.badges[m.id]) {
       setS((x) => ({ ...x, badges: { ...x.badges, [m.id]: Date.now() } }));
-      log("stagiaire", `${s.cv.first} ${s.cv.last} a obtenu le badge « ${m.badge} » (Socrate Academy, ${good}/3)`, "#stagiaire-academy");
+      log("stagiaire", `${s.cv.first} ${s.cv.last} a obtenu le badge « ${m.badge} » (Socrate Academy, ${good}/3)`, "#academy-cv");
       notify(`Badge obtenu : ${m.badge}.`);
     }
   };
@@ -497,7 +597,8 @@ function ModuleView({ m, s, setS, back }: Props & { m: Module; back: () => void 
 
 const CATS: (FicheCat | "Toutes" | "Marque-pages")[] = ["Toutes", "Maisons-types", "Métiers d'art", "Codes du service", "Matières", "Marque-pages"];
 
-function Culture({ s, setS }: Props) {
+function Culture() {
+  const [s, setS] = useAcad();
   const { notify } = useStore();
   const [cat, setCat] = useState<(typeof CATS)[number]>("Toutes");
   const [q, setQ] = useState("");
@@ -513,8 +614,7 @@ function Culture({ s, setS }: Props) {
   const openFiche = (f: Fiche) => { setOpen(f); if (!s.read.includes(f.id)) setS((x) => ({ ...x, read: [...x.read, f.id] })); };
   return (
     <>
-      <p className="muted acad-lead">Des fiches courtes pour comprendre les Maisons, leurs métiers et leurs codes. Rédigées par l'équipe pédagogique Socrate ; les Maisons citées sont des portraits-types.</p>
-      <div className="acad-filter">
+            <div className="acad-filter">
         <div className="chips">{CATS.map((c) => <button key={c} type="button" className={"chip" + (cat === c ? " on" : "")} onClick={() => setCat(c)}>{c}{c === "Marque-pages" && s.marks.length ? ` (${s.marks.length})` : ""}</button>)}</div>
         <input className="acad-search" type="search" placeholder="Rechercher une fiche" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher une fiche" />
       </div>
@@ -562,7 +662,8 @@ function Bookmark({ on, onClick }: { on: boolean; onClick: () => void }) {
 
 /* ---------- Glossaire A → Z ---------- */
 
-function Glossary({ s, setS }: Props) {
+function Glossary() {
+  const [s, setS] = useAcad();
   const { notify } = useStore();
   const [q, setQ] = useState("");
   const norm = (x: string) => x.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();

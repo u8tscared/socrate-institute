@@ -5,8 +5,20 @@ import { useEffect, useState } from "react";
 import { Lettrine, MaisonMark } from "../components/Brand";
 import { Column, Glyph } from "../components/Illus";
 import { PageHead, Shell } from "../components/Shell";
-import { Avatar, Button, Field, Modal, Reveal, Tag, ease } from "../components/UI";
-import { STEPS, TRAINERS } from "../lib/data";
+import { Avatar, Button, Reveal, Tag, ease } from "../components/UI";
+import { STEPS } from "../lib/data";
+import { Picto } from "../design/pictos";
+import { Analytics } from "../admin/Analytics";
+import { Assistant } from "../admin/Assistant";
+import { Automations } from "../admin/Automations";
+import { Programmes } from "../admin/Programmes";
+import { Trainers as TrainersX } from "../admin/Trainers";
+import { DateBlock, Planning, SessionSheet, Trainings } from "../admin/Trainings";
+import { addD, diffD, fr, trainerName } from "../admin/data";
+import { phase, setAdmin, useAdmin, usePeople, useSignedCheck } from "../admin/state";
+import { AdminBar, LIVE_HREF, Money, NotifCenter, Palette, PrintHost, openLive, useNotifs, usePresentClass } from "../admin/ui";
+import "../admin/admin.css";
+import { LiveLaunchCard } from "../live/LiveLaunchCard";
 import { clientName, total, type Bill } from "../lib/office";
 import { go } from "../lib/router";
 import { useStore } from "../lib/store";
@@ -16,38 +28,69 @@ import { ActivityFeed, useBillActions } from "./admin-connect";
 
 export default function AdminSpace({ tab }: { tab: string }) {
   const { bills } = useStore();
+  const { trainings, clock, read } = useAdmin();
   const toChase = bills.filter((b) => b.state === "en-retard").length;
+  const [pal, setPal] = useState(false);
+  const [notifs, setNotifs] = useState(false);
+  const list = useNotifs();
+  const unread = list.filter((n) => !read.includes(n.id)).length;
+  const live = trainings.filter((t) => phase(t, clock) === "encours").length;
+  usePresentClass();
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPal((o) => !o); }
+    };
+    addEventListener("keydown", k);
+    return () => removeEventListener("keydown", k);
+  }, []);
+  const session = tab.startsWith("session-") ? tab.slice(8) : "";
   return (
     <Shell
       space="admin"
-      tab={tab}
+      tab={session ? "sessions" : tab}
       user={{ first: "Pauline", line: "Fondatrice" }}
       nav={[
         { id: "", label: "Vue d'ensemble", icon: "overview" },
+        { id: "assistant", label: "Assistant", icon: "today" },
+        { id: "sessions", label: "Trainings", icon: "sessions", badge: live || undefined },
+        { id: "planning", label: "Planning", icon: "programme" },
         { id: "pipeline", label: "Propositions", icon: "pipeline" },
         { id: "proposition", label: "Composer", icon: "sign" },
         { id: "catalogue", label: "Catalogue", icon: "book" },
+        { id: "programmes", label: "Programmes", icon: "laurel" },
         { id: "contenus", label: "Contenus et quiz", icon: "quiz" },
         { id: "facturation", label: "Facturation", icon: "documents", badge: toChase || undefined },
         { id: "maisons", label: "Maisons", icon: "maisons" },
         { id: "contacts", label: "Contacts", icon: "people" },
-        { id: "sessions", label: "Sessions", icon: "sessions" },
-        { id: "equipe", label: "Trainers et stagiaires", icon: "trainers" },
+        { id: "formateurs", label: "Formateurs", icon: "trainers" },
+        { id: "equipe", label: "Équipe et stagiaires", icon: "people" },
+        { id: "automatisations", label: "Automatisations", icon: "mail" },
+        { id: "analytics", label: "Analyses", icon: "overview" },
         { id: "qualiopi", label: "Qualiopi", icon: "seal" },
       ]}
     >
+      <AdminBar onPalette={() => setPal(true)} onNotifs={() => setNotifs(true)} unread={unread} />
       {tab === "" && <Overview />}
+      {tab === "assistant" && <Assistant />}
+      {tab === "sessions" && <Trainings />}
+      {session && <SessionSheet key={session} id={session} />}
+      {tab === "planning" && <Planning />}
       {tab === "pipeline" && <Pipeline />}
       {tab === "maisons" && <Maisons />}
-      {tab === "sessions" && <AllSessions />}
-      {tab === "formateurs" && <Trainers />}
+      {tab === "formateurs" && <><TrainersX /><KitCard /></>}
       {tab === "facturation" && <Billing />}
       {tab === "contacts" && <Contacts />}
       {tab === "equipe" && <Team />}
       {tab === "proposition" && <Proposition />}
       {tab === "catalogue" && <Catalogue />}
+      {tab === "programmes" && <Programmes />}
       {tab === "contenus" && <Contents />}
+      {tab === "automatisations" && <Automations />}
+      {tab === "analytics" && <Analytics />}
       {tab === "qualiopi" && <Qualiopi />}
+      <Palette open={pal} onClose={() => setPal(false)} />
+      <NotifCenter open={notifs} onClose={() => setNotifs(false)} list={list} />
+      <PrintHost />
     </Shell>
   );
 }
@@ -69,31 +112,81 @@ function Spark({ d }: { d: string }) {
 }
 
 function Overview() {
-  const { maisons } = useStore();
+  const { maisons, log } = useStore();
+  const { trainings, clock, trainers, rules, present } = useAdmin();
+  const peopleOf = usePeople();
+  const signed = useSignedCheck();
+  const [ask, setAsk] = useState("");
   const people = maisons.reduce((n, m) => n + m.participants.length, 0);
   const toSign = maisons.flatMap((m) => m.docs.filter((d) => d.state === "a-signer").map((d) => ({ m, d })));
-  const signed = maisons.flatMap((m) => m.docs.filter((d) => d.state === "signe" && d.kind === "devis").map((d) => ({ m, d })));
+  const signedDocs = maisons.flatMap((m) => m.docs.filter((d) => d.state === "signe" && d.kind === "devis").map((d) => ({ m, d })));
+  const now = trainings.filter((t) => phase(t, clock) === "encours");
+  const next = trainings.filter((t) => phase(t, clock) === "avenir").sort((a, b) => diffD(a.start, b.start)).slice(0, 4);
+  const upcomingAuto = trainings.filter((t) => phase(t, clock) === "avenir").flatMap((t) => [
+    { t, d: addD(t.start, -7), what: "Convocations", key: "convocation" },
+    { t, d: addD(t.start, -3), what: "Brief formateur", key: "brief" },
+  ]).filter((x) => !x.t.done[x.key] && rules.find((r) => r.key === x.key)?.on && diffD(x.d, clock) >= 0).sort((a, b) => diffD(a.d, b.d)).slice(0, 4);
+  const submit = () => { if (!ask.trim()) return; setAdmin((s) => ({ ...s, prompt: ask.trim() })); go("admin", "assistant"); };
   return (
     <>
-      <PageHead eyebrow="Vendredi 4 décembre" title={<Lettrine>Bonsoir Pauline</Lettrine>}>
+      <PageHead eyebrow={fr(clock, { weekday: "long", day: "numeric", month: "long" })} title={<Lettrine>{(new Date().getHours() < 18 ? "Bonjour" : "Bonsoir") + " Pauline"}</Lettrine>}>
+        <Button variant="ghost" onClick={() => go("admin", "sessions")} icon={<Glyph.sessions />}>Trainings</Button>
         <Button onClick={() => go("admin", "proposition")} icon={<Glyph.plus />}>Nouvelle proposition</Button>
       </PageHead>
+      <form className="ad-ask" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+        <Picto name="bulle" size={24} />
+        <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Demandez à Socrate : « qui n'a pas émargé ? », « prépare un devis… »" aria-label="Demander à l'assistant" />
+        <Button type="submit" variant="latte" icon={<Glyph.arrow />}>Demander</Button>
+      </form>
       <div className="kpis">
-        <div className="kpi latte"><span>Signé en 2026</span><b><Count to={214} /> k€</b><Spark d="M0 24 L15 20 L30 22 L45 14 L60 16 L75 8 L100 3" /></div>
-        <div className="kpi"><span>Sessions à venir</span><b><Count to={17} /></b><Spark d="M0 18 L20 14 L40 20 L60 10 L80 12 L100 6" /></div>
+        <div className="kpi latte"><span>Signé en 2026</span><b>{present ? "•• k€" : <><Count to={214} /> k€</>}</b><Spark d="M0 24 L15 20 L30 22 L45 14 L60 16 L75 8 L100 3" /></div>
+        <div className="kpi"><span>Sessions à venir</span><b><Count to={trainings.filter((t) => phase(t, clock) === "avenir").length} /></b><Spark d="M0 18 L20 14 L40 20 L60 10 L80 12 L100 6" /></div>
         <div className="kpi"><span>Participants inscrits</span><b><Count to={people + 630} /></b><Spark d="M0 26 L20 22 L40 18 L60 12 L80 9 L100 4" /></div>
         <div className="kpi"><span>Satisfaction</span><b><Count to={96} suffix=" %" /></b><Spark d="M0 10 L20 8 L40 9 L60 6 L80 7 L100 5" /></div>
       </div>
-      <div className="grid-2">
+      <div className="ad-today">
+        <Reveal className="card ad-now">
+          <div className="section-head"><h2>En ce moment</h2>{now.length > 0 && <Tag tone="ok">En salle</Tag>}</div>
+          {now.length === 0 && <p className="muted">Aucune session aujourd'hui. La prochaine : {next[0] ? `${next[0].title}, le ${fr(next[0].start)}` : "rien de prévu"}.</p>}
+          {now.map((t) => {
+            const ps = peopleOf(t); const d = Math.max(0, diffD(clock, t.start)); const ok = ps.filter((p) => signed(t, p, d)).length;
+            return (
+              <div key={t.id} className="ad-now-row">
+                <DateBlock iso={clock} />
+                <div><b>{t.title}</b><span className="muted">{clientName(t.client)} · {t.place} · jour {d + 1}/{t.days} · {trainerName(t.trainerId, trainers)}</span>
+                  <div className="ad-now-pres"><span>{ok}/{ps.length} émargés</span><span className="ad-bar-track"><motion.i initial={{ scaleX: 0 }} animate={{ scaleX: ps.length ? ok / ps.length : 0 }} transition={{ duration: 1.2, ease }} /></span></div>
+                </div>
+                <div className="ad-now-act"><a className="link" href={"#admin-session-" + t.id}>Fiche</a><Button onClick={() => { log("admin", `Session ouverte en direct : ${t.title}`, "#admin-session-" + t.id); openLive(); }} icon={<Glyph.arrow />}>Ouvrir en direct</Button></div>
+              </div>
+            );
+          })}
+        </Reveal>
+        <div className="ad-livewrap"><LiveLaunchCard /></div>
+      </div>
+      <div className="grid-2 section">
         <Reveal className="card">
           <div className="section-head"><h2>À suivre</h2></div>
           <ul className="feed">
-            {signed.map(({ m, d }) => <li key={m.id + d.id}><i className="dot ok" /><div><b>{m.name} a signé</b><span>{d.title} · {d.amount}</span></div><Tag tone="ok">Signé</Tag></li>)}
-            {toSign.map(({ m, d }) => <li key={m.id + d.id}><i className="dot" /><div><b>{m.name}</b><span>{d.title} · {d.amount} · en attente de signature</span></div><button type="button" className="link" onClick={() => go("maison", "documents")}>Relancer</button></li>)}
+            {signedDocs.map(({ m, d }) => <li key={m.id + d.id}><i className="dot ok" /><div><b>{m.name} a signé</b><span>{d.title} · {present ? "montant masqué" : d.amount}</span></div><Tag tone="ok">Signé</Tag></li>)}
+            {toSign.map(({ m, d }) => <li key={m.id + d.id}><i className="dot" /><div><b>{m.name}</b><span>{d.title} · {present ? "montant masqué" : d.amount} · en attente de signature</span></div><button type="button" className="link" onClick={() => go("maison", "documents")}>Relancer</button></li>)}
             {maisons.map((m) => m.participants.filter((p) => p.id.startsWith("n")).map((p) => <li key={p.id}><i className="dot ok" /><div><b>{p.first} {p.last} inscrit·e</b><span>par {m.name} · {m.programme.title}</span></div><Tag tone="wait">Nouveau</Tag></li>))}
           </ul>
         </Reveal>
         <Reveal className="card" delay={0.1}>
+          <div className="section-head"><h2>Prochaines sessions</h2><a className="link" href="#admin-planning">Planning</a></div>
+          {next.map((t) => (
+            <a key={t.id} className="prog-row" href={"#admin-session-" + t.id}>
+              <DateBlock iso={t.start} days={t.days} />
+              <div><b>{t.title}</b><span>{clientName(t.client)} · {t.city} · {trainerName(t.trainerId, trainers)}</span></div>
+              {!t.trainerId ? <Tag tone="dark">À confier</Tag> : <Tag tone="neutral">{peopleOf(t).length}/{t.seats}</Tag>}
+            </a>
+          ))}
+          {upcomingAuto.length > 0 && <><div className="lbl" style={{ marginTop: 18 }}>Ce que les automatisations feront</div>
+            <ul className="ad-mini-auto">{upcomingAuto.map((x) => <li key={x.t.id + x.key}><time>{fr(x.d)}</time><span>{x.what} · {x.t.title}</span></li>)}</ul></>}
+        </Reveal>
+      </div>
+      <div className="grid-2 section">
+        <Reveal className="card">
           <div className="section-head"><h2>Programmes en cours</h2></div>
           {maisons.map((m) => (
             <button type="button" key={m.id} className="prog-row" onClick={() => go("admin", "maisons")}>
@@ -103,11 +196,11 @@ function Overview() {
             </button>
           ))}
         </Reveal>
+        <Reveal className="card actfeed-card" delay={0.1}>
+          <div className="section-head"><h2>Fil d'activité</h2><span className="muted small">tous les espaces</span></div>
+          <ActivityFeed limit={10} />
+        </Reveal>
       </div>
-      <Reveal className="card section actfeed-card" delay={0.15}>
-        <div className="section-head"><h2>Fil d'activité</h2><span className="muted small">Maisons, participants, trainers et Socrate, au même endroit</span></div>
-        <ActivityFeed limit={14} />
-      </Reveal>
     </>
   );
 }
@@ -154,7 +247,7 @@ function Pipeline() {
           {cols.map((c) => (
             <div key={c.col} className="kcol">
               <div className="kcol-head"><span>{c.col}</span><span>{c.deals.length}</span></div>
-              {c.sum > 0 && <span className="kcol-sum">{kEur(c.sum)} HT</span>}
+              {c.sum > 0 && <span className="kcol-sum"><Money v={c.sum} k /> HT</span>}
               {c.deals.map((b) => {
                 const n = next(b, c.col);
                 return (
@@ -165,7 +258,7 @@ function Pipeline() {
                       <span>{b.title}</span>
                     </a>
                     <div className="deal-foot">
-                      <em>{kEur(total(b))}</em>
+                      <em><Money v={total(b)} k /></em>
                       {n && <button type="button" className="icon-btn" aria-label={`${n.label} : ${clientName(b.client)}`} title={n.label} onClick={n.run}><Glyph.arrow /></button>}
                     </div>
                   </motion.div>
@@ -205,58 +298,12 @@ function Maisons() {
   );
 }
 
-function AllSessions() {
-  const { maisons } = useStore();
-  const rows = maisons.flatMap((m) => m.sessions.map((s) => ({ m, s })));
+/* Le kit du formateur (gardé de la première version). */
+function KitCard() {
   return (
-    <>
-      <PageHead eyebrow="Janvier et février 2027" title={<Lettrine>Sessions</Lettrine>} />
-      <div className="agenda">
-        {rows.map(({ m, s }, i) => (
-          <Reveal key={m.id + s.id} delay={i * 0.06} className="agenda-row">
-            <div className="agenda-date"><b>{s.day}</b><span>{s.month}</span></div>
-            <div><b>{m.programme.title}</b><span className="muted">{s.topic}</span></div>
-            <MaisonMark maison={m} size="sm" />
-            <span className="muted">{s.time}</span>
-            <Tag tone={s.trainer === "Pauline" ? "dark" : "latte"}>{s.trainer}</Tag>
-          </Reveal>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function Trainers() {
-  const { notify } = useStore();
-  const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ name: "", email: "", spec: "Culture Luxe" });
-  return (
-    <>
-      <PageHead eyebrow="Ils animent pour Socrate" title={<Lettrine>Formateurs associés</Lettrine>}>
-        <Button onClick={() => setOpen(true)} icon={<Glyph.plus />}>Inviter un formateur</Button>
-      </PageHead>
-      <div className="trainers">
-        {TRAINERS.map((t, i) => (
-          <Reveal key={t.init} delay={i * 0.08} className="card trainer">
-            <Avatar first={t.init[0]} last={t.init[1]} />
-            <div><b>{t.name}</b><span className="muted">{t.city} · {t.spec}</span><span>{t.next}</span></div>
-          </Reveal>
-        ))}
-        <Reveal delay={0.3} className="card trainer kit">
-          <div className="kit-ill"><Column play={false} /></div>
-          <div><b>Le kit du formateur</b><span className="muted">Supports, déroulé minute par minute, quiz prêts à lancer et codes Socrate. Chaque formateur l'étudie avant sa première session.</span><span className="row"><a className="link kit-link" href="#live-fondations-luxe">Lancer un quiz live</a><a className="link kit-link" href="#admin-contenus">Voir les contenus</a></span></div>
-        </Reveal>
-      </div>
-      <Modal open={open} onClose={() => setOpen(false)} label="Inviter un formateur">
-        <form className="modal-form" onSubmit={(e) => { e.preventDefault(); setOpen(false); notify(`Invitation envoyée${f.name ? " à " + f.name : ""}. Le kit lui est ouvert.`); }}>
-          <h2><Lettrine>Inviter</Lettrine> un formateur</h2>
-          <p className="muted">Il reçoit un accès au kit et aux sessions qu'on lui confie, rien d'autre.</p>
-          <Field id="tr-n" label="Nom" value={f.name} onChange={(v) => setF({ ...f, name: v })} autoFocus />
-          <Field id="tr-e" label="E-mail" value={f.email} onChange={(v) => setF({ ...f, email: v })} />
-          <Field id="tr-s" label="Programme confié" value={f.spec} onChange={(v) => setF({ ...f, spec: v })} />
-          <div className="row end"><button type="button" className="link" onClick={() => go("emails", "formateur")}>Voir l'e-mail</button><Button type="submit" icon={<Glyph.arrow />}>Envoyer</Button></div>
-        </form>
-      </Modal>
-    </>
+    <Reveal delay={0.1} className="card trainer kit section">
+      <div className="kit-ill"><Column play={false} /></div>
+      <div><b>Le kit du formateur</b><span className="muted">Supports, déroulé minute par minute, quiz prêts à lancer et codes Socrate. Chaque formateur l'étudie avant sa première session.</span><span className="row"><a className="link kit-link" href={LIVE_HREF}>Lancer un quiz en direct</a><a className="link kit-link" href="#admin-contenus">Voir les contenus</a><a className="link kit-link" href="#admin-programmes">Programmes</a></span></div>
+    </Reveal>
   );
 }

@@ -1,0 +1,61 @@
+/* ==========================================================================
+   Langage visuel Socrate · classes « sd- »
+   Trait Charcoal fin, aplats Latte / Clear latte, aucun dégradé.
+   ========================================================================== */
+.sd-picto { display: inline-block; vertical-align: middle; flex: none; overflow: visible; }
+.sd-filet { display: flex; align-items: center; gap: 10px; min-height: 16px; color: var(--ink-3, rgba(37,37,37,.42)); }
+.sd-filet-l { flex: 1; height: 1px; background: var(--line-2, rgba(37,37,37,.22)); }
+.sd-filet-c { display: inline-flex; color: var(--ink-2, rgba(37,37,37,.62)); }
+.sd-filet.k-double .sd-filet-l { height: 4px; background: none; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line); }
+.sd-filet.k-perles .sd-filet-l { height: 3px; background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%279%27 height=%273%27%3E%3Ccircle cx=%274.5%27 cy=%271.5%27 r=%271.1%27 fill=%27%23252525%27 fill-opacity=%27.45%27/%3E%3C/svg%3E") 0 50% / 9px 3px repeat-x; }
+.sd-filet.k-perles { gap: 0; }
+.sd-filet.g { height: 12px; min-height: 0; background-repeat: repeat-x; background-position: center; }
+.sd-coin { color: var(--ink-3, rgba(37,37,37,.42)); }
+.sd-spin { animation: sd-spin 60s linear infinite; }
+@keyframes sd-spin { to { transform: rotate(360deg); } }
+
+.sd-cartouche {
+  position: relative; display: inline-flex; align-items: center; padding: 4px; border: 1px solid var(--line-2, rgba(37,37,37,.22));
+  font-size: 10.5px; font-weight: 500; letter-spacing: .26em; text-transform: uppercase; line-height: 1;
+}
+.sd-cartouche > span { display: block; padding: 8px 16px 7px; border: 1px solid var(--line, rgba(37,37,37,.12)); white-space: nowrap; }
+.sd-cartouche::before, .sd-cartouche::after {
+  content: ""; position: absolute; top: 50%; width: 7px; height: 7px; background: var(--latte, #DCBFAA);
+  border: 1px solid var(--ink, #252525); transform: translateY(-50%) rotate(45deg);
+}
+.sd-cartouche::before { left: -4.5px; }
+.sd-cartouche::after { right: -4.5px; }
+.sd-cartouche.latte { background: var(--latte); border-color: var(--ink); }
+.sd-cartouche.ink { background: var(--ink); color: var(--sand); border-color: var(--ink); }
+.sd-cartouche.ink > span { border-color: rgba(249,248,240,.3); }
+
+.sd-arche { position: relative; border-radius: 999px 999px 18px 18px; padding: 18px; overflow: hidden; }
+.sd-arche::after { content: ""; position: absolute; inset: 7px; border-radius: 999px 999px 12px 12px; border: 1px solid var(--line-2, rgba(37,37,37,.22)); pointer-events: none; }
+.sd-arche.f-warm { background: var(--warm); } .sd-arche.f-latte { background: var(--latte); } .sd-arche.f-clatte { background: var(--clatte); }
+.sd-arche.f-sand { background: var(--sand); } .sd-arche.f-none { background: transparent; border: 1px solid var(--line-2); }
+.sd-arche.f-ink { background: var(--ink); color: var(--sand); } .sd-arche.f-ink::after { border-color: rgba(249,248,240,.25); }
+.sd-arcade { display: block; color: var(--ink-3); }
+.sd-couronne { position: relative; display: inline-grid; place-items: center; color: var(--ink); }
+.sd-couronne > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sd-couronne-in { position: relative; text-align: center; }
+
+.sd-cachet { display: block; overflow: visible; color: var(--ink); }
+.sd-mono { display: block; overflow: visible; }
+
+.sd-toile { position: absolute; inset: 0; pointer-events: none; color: var(--ink, #252525); z-index: 0; }
+
+.sd-compteur { font-variant-numeric: tabular-nums; }
+.sd-anneau { position: relative; display: inline-grid; place-items: center; color: var(--ink); flex: none; }
+.sd-anneau svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sd-anneau-in { position: relative; font-size: 17px; font-weight: 300; letter-spacing: -.02em; text-align: center; line-height: 1.1; }
+.sd-jauge { position: relative; height: 6px; border-radius: 99px; background: var(--clatte, #E3D3C5); overflow: hidden; }
+.sd-jauge-f { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--ink); }
+.sd-jauge-f.latte { background: var(--latte); }
+
+.sd-rideau {
+  position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: var(--latte, #DCBFAA); color: var(--ink);
+  border-radius: 50vw 50vw 0 0 / 22vh 22vh 0 0; pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) { .sd-rideau { display: none; } .sd-spin { animation: none; } }
+@media print { .sd-rideau, .sd-toile { display: none !important; } }
+.sd-filet.k-simple, .sd-filet.k-double { gap: 0; }
