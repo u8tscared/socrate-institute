@@ -1,0 +1,102 @@
+{
+  "id": "peak-end",
+  "title": { "en": "The Peak and the End", "fr": "Le pic et la fin" },
+  "kicker": { "en": "Behavioural science · Lesson 4", "fr": "Sciences comportementales · Leçon 4" },
+  "voices": { "en": "af_heart", "fr": "ff_siwis" },
+  "segments": [
+    { "id": "open", "kind": "scene", "scene": "open", "chapter": { "en": "Prologue", "fr": "Prologue" }, "lines": [
+      { "en": "Think of the last time you bought something truly beautiful.", "fr": "Repensez à la dernière fois que vous avez acheté quelque chose de vraiment beau." },
+      { "en": "Not the price. Not the product. The moment.", "fr": "Pas le prix. Pas le produit. Le moment." },
+      { "en": "What do you actually remember?", "fr": "De quoi vous souvenez-vous, vraiment ?" },
+      { "en": "Probably two things: one instant that moved you, and the way it ended.", "fr": "Sans doute de deux choses : un instant qui vous a ému, et la façon dont tout s'est terminé." },
+      { "en": "Behavioural science has a name for this. It's called the peak-end rule.", "fr": "Les sciences comportementales ont un nom pour cela : la règle du pic et de la fin." }
+    ] },
+    { "id": "experiment", "kind": "scene", "scene": "experiment", "chapter": { "en": "The cold-water experiment", "fr": "L'expérience de l'eau froide" }, "lines": [
+      { "en": "In 1993, the psychologist Daniel Kahneman and his colleagues asked volunteers to do something rather unpleasant.", "fr": "En 1993, le psychologue Daniel Kahneman et ses collègues demandent à des volontaires une chose assez désagréable." },
+      { "en": "Plunge one hand into cold water, at fourteen degrees, for sixty seconds.", "fr": "Plonger une main dans une eau à quatorze degrés, pendant soixante secondes." },
+      { "en": "Then, a second trial: the same sixty seconds, followed by thirty more, while the water warms by just one degree.", "fr": "Puis un second essai : les mêmes soixante secondes, suivies de trente autres, pendant que l'eau se réchauffe d'un seul degré." },
+      { "en": "Objectively, the second trial is worse. It lasts longer, and it contains all of the first one.", "fr": "Objectivement, le second essai est pire : il dure plus longtemps, et il contient tout le premier." },
+      { "en": "Yet when asked which one they would rather repeat, most people chose the longer one.", "fr": "Pourtant, quand on leur demande lequel ils referaient, la plupart choisissent le plus long." },
+      { "en": "Because it ended better.", "fr": "Parce qu'il finissait mieux." }
+    ] },
+    { "id": "pauline-1", "kind": "pauline", "seconds": 30, "chapter": { "en": "A word from Pauline", "fr": "Le mot de Pauline" }, "script": {
+      "fr": "Dans les Maisons avec lesquelles nous travaillons, on passe des heures à former les équipes au produit. Et pourtant, ce dont le client se souvient, c'est d'un instant et d'un au revoir. Cette leçon, c'est celle que je donnerais à tout nouveau conseiller, le premier jour.",
+      "en": "In the houses we work with, teams spend hours learning the product. And yet, what the client remembers is one instant, and one goodbye. This is the lesson I would give any new advisor, on their very first day."
+    } },
+    { "id": "curve", "kind": "scene", "scene": "curve", "chapter": { "en": "Memory is not a film", "fr": "La mémoire n'est pas un film" }, "lines": [
+      { "en": "Here is what happens.", "fr": "Voici ce qui se passe." },
+      { "en": "We live an experience second by second, like a film.", "fr": "Nous vivons une expérience seconde après seconde, comme un film." },
+      { "en": "But we remember it like a handful of photographs: a few frames kept, and the rest let go.", "fr": "Mais nous nous en souvenons comme de quelques photographies : quelques images gardées, et le reste qui s'efface." },
+      { "en": "Memory keeps the most intense moment, the peak, and the final moment, the end.", "fr": "La mémoire garde le moment le plus intense, le pic, et le dernier moment, la fin." },
+      { "en": "Duration barely counts. Kahneman called it duration neglect.", "fr": "La durée ne compte presque pas. Kahneman parlait de négligence de la durée." },
+      { "en": "Your client does not remember forty-five minutes. They remember two moments.", "fr": "Votre client ne se souvient pas de quarante-cinq minutes. Il se souvient de deux moments." }
+    ] },
+    { "id": "boutique", "kind": "scene", "scene": "boutique", "chapter": { "en": "Inside the boutique", "fr": "En boutique" }, "lines": [
+      { "en": "Now, picture a visit to a jewellery boutique.", "fr": "Imaginez maintenant une visite dans une boutique de joaillerie." },
+      { "en": "The welcome at the door. The conversation. The pieces laid out on a velvet tray.", "fr": "L'accueil à la porte. La conversation. Les pièces posées sur un plateau de velours." },
+      { "en": "Then the try-on: the ring slides onto her finger, and she looks up at the mirror.", "fr": "Puis l'essayage : la bague glisse à son doigt, et elle lève les yeux vers le miroir." },
+      { "en": "That is the peak. Everything you did before was there to prepare it.", "fr": "C'est le pic. Tout ce que vous avez fait avant servait à le préparer." },
+      { "en": "And then, too often, the end is a card machine, a receipt, and a hurried goodbye.", "fr": "Et puis, trop souvent, la fin, c'est un terminal de paiement, un ticket, et un au revoir pressé." },
+      { "en": "The most beautiful visit can be remembered as an ordinary transaction.", "fr": "La plus belle des visites peut alors laisser le souvenir d'une simple transaction." }
+    ] },
+    { "id": "quiz", "kind": "quiz", "scene": "quiz", "chapter": { "en": "Your turn", "fr": "À vous" }, "lines": [
+      { "en": "A quick question before we go on.", "fr": "Une petite question avant de continuer." },
+      { "en": "A client has just chosen a gift. Which moment will shape her memory the most?", "fr": "Une cliente vient de choisir un cadeau. Quel moment marquera le plus son souvenir ?" }
+    ],
+      "choices": [
+        { "en": "The time spent choosing", "fr": "Le temps passé à choisir" },
+        { "en": "The way you say goodbye", "fr": "La façon dont vous lui dites au revoir" },
+        { "en": "The price she paid", "fr": "Le prix payé" }
+      ],
+      "answer": 1,
+      "right": { "en": "Exactly. The end writes the last line of the memory. Let's see how to design it.", "fr": "Exactement. La fin écrit la dernière ligne du souvenir. Voyons comment la dessiner." },
+      "wrong": { "en": "Not quite. Time and price fade quickly. It is the end that writes the last line of the memory.", "fr": "Pas tout à fait. Le temps et le prix s'effacent vite. C'est la fin qui écrit la dernière ligne du souvenir." }
+    },
+    { "id": "design", "kind": "scene", "scene": "design", "chapter": { "en": "Design the peak, protect the end", "fr": "Créer le pic, protéger la fin" }, "lines": [
+      { "en": "So the craft is simple to say, and demanding to do.", "fr": "Le métier est donc simple à dire, et exigeant à faire." },
+      { "en": "First, design a peak. A piece revealed slowly, a material placed in the hand, a story told at the right time.", "fr": "D'abord, créer un pic. Une pièce dévoilée lentement, une matière posée dans la main, une histoire racontée au bon moment." },
+      { "en": "Second, protect the end. Separate the payment from the farewell.", "fr": "Ensuite, protéger la fin. Séparer le paiement de l'au revoir." },
+      { "en": "Let a colleague handle the receipt, while you walk your client to the door.", "fr": "Laissez un collègue s'occuper du ticket, pendant que vous raccompagnez votre client jusqu'à la porte." },
+      { "en": "Third, extend the end. A handwritten card in the bag, a message the next day, a name remembered next time.", "fr": "Enfin, prolonger la fin. Une carte manuscrite dans le sac, un message le lendemain, un prénom dont on se souvient la fois suivante." },
+      { "en": "The visit ends at the door. The memory does not.", "fr": "La visite s'arrête à la porte. Le souvenir, non." }
+    ] },
+    { "id": "pauline-2", "kind": "pauline", "seconds": 25, "chapter": { "en": "Pauline's challenge", "fr": "Le défi de Pauline" }, "script": {
+      "fr": "Cette semaine, observez trois fins de visite. Notez ce que le client voit, entend et emporte dans ses dix dernières secondes. Puis dessinez la vôtre, et racontez-la-moi dans votre carnet.",
+      "en": "This week, watch three visits come to an end. Write down what the client sees, hears and takes away in the last ten seconds. Then design your own, and tell me about it in your notebook."
+    } },
+    { "id": "recap", "kind": "scene", "scene": "recap", "chapter": { "en": "To remember", "fr": "À retenir" }, "lines": [
+      { "en": "Let's keep three things.", "fr": "Retenons trois choses." },
+      { "en": "One: we remember the peak and the end, not the duration.", "fr": "Un : on se souvient du pic et de la fin, pas de la durée." },
+      { "en": "Two: a peak is designed. It is never left to chance.", "fr": "Deux : un pic se prépare. Il ne doit rien au hasard." },
+      { "en": "Three: the end belongs to the relationship, not to the payment.", "fr": "Trois : la fin appartient à la relation, pas au paiement." },
+      { "en": "Knowledge is power. You were at Socrate Academy.", "fr": "Le savoir est un pouvoir. Vous étiez à la Socrate Academy." }
+    ] }
+  ],
+  "podcast": {
+    "title": { "en": "Why goodbyes matter", "fr": "Pourquoi l'au revoir compte" },
+    "show": "The Socrate Sessions",
+    "episode": 4,
+    "speakers": { "ava": { "name": "Ava", "role": { "en": "Host", "fr": "Animatrice" }, "voice": "af_bella" }, "theo": { "name": "Theo", "role": { "en": "Retail coach", "fr": "Coach retail" }, "voice": "am_michael" } },
+    "lines": [
+      { "who": "ava", "en": "Welcome to The Socrate Sessions, the podcast of Socrate Academy. I'm Ava.", "fr": "Bienvenue dans The Socrate Sessions, le podcast de la Socrate Academy. Je suis Ava." },
+      { "who": "theo", "en": "And I'm Theo. Today, we're talking about goodbyes.", "fr": "Et moi, Théo. Aujourd'hui, on parle des au revoir." },
+      { "who": "ava", "en": "Goodbyes? That sounds like the least important part of a sale.", "fr": "Les au revoir ? Ça ressemble à la partie la moins importante d'une vente." },
+      { "who": "theo", "en": "That's exactly the trap. Let me ask you something. Your last holiday. What do you remember?", "fr": "C'est exactement le piège. Je te pose une question. Tes dernières vacances : de quoi tu te souviens ?" },
+      { "who": "ava", "en": "Honestly? One dinner on a terrace, and the taxi to the airport that never came.", "fr": "Honnêtement ? Un dîner sur une terrasse, et le taxi pour l'aéroport qui n'est jamais venu." },
+      { "who": "theo", "en": "A peak, and an end. Two weeks away, and your memory kept two scenes.", "fr": "Un pic, et une fin. Deux semaines de vacances, et ta mémoire a gardé deux scènes." },
+      { "who": "ava", "en": "That's the peak-end rule from the lesson.", "fr": "C'est la règle du pic et de la fin, celle de la leçon." },
+      { "who": "theo", "en": "Right. And in luxury retail, it changes how you think about the whole visit.", "fr": "Exactement. Et dans le retail de luxe, ça change toute la façon de penser la visite." },
+      { "who": "ava", "en": "So where do most boutiques get it wrong?", "fr": "Alors, où la plupart des boutiques se trompent-elles ?" },
+      { "who": "theo", "en": "At the very end. The advisor has been wonderful for forty minutes, and then the last image is a card machine and a queue.", "fr": "Tout à la fin. Le conseiller a été merveilleux pendant quarante minutes, et la dernière image, c'est un terminal et une file d'attente." },
+      { "who": "ava", "en": "What would you do instead?", "fr": "Qu'est-ce que tu ferais à la place ?" },
+      { "who": "theo", "en": "Three small things. Take the payment away from the farewell. Walk the client to the door. And say their name, once, naturally.", "fr": "Trois petites choses. Éloigner le paiement de l'au revoir. Raccompagner le client jusqu'à la porte. Et dire son nom, une fois, naturellement." },
+      { "who": "ava", "en": "I love the name one. It costs nothing.", "fr": "J'adore celle du nom. Ça ne coûte rien." },
+      { "who": "theo", "en": "Nothing at all, and it's often the last thing they hear from the house.", "fr": "Rien du tout, et c'est souvent la dernière chose qu'ils entendent de la Maison." },
+      { "who": "ava", "en": "And the peak?", "fr": "Et le pic ?" },
+      { "who": "theo", "en": "The peak, you prepare. A piece unveiled slowly, a material you let them touch. Never rush the moment of discovery.", "fr": "Le pic, ça se prépare. Une pièce dévoilée lentement, une matière qu'on laisse toucher. Ne jamais presser le moment de la découverte." },
+      { "who": "ava", "en": "So: design the peak, protect the end.", "fr": "Donc : créer le pic, protéger la fin." },
+      { "who": "theo", "en": "That's the whole episode, really.", "fr": "C'est tout l'épisode, au fond." },
+      { "who": "ava", "en": "Your exercise for the week is waiting in your notebook. Thanks for listening to The Socrate Sessions.", "fr": "Ton exercice de la semaine t'attend dans ton carnet. Merci d'avoir écouté The Socrate Sessions." }
+    ]
+  }
+}

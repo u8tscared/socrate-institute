@@ -7,6 +7,9 @@ import { Anneau, Cachet, Compteur, Filet, Jauge, Picto, type PictoName } from ".
 import { ics } from "../lib/office";
 import { useStore } from "../lib/store";
 import { ELEGANCE_KEY } from "../screens/Elearning";
+import { FilmPlayer } from "./studio/Film";
+import { PEAK_END } from "./studio/model";
+import "./studio/studio.css";
 import { BLOCS, JURY_GRILLE, JURY_SUJETS, KIND_LABEL, blocQuestions, lessonById, type Bloc, type CasL, type Lecture, type Lesson, type Module, type MotionL, type Q, type RecoL, type RoleL } from "./curriculum";
 import { AcHead, usePrint } from "./kit";
 import { Art, MotionPlayer } from "./Scenes";
@@ -21,7 +24,7 @@ import { addDays, download, esc, iso, nextWorkdays, wordDoc } from "./state";
    ========================================================================== */
 
 const PASS = 70;
-const KIND_PICTO: Record<Lesson["kind"], PictoName> = { lecture: "formation", motion: "live", quiz: "quiz", cas: "graphe", roleplay: "bulle", reco: "oeil", elegance: "flacon" };
+const KIND_PICTO: Record<Lesson["kind"], PictoName> = { lecture: "formation", motion: "live", quiz: "quiz", cas: "graphe", roleplay: "bulle", reco: "oeil", elegance: "flacon", film: "live" };
 
 export function useLearner() {
   const [s, set] = useSchool();
@@ -198,6 +201,7 @@ export function LessonView({ lid }: { lid: string }) {
           {l.kind === "cas" && <CasView l={l} onFinish={(sc) => complete(l, sc)} />}
           {l.kind === "roleplay" && <RolePlay l={l} onFinish={(sc) => complete(l, sc)} />}
           {l.kind === "reco" && <RecoView l={l} onFinish={(sc) => complete(l, sc)} />}
+          {l.kind === "film" && <FilmLesson done={!!pr.done[lid]} onDone={() => complete(l)} />}
           {l.kind === "elegance" && <EleganceCard done={!!pr.done[lid]} onDone={(sc) => complete(l, sc)} />}
         </motion.div>
       </AnimatePresence>
@@ -209,6 +213,16 @@ export function LessonView({ lid }: { lid: string }) {
         {prev ? <a className="sa-pn" href={"#academy-lecon-" + prev.id}><Glyph.back /><span><small className="muted">Précédente</small>{prev.title}</span></a> : <span />}
         {next ? <a className="sa-pn r" href={"#academy-lecon-" + next.id}><span><small className="muted">Suivante</small>{next.title}</span><Glyph.arrow /></a> : <a className="sa-pn r" href="#academy-evaluations"><span><small className="muted">Fin du programme</small>Évaluations</span><Glyph.arrow /></a>}
       </div>
+    </div>
+  );
+}
+
+function FilmLesson({ done, onDone }: { done: boolean; onDone: () => void }) {
+  return (
+    <div className="sa-motionlesson">
+      <FilmPlayer film={PEAK_END} compact onDone={() => { if (!done) onDone(); }} />
+      <p className="muted small">Aussi en podcast et en plein écran dans le <a className="link" href="#academy-studio">Studio</a>.</p>
+      <DoneBar done={done} onDone={onDone} />
     </div>
   );
 }

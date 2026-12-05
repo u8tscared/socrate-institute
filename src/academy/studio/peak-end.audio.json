@@ -1,0 +1,233 @@
+{
+ "segments": {
+  "open": {
+   "en": {
+    "file": "studio/peak-end/open.en.mp3",
+    "dur": 17.468,
+    "cues": [
+     0.35,
+     3.738,
+     6.43,
+     8.277,
+     12.791
+    ]
+   },
+   "fr": {
+    "file": "studio/peak-end/open.fr.mp3",
+    "dur": 19.582,
+    "cues": [
+     0.35,
+     5.073,
+     7.36,
+     9.444,
+     14.453
+    ]
+   }
+  },
+  "experiment": {
+   "en": {
+    "file": "studio/peak-end/experiment.en.mp3",
+    "dur": 34.911,
+    "cues": [
+     0.35,
+     8.706,
+     13.924,
+     21.656,
+     27.866,
+     32.886
+    ]
+   },
+   "fr": {
+    "file": "studio/peak-end/experiment.fr.mp3",
+    "dur": 32.29,
+    "cues": [
+     0.35,
+     8.951,
+     13.245,
+     20.262,
+     25.613,
+     30.28
+    ]
+   }
+  },
+  "curve": {
+   "en": {
+    "file": "studio/peak-end/curve.en.mp3",
+    "dur": 25.738,
+    "cues": [
+     0.35,
+     1.973,
+     5.456,
+     11.528,
+     16.494,
+     20.865
+    ]
+   },
+   "fr": {
+    "file": "studio/peak-end/curve.fr.mp3",
+    "dur": 27.785,
+    "cues": [
+     0.35,
+     2.164,
+     6.014,
+     12.215,
+     17.309,
+     22.418
+    ]
+   }
+  },
+  "boutique": {
+   "en": {
+    "file": "studio/peak-end/boutique.en.mp3",
+    "dur": 27.992,
+    "cues": [
+     0.35,
+     3.319,
+     8.582,
+     13.484,
+     17.847,
+     23.008
+    ]
+   },
+   "fr": {
+    "file": "studio/peak-end/boutique.fr.mp3",
+    "dur": 28.012,
+    "cues": [
+     0.35,
+     3.869,
+     8.893,
+     13.63,
+     17.474,
+     22.973
+    ]
+   }
+  },
+  "quiz": {
+   "en": {
+    "file": "studio/peak-end/quiz.en.mp3",
+    "dur": 7.958,
+    "cues": [
+     0.35,
+     2.783
+    ]
+   },
+   "fr": {
+    "file": "studio/peak-end/quiz.fr.mp3",
+    "dur": 8.13,
+    "cues": [
+     0.35,
+     2.876
+    ]
+   }
+  },
+  "design": {
+   "en": {
+    "file": "studio/peak-end/design.en.mp3",
+    "dur": 30.129,
+    "cues": [
+     0.35,
+     3.764,
+     11.311,
+     15.214,
+     19.302,
+     26.634
+    ]
+   },
+   "fr": {
+    "file": "studio/peak-end/design.fr.mp3",
+    "dur": 31.3,
+    "cues": [
+     0.35,
+     3.709,
+     10.716,
+     14.466,
+     20.115,
+     27.848
+    ]
+   }
+  },
+  "recap": {
+   "en": {
+    "file": "studio/peak-end/recap.en.mp3",
+    "dur": 17.517,
+    "cues": [
+     0.35,
+     2.162,
+     5.882,
+     9.565,
+     13.804
+    ]
+   },
+   "fr": {
+    "file": "studio/peak-end/recap.fr.mp3",
+    "dur": 16.421,
+    "cues": [
+     0.35,
+     2.055,
+     5.323,
+     8.518,
+     11.692
+    ]
+   }
+  }
+ },
+ "quiz": {
+  "right": {
+   "en": {
+    "file": "studio/peak-end/quiz-right.en.mp3",
+    "dur": 5.453,
+    "cues": [
+     0.2
+    ]
+   },
+   "fr": {
+    "file": "studio/peak-end/quiz-right.fr.mp3",
+    "dur": 5.305,
+    "cues": [
+     0.2
+    ]
+   }
+  },
+  "wrong": {
+   "en": {
+    "file": "studio/peak-end/quiz-wrong.en.mp3",
+    "dur": 6.419,
+    "cues": [
+     0.2
+    ]
+   },
+   "fr": {
+    "file": "studio/peak-end/quiz-wrong.fr.mp3",
+    "dur": 6.258,
+    "cues": [
+     0.2
+    ]
+   }
+  }
+ },
+ "podcast": {
+  "file": "studio/peak-end/podcast.mp3",
+  "dur": 84.745,
+  "cues": [
+   0.6,
+   5.903,
+   9.563,
+   13.525,
+   19.524,
+   24.764,
+   29.56,
+   31.882,
+   36.819,
+   39.059,
+   47.206,
+   48.705,
+   56.835,
+   59.515,
+   63.793,
+   64.923,
+   73.097,
+   75.652,
+   77.727
+  ]
+ }
+}
