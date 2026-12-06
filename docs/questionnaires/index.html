@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Questionnaires Socrate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,200..700;1,9..40,300..500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+/* VOICE  formel, feutré, maison de luxe : peu de teintes, beaucoup d'air, filets fins
+   IDEA   un salon privé de Maison où l'on passe un entretien : cartes d'invitation, cachet, arches
+   PICTURE la rosace des 12 compétences (4 arches) qui tourne lentement autour de la tête de Socrate
+   COLOUR Sandy white en champ, Charcoal pour l'encre, Latte et Clear latte en aplats, sans dégradé
+   TYPE   DM Sans fine pour les titres, Pinyon Script en lettrine ; LAYOUT une colonne calme, passation plein écran */
+:root{color-scheme:light dark;--bg:light-dark(#F9F8F0,#1C1B19);--bg2:light-dark(#F1F0E9,#232220);--card:light-dark(#FDFDF9,#262522);--ink:light-dark(#252525,#F1EDE6);--mut:light-dark(#68645c,#a8a196);--lat:#DCBFAA;--cl:light-dark(#E3D3C5,#5b4c40);--line:light-dark(rgba(37,37,37,.13),rgba(241,237,230,.14));--line2:light-dark(rgba(37,37,37,.24),rgba(241,237,230,.26));--ease:cubic-bezier(.7,0,.2,1);--soft:cubic-bezier(.16,1,.3,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--lat);outline-offset:3px}
+a{color:inherit}
+.L{font-family:"Pinyon Script",cursive;font-weight:400;font-size:1.4em;line-height:0;margin-right:.02em;position:relative;top:.08em}
+h1,h2{font-weight:300;letter-spacing:-.025em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5.4vw,58px)}
+h2{font-size:clamp(28px,3.6vw,42px)}
+h3{font-weight:500;font-size:19px;margin:0 0 .35em;letter-spacing:-.01em}
+p{margin:0 0 .9em}
+.mut{color:var(--mut)}.sm{font-size:14px}.xs{font-size:13px;color:var(--mut)}
+.band{padding:clamp(28px,5vw,72px) max(5vw,18px)}
+.wrap{max-width:1180px;margin:0 auto}
+.narrow{max-width:760px;margin:0 auto}
+/* en-tête */
+.top{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;justify-content:space-between;padding:14px max(5vw,18px);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none}
+.brand img{height:22px;width:auto;display:block}
+.brand img{filter:var(--inv,none)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--inv:invert(1)}}
+:root[data-theme=dark]{--inv:invert(1)}
+.brand small{font-size:12px;color:var(--mut);border-left:1px solid var(--line2);padding-left:14px;letter-spacing:.02em}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{text-decoration:none;font-size:14px;color:var(--mut);padding:9px 14px;border-radius:99px;min-height:40px;display:inline-flex;align-items:center}
+.nav a.on{background:var(--ink);color:var(--bg)}
+.nav a:hover:not(.on){color:var(--ink)}
+/* accueil */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;min-height:min(78vh,700px)}
+.hero p.lead{font-size:18px;color:var(--mut);max-width:52ch;margin-top:22px}
+.rosace{position:relative;aspect-ratio:1;width:100%;max-width:560px;justify-self:center}
+.rosace svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rosace .head{position:absolute;left:50%;top:50%;width:25%;transform:translate(-50%,-52%);filter:var(--inv,none);opacity:.92}
+.spin{transform-origin:300px 300px;animation:spin 90s linear infinite}
+.spin2{transform-origin:300px 300px;animation:spin 140s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.petal{transform-origin:300px 300px;opacity:0;animation:bloom 1.6s var(--soft) forwards}
+@keyframes bloom{from{opacity:0;transform:scale(.6) rotate(-14deg)}to{opacity:1;transform:none}}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:8px}
+.ic{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:240px 240px 14px 14px;padding:70px 28px 26px;text-decoration:none;transition:transform .7s var(--soft),box-shadow .7s var(--soft)}
+.ic::after{content:"";position:absolute;inset:8px;border:1px solid var(--line);border-radius:232px 232px 9px 9px;pointer-events:none}
+.ic:hover{transform:translateY(-6px);box-shadow:0 30px 60px -36px rgba(60,40,20,.45)}
+.ic .tag{align-self:center;font-size:12px;color:var(--mut);margin-bottom:14px}
+.ic h3{font-size:26px;font-weight:300;text-align:center;letter-spacing:-.02em}
+.ic p{font-size:15px;color:var(--mut);text-align:center}
+.ic .meta{margin-top:auto;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;padding:5px 12px;border:1px solid var(--line2);border-radius:99px;white-space:nowrap}
+.pill.l{background:var(--lat);border-color:transparent;color:#252525}
+.ic .go{margin-top:18px;align-self:center;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.filet{display:flex;align-items:center;gap:12px;color:var(--mut);margin:clamp(24px,4vw,44px) 0}
+.filet i{flex:1;height:1px;background:var(--line2)}
+.filet b{width:7px;height:7px;transform:rotate(45deg);background:var(--lat);border:1px solid var(--ink)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.trio div{border-top:1px solid var(--line2);padding-top:16px}
+/* intro / passation */
+.intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,5vw,72px);align-items:start}
+.facts{background:var(--bg2);border-radius:14px;padding:26px}
+.facts dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:0;font-size:15px}
+.facts dt{color:var(--mut)}.facts dd{margin:0}
+.field{margin:26px 0 18px}
+.field label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
+.field input{width:100%;max-width:380px;font-size:17px;padding:12px 0;border:0;border-bottom:1px solid var(--line2);background:transparent;outline:0}
+.field input:focus{border-color:var(--ink)}
+.chk{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--mut);max-width:60ch;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:#252525;flex:none}
+.cta{position:relative;overflow:hidden;border:0;background:var(--ink);color:var(--bg);padding:0 30px;height:56px;border-radius:99px;font-size:16px;display:inline-flex;align-items:center;gap:12px;margin-top:22px;transition:opacity .3s}
+.cta::before{content:"";position:absolute;inset:0;background:var(--lat);transform:translateX(-101%);transition:transform .7s var(--ease)}
+.cta:hover::before{transform:none}
+.cta span{position:relative}.cta:hover span{color:#252525}
+.cta[disabled]{opacity:.35;pointer-events:none}
+.ghost{border:1px solid var(--line2);background:none;border-radius:99px;padding:0 20px;min-height:44px;font-size:14px}
+.ghost:hover{border-color:var(--ink)}
+.stage{min-height:calc(100vh - 70px);display:flex;flex-direction:column}
+.prog{display:flex;align-items:center;gap:16px;padding:18px max(5vw,18px) 0;font-size:13px;color:var(--mut)}
+.bar{flex:1;height:2px;background:var(--line);position:relative;border-radius:2px}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);transition:width .8s var(--soft)}
+.qwrap{flex:1;display:flex;align-items:center;padding:clamp(24px,6vh,64px) max(5vw,18px)}
+.q{width:100%;max-width:860px;margin:0 auto;animation:qin .7s var(--soft)}
+@keyframes qin{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.q .part{font-size:13px;color:var(--mut);margin-bottom:18px;display:flex;gap:10px;align-items:center}
+.q .part b{width:6px;height:6px;background:var(--lat);transform:rotate(45deg);display:inline-block}
+.q .st{font-size:clamp(24px,3.4vw,36px);font-weight:300;letter-spacing:-.02em;line-height:1.2;text-wrap:balance;margin:0 0 34px}
+.q .sc{font-size:clamp(19px,2.3vw,24px);font-weight:300;line-height:1.4;margin:0 0 8px;text-wrap:pretty}
+.q .ask{font-size:15px;color:var(--mut);margin:14px 0 22px}
+.lik{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.lik button{border:1px solid var(--line2);background:var(--card);border-radius:14px;min-height:84px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:14px;line-height:1.25;transition:background .35s,border-color .35s,transform .35s var(--soft)}
+.lik button i{width:calc(10px + var(--k)*4px);height:calc(10px + var(--k)*4px);border-radius:50%;border:1px solid var(--ink);display:block;transition:.35s}
+.lik button:hover{border-color:var(--ink);transform:translateY(-2px)}
+.lik button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lik button.sel i{background:var(--lat);border-color:var(--lat)}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;border:1px solid var(--line2);background:var(--card);border-radius:14px;padding:16px 18px 16px 56px;min-height:60px;position:relative;font-size:16px;line-height:1.45;transition:background .35s,border-color .35s}
+.opts button::before{content:attr(data-k);position:absolute;left:16px;top:15px;width:26px;height:26px;border:1px solid var(--line2);border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--mut)}
+.opts button:hover{border-color:var(--ink)}
+.opts button.sel{background:var(--ink);color:var(--bg)}
+.opts button.sel::before{background:var(--lat);color:#252525;border-color:var(--lat)}
+.nav2{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:30px;font-size:13px;color:var(--mut)}
+.linkb{background:none;border:0;color:var(--mut);text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0}
+/* résultats */
+.rhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px;align-items:center}
+.ring{width:220px;height:220px;position:relative;display:grid;place-items:center;text-align:center}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring .v{font-size:56px;font-weight:200;letter-spacing:-.04em;line-height:1}
+.ring .u{font-size:12px;color:var(--mut)}
+.arc{transition:stroke-dashoffset 2.2s var(--ease)}
+.pils{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:120px 120px 12px 12px;padding:34px 18px 20px;text-align:center}
+.pc .n{font-size:14px;color:var(--mut)}
+.pc .s{font-size:40px;font-weight:200;letter-spacing:-.03em;line-height:1.1}
+.pc .bd{font-size:13px}
+.rows{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.2em;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row .tr{height:8px;background:var(--cl);border-radius:9px;position:relative;overflow:hidden}
+.row .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:9px;width:0;transition:width 1.6s var(--ease)}
+.row .tr u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--lat);text-decoration:none}
+.row b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
+.grp{font-size:13px;color:var(--mut);margin:22px 0 4px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.box h3{display:flex;gap:10px;align-items:baseline}
+.box .src{font-size:12.5px;color:var(--mut);margin-top:8px;font-style:italic}
+.note{background:var(--bg2);border-radius:14px;padding:18px 22px;font-size:14px;color:var(--mut)}
+.flag{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.flag i{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none;background:#8aa37b}
+.flag i.w{background:#c98b4a}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;align-items:center}.acts .cta{margin:0}
+.map{position:relative;aspect-ratio:1;max-width:520px;width:100%}
+.map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dot{transition:transform 2s var(--soft)}
+.sigcard{background:var(--ink);color:var(--bg);border-radius:200px 200px 16px 16px;padding:60px 30px 30px;text-align:center}
+.sigcard .k{font-size:13px;opacity:.7}
+.sigcard h2{color:var(--bg);margin:8px 0 12px;font-size:clamp(34px,4.4vw,50px)}
+.sigcard p{opacity:.85;max-width:46ch;margin:0 auto}
+ul.d{padding:0;margin:0;list-style:none}
+ul.d li{padding:8px 0 8px 22px;position:relative;border-bottom:1px solid var(--line);font-size:15px}
+ul.d li::before{content:"";position:absolute;left:2px;top:16px;width:6px;height:6px;background:var(--lat);transform:rotate(45deg)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,40px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-size:14px;transition:.5s var(--soft);z-index:60}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px}
+table.t th{text-align:left;font-weight:500;font-size:13px;color:var(--mut);padding:10px 12px 10px 0;border-bottom:1px solid var(--line2)}
+table.t td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.refs{columns:2;column-gap:40px;font-size:13.5px;color:var(--mut)}
+.refs p{break-inside:avoid;margin:0 0 10px;padding-left:1.4em;text-indent:-1.4em}
+.maison{display:inline-flex;align-items:center;gap:14px;font-size:13px;color:var(--mut)}
+.maison b{font-weight:500;letter-spacing:.34em;color:var(--ink);font-size:17px}
+footer{padding:30px max(5vw,18px);border-top:1px solid var(--line);font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:900px){.hero,.intro{grid-template-columns:minmax(0,1fr)}.rosace{max-width:380px;order:-1}.cards,.trio{grid-template-columns:minmax(0,1fr)}.ic{border-radius:180px 180px 14px 14px}.pils{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.three{grid-template-columns:minmax(0,1fr)}.refs{columns:1}}
+@media(max-width:600px){.lik{grid-template-columns:minmax(0,1fr)}.lik button{flex-direction:row;justify-content:flex-start;min-height:52px;padding:10px 16px;gap:14px}.rhead{grid-template-columns:minmax(0,1fr)}.ring{width:180px;height:180px;justify-self:center}.row{grid-template-columns:minmax(0,1fr) 3em}.row .tr{grid-column:1/-1;grid-row:2}.brand small{display:none}table.t{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.petal{opacity:1}}
+@media print{.top,.acts,footer,.nav2{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="#accueil"><img src="brand/wordmark.png" alt="Socrate Institute"><small id="brandsub">Instruments d'évaluation</small></a>
+ <nav class="nav" id="nav"></nav>
+</header>
+<main id="app"><p class="band">Chargement…</p></main>
+<footer><span>© Socrate Institute · Luxury industry · Behavioural science</span><span id="foot">Démonstration : les réponses restent dans votre navigateur.</span></footer>
+<div class="toast" id="toast"></div>
+<script>/* ===== Données des instruments Socrate — items originaux, © Socrate Institute ===== */
+const PIL=[
+ {n:'Percevoir',d:'Repérer et nommer finement les émotions, en soi et chez les autres.'},
+ {n:'Comprendre',d:'Saisir d\'où viennent les émotions, comment elles évoluent, ce que vit l\'autre.'},
+ {n:'Réguler',d:'Choisir sa réponse émotionnelle plutôt que la subir, y compris sous pression.'},
+ {n:'Relier',d:'Exprimer, apaiser, entraîner : mettre l\'émotion au service de la relation et de l\'action.'}
+];
+const COMP=[
+ {p:0,n:'Conscience de soi émotionnelle',d:'Remarquer ses états émotionnels au moment où ils se forment, y compris par les signaux du corps, et mesurer leur effet sur sa conduite.',
+  lev:'Trois « points météo » de 60 secondes par jour (arrivée, mi-journée, fermeture) : où en est mon énergie, quelle émotion domine, où la sens-je dans mon corps ?',src:'Mayer & Salovey, 1997 ; Brackett, 2019 (Yale)'},
+ {p:0,n:'Granularité émotionnelle',d:'Distinguer et nommer avec précision des émotions proches (déception, agacement, inquiétude, honte) plutôt que « bien / pas bien ».',
+  lev:'Chaque soir, décrire une émotion de la journée avec deux mots précis au lieu d\'un mot vague. Le seul fait de nommer finement une émotion en atténue l\'intensité.',src:'Barrett et al., 2001 ; Kashdan, Barrett & McKnight, 2015 ; Lieberman et al., 2007'},
+ {p:0,n:'Lecture d\'autrui',d:'Décoder les signaux émotionnels d\'une personne ou d\'un groupe (voix, posture, rythme, écarts entre les mots et l\'attitude).',
+  lev:'En rendez-vous client, observer un seul canal à la fois (la voix, puis les mains, puis le rythme) et vérifier son hypothèse par une question ouverte plutôt que la supposer.',src:'Mayer, Caruso & Salovey, 2016 ; Côté, 2014'},
+ {p:1,n:'Dynamiques émotionnelles',d:'Comprendre les causes d\'une émotion, les mélanges possibles et la façon dont elle peut évoluer (une déception non reconnue devient un sentiment d\'injustice).',
+  lev:'Après une interaction tendue, reconstituer la chaîne : déclencheur, besoin touché, émotion, évolution probable. Puis identifier le moment où un geste aurait changé la trajectoire.',src:'MacCann & Roberts, 2008 ; Mayer & Salovey, 1997'},
+ {p:1,n:'Empathie de perspective',d:'Se représenter la situation, les contraintes et les attentes de l\'autre, surtout quand elles diffèrent des siennes.',
+  lev:'Avant de répondre à une objection, la reformuler dans sa version la plus solide (« si je comprends bien, ce qui compte pour vous, c\'est… ») et attendre la validation.',src:'Davis, 1983 ; Zaki, 2014'},
+ {p:1,n:'Résonance et juste distance',d:'Être sincèrement touché par ce que vit l\'autre tout en gardant la disponibilité intérieure pour l\'aider, sans être submergé.',
+  lev:'Passer de « je ressens avec toi » à « je suis là pour toi » : une question tournée vers l\'action (« qu\'est-ce qui vous aiderait maintenant ? ») et une limite claire pour soi.',src:'Singer & Klimecki, 2014 ; Davis, 1983'},
+ {p:2,n:'Réévaluation',d:'Modifier la lecture d\'une situation pour en changer l\'impact émotionnel, plutôt que de ruminer ou de masquer.',
+  lev:'Face à une contrariété, se poser deux questions : « quelle autre lecture est possible ? » et « que dirais-je à un collègue dans cette situation ? ». La prise de distance avec soi-même est l\'un des leviers les mieux documentés.',src:'Gross, 1998, 2015 (Stanford) ; Gross & John, 2003 ; Kross & Ayduk, 2017'},
+ {p:2,n:'Maîtrise de l\'élan',d:'Créer un espace entre l\'émotion et la réaction pour choisir sa réponse, sans pour autant réprimer ce que l\'on ressent.',
+  lev:'Installer une pause physiologique : deux inspirations par le nez suivies d\'une longue expiration avant de répondre. Pour l\'écrit, la règle d\'un délai avant d\'envoyer un message chargé.',src:'Gross, 2015 ; Balban et al., 2023 (Stanford)'},
+ {p:2,n:'Ressource sous pression',d:'Préserver la qualité de son attention et de sa présence dans la durée, notamment en période de forte charge.',
+  lev:'Identifier un rituel de récupération quotidien (marche, coupure numérique, activité sans lien avec le travail) et considérer le stress comme une énergie mobilisable plutôt que comme une menace.',src:'Crum, Salovey & Achor, 2013 ; Sonnentag & Fritz, 2007'},
+ {p:3,n:'Expression juste',d:'Exprimer ses émotions et ses désaccords au bon dosage, de façon claire et authentique, plutôt que de masquer ou de déborder.',
+  lev:'Structurer un message délicat en trois temps : les faits, leur impact, une demande précise. En relation client, chercher à ressentir réellement l\'intérêt montré plutôt qu\'à l\'afficher.',src:'Grandey, 2000 ; Hülsheger & Schewe, 2011 ; Gross & John, 2003'},
+ {p:3,n:'Régulation interpersonnelle',d:'Apaiser, rassurer ou élever l\'état émotionnel d\'un client, d\'un collègue ou d\'une équipe.',
+  lev:'Face à une personne contrariée : d\'abord reconnaître l\'émotion (« je comprends que ce retard vous déçoive »), ensuite seulement proposer une solution. Valider avant d\'orienter.',src:'Zaki & Williams, 2013 ; Côté, 2014'},
+ {p:3,n:'Mobilisation des émotions',d:'Utiliser les émotions comme information pour décider, et choisir l\'état d\'esprit le plus adapté à la tâche (calme, curiosité, élan).',
+  lev:'Avant une décision importante, se demander : « que me dit mon ressenti, et est-ce lié à cette décision ou à autre chose ? ». Planifier les échanges délicats au moment où chacun est disponible.',src:'Schwarz & Clore, 1983 ; Mayer & Salovey, 1997'}
+];
+/* Items auto-déclaratifs Atlas : [compétence, texte, inversé] */
+const AL=[
+ [0,'Je remarque rapidement quand mon humeur change au cours d\'une journée.',0],
+ [0,'Je repère dans mon corps (tension, souffle, chaleur) les premiers signes d\'une émotion.',0],
+ [0,'Il m\'arrive de découvrir après coup que j\'étais contrarié(e) sans m\'en être rendu compte.',1],
+ [0,'Je perçois l\'influence de mon état émotionnel sur la qualité de mon accueil ou de mes décisions.',0],
+ [1,'Quand je ressens quelque chose de désagréable, je distingue s\'il s\'agit plutôt de déception, d\'agacement, d\'inquiétude ou de gêne.',0],
+ [1,'J\'ai souvent du mal à mettre des mots précis sur ce que je ressens.',1],
+ [1,'Pour décrire mes émotions, j\'utilise des termes nuancés plutôt que « bien » ou « pas bien ».',0],
+ [1,'Je reconnais quand deux émotions se mêlent en moi, par exemple fierté et appréhension.',0],
+ [2,'Je perçois l\'état émotionnel d\'un client avant qu\'il ne l\'exprime avec des mots.',0],
+ [2,'Je remarque les écarts entre ce que dit une personne et ce qu\'expriment sa voix ou son attitude.',0],
+ [2,'On m\'a déjà fait remarquer que je n\'avais pas vu qu\'une personne était mal à l\'aise.',1],
+ [2,'En réunion, je sens rapidement l\'atmosphère du groupe.',0],
+ [3,'Je peux généralement expliquer ce qui a déclenché une émotion chez quelqu\'un.',0],
+ [3,'J\'anticipe la façon dont une annonce sera reçue selon la personne et le moment.',0],
+ [3,'Je sais qu\'un agacement peut tourner à la colère si le besoin qui se cache derrière n\'est pas reconnu.',0],
+ [3,'Les réactions émotionnelles des autres me paraissent souvent imprévisibles.',1],
+ [4,'Avant de réagir à un désaccord, je cherche à comprendre le point de vue de l\'autre.',0],
+ [4,'Je me représente ce que vit un client, même quand sa situation est très éloignée de la mienne.',0],
+ [4,'Quand je suis sûr(e) d\'avoir raison, j\'ai peu de patience pour les arguments contraires.',1],
+ [4,'Je reformule ce que j\'ai compris des attentes de l\'autre avant de proposer une réponse.',0],
+ [5,'Je suis touché(e) par ce que vivent les personnes que j\'accompagne.',0],
+ [5,'Face à une personne en détresse, je reste disponible sans me sentir submergé(e).',0],
+ [5,'Les émotions négatives des autres m\'envahissent et me poursuivent longtemps après.',1],
+ [5,'Je témoigne d\'une attention sincère sans prendre la situation de l\'autre à ma charge.',0],
+ [6,'Face à un contretemps, je cherche spontanément un autre angle pour regarder la situation.',0],
+ [6,'Quand une remarque me blesse, j\'envisage d\'autres explications qu\'une intention de me nuire.',0],
+ [6,'Une fois contrarié(e), je ressasse la situation pendant des heures.',1],
+ [6,'Je transforme assez facilement une difficulté en occasion d\'apprendre.',0],
+ [7,'Je prends un temps de pause avant de répondre lorsque je suis agacé(e).',0],
+ [7,'Il m\'arrive de dire ou d\'écrire sous le coup de l\'émotion des choses que je regrette ensuite.',1],
+ [7,'Je sais différer ma réaction, même quand l\'émotion est forte.',0],
+ [7,'Je garde une voix et une posture maîtrisées face à un interlocuteur désagréable.',0],
+ [8,'Dans les périodes de forte activité, je conserve ma qualité d\'attention.',0],
+ [8,'Je sais ce qui me ressource et j\'y ai recours régulièrement.',0],
+ [8,'La pression me fait perdre mes moyens.',1],
+ [8,'Je considère le stress comme une énergie que je peux mobiliser.',0],
+ [9,'J\'exprime mon désaccord de manière claire et respectueuse.',0],
+ [9,'Je dose l\'expression de mes émotions selon la situation et l\'interlocuteur.',0],
+ [9,'J\'affiche souvent un visage serein alors qu\'intérieurement je bouillonne.',1],
+ [9,'Mon entourage sait comment je me sens lorsqu\'il est utile qu\'il le sache.',0],
+ [10,'Je sais apaiser un client mécontent.',0],
+ [10,'Je sais créer une atmosphère qui met les autres à l\'aise.',0],
+ [10,'Face à une personne en colère, je ne sais pas comment faire baisser la tension.',1],
+ [10,'Je sais transmettre de l\'enthousiasme à une équipe ou à un client.',0],
+ [11,'Je tiens compte de mon ressenti comme d\'une information utile dans mes décisions.',0],
+ [11,'Je choisis le moment de mes conversations importantes en fonction de l\'état émotionnel de chacun.',0],
+ [11,'Pour moi, les émotions n\'ont pas leur place dans une décision professionnelle.',1],
+ [11,'Je m\'appuie sur l\'état d\'esprit adapté (calme, curiosité, élan) selon la tâche à accomplir.',0]
+];
+/* Items de contrôle (désirabilité sociale) — non comptés dans les scores */
+const AD=['Je ne me suis jamais impatienté(e) avec qui que ce soit.','Je suis toujours parfaitement à l\'écoute de chacun, quelles que soient les circonstances.'];
+/* Mises en situation (jugement situationnel) : clé experte 0-3 */
+const SJ=[
+ {c:0,q:'Fin d\'une journée très chargée. Vous vous surprenez à répondre sèchement à une collègue qui vous pose une question simple.',o:[
+  ['Vous prenez une minute pour identifier ce que vous ressentez et ce qui l\'a provoqué, puis vous revenez vers elle.',3],
+  ['Vous continuez : la journée est presque terminée.',0],
+  ['Vous vous excusez aussitôt, sans chercher plus loin.',2],
+  ['Vous faites une pause café pour vous remettre d\'aplomb.',1]]},
+ {c:1,q:'Au sortir de votre entretien annuel, vous vous sentez « mal », sans savoir exactement pourquoi. Qu\'est-ce qui vous aidera le plus à réagir de façon adaptée ?',o:[
+  ['Distinguer précisément ce que vous ressentez : déception, sentiment d\'injustice, inquiétude pour la suite ?',3],
+  ['Vous dire que cela passera.',0],
+  ['En parler à un proche pour vous changer les idées.',1],
+  ['Noter les phrases de l\'entretien qui vous ont marqué(e).',2]]},
+ {c:2,q:'Une cliente sourit et dit « c\'est parfait », mais regarde plusieurs fois l\'étiquette et recule légèrement du comptoir.',o:[
+  ['Vous concluez rapidement la vente.',0],
+  ['Vous ouvrez doucement l\'échange : « Prenez votre temps. Souhaitez-vous que je vous présente une autre pièce ? »',3],
+  ['Vous lui demandez directement si le prix lui pose problème.',1],
+  ['Vous posez à côté une pièce proche, sans commentaire.',2]]},
+ {c:3,q:'Un client fidèle apprend que sa commande spéciale aura six semaines de retard. Il répond calmement : « Je vois. » Que se passe-t-il le plus probablement ?',o:[
+  ['Il accepte la situation ; aucune action n\'est nécessaire.',0],
+  ['Sa déception risque de devenir un sentiment d\'être négligé si aucun geste ne la reconnaît.',3],
+  ['Il est déjà en colère et va annuler.',1],
+  ['Il aura oublié l\'incident d\'ici quelques jours.',0]]},
+ {c:4,q:'En réunion, un responsable d\'un autre service critique ouvertement votre proposition.',o:[
+  ['Vous défendez immédiatement chacun des points critiqués.',1],
+  ['Vous lui demandez ce qui, de son point de vue, pose problème et quelles contraintes il anticipe.',3],
+  ['Vous laissez passer et vous en parlez ensuite à votre manager.',0],
+  ['Vous prenez acte et proposez d\'y revenir ensemble après la réunion.',2]]},
+ {c:5,q:'Une collaboratrice vous confie qu\'elle traverse une période personnelle très difficile.',o:[
+  ['Vous lui racontez une épreuve comparable que vous avez vécue.',1],
+  ['Vous l\'écoutez, reconnaissez ce qu\'elle vit et cherchez avec elle ce qui l\'aiderait concrètement au travail.',3],
+  ['Vous reprenez discrètement une partie de ses dossiers, quitte à vous épuiser.',0],
+  ['Vous l\'orientez vers les ressources RH ou le soutien disponible.',2]]},
+ {c:6,q:'Votre proposition de mise en scène des vitrines n\'a pas été retenue ; c\'est celle d\'un collègue qui l\'emporte.',o:[
+  ['Vous en concluez que la direction ne vous apprécie pas.',0],
+  ['Vous cherchez à comprendre ce qui a fait la différence et ce que vous pouvez en retenir.',3],
+  ['Vous faites comme si cela ne vous touchait pas.',1],
+  ['Vous vous dites qu\'il y aura d\'autres occasions.',2]]},
+ {c:7,q:'Un client vous parle de façon méprisante, devant d\'autres clients.',o:[
+  ['Vous lui répondez sur le même ton pour poser une limite.',0],
+  ['Vous gardez un ton posé, reconnaissez son mécontentement et lui proposez de poursuivre dans un salon privé.',3],
+  ['Vous appelez immédiatement votre responsable.',1],
+  ['Vous restez silencieux(se) jusqu\'à ce qu\'il se calme.',1]]},
+ {c:8,q:'Veille de lancement. La journée a été épuisante et une demande « urgente » arrive à 19 h.',o:[
+  ['Vous acceptez et travaillez tard ; vous récupérerez plus tard.',1],
+  ['Vous évaluez l\'urgence réelle, négociez un délai si possible et préservez un temps de récupération.',3],
+  ['Vous refusez : vous avez assez donné.',0],
+  ['Vous acceptez, en faisant part de votre exaspération à l\'équipe.',0]]},
+ {c:9,q:'Vous êtes en désaccord avec une décision de votre manager qui pèse sur votre équipe.',o:[
+  ['Vous ne dites rien pour préserver la relation.',0],
+  ['Vous lui en parlez en privé : les faits, leur impact, et une alternative concrète.',3],
+  ['Vous exprimez votre frustration devant l\'équipe pour montrer votre soutien.',0],
+  ['Vous lui envoyez un long e-mail argumenté.',1]]},
+ {c:10,q:'Deux conseillers de votre équipe sont en tension ; l\'ambiance de la boutique s\'en ressent.',o:[
+  ['Vous attendez que cela se règle de soi-même.',0],
+  ['Vous leur rappelez fermement les règles de professionnalisme.',1],
+  ['Vous échangez avec chacun séparément, puis les réunissez autour d\'un objectif commun.',3],
+  ['Vous aménagez les plannings pour qu\'ils se croisent moins.',1]]},
+ {c:11,q:'Vous devez présenter un projet délicat au comité de direction. En fin de journée, l\'énergie de la salle est basse.',o:[
+  ['Vous déroulez votre présentation comme prévu.',1],
+  ['Si l\'enjeu le permet, vous proposez de reporter au lendemain matin ; sinon vous ouvrez par une question qui réengage la salle.',3],
+  ['Vous accélérez pour terminer vite.',0],
+  ['Vous commencez par une touche d\'humour pour détendre l\'atmosphère.',2]]}
+];
+/* Prélude : 12 items courts (un par compétence) + 3 mises en situation */
+const PL_ITEMS=[0,4,8,13,16,21,24,28,32,36,40,44];
+const PL_SJ=[2,7,10];
+
+/* ===== Signatures Socrate ===== */
+const SIGP=['Initiative','Retenue','Lien','Exigence'];
+const SL=[
+ [0,'Je prends facilement la parole pour orienter une discussion.'],[0,'Je décide vite, quitte à ajuster ensuite.'],
+ [0,'J\'aime les défis où il faut convaincre.'],[0,'Je dis les choses directement.'],
+ [0,'Dans un groupe, je prends naturellement les devants.'],[0,'J\'aime que les choses avancent vite.'],
+ [0,'Aborder une personne que je ne connais pas m\'est facile.'],[0,'Je préfère agir plutôt que d\'attendre d\'avoir toutes les informations.'],
+ [1,'J\'ai besoin de réfléchir avant de donner mon avis.'],[1,'En réunion, je préfère écouter plutôt que parler.'],
+ [1,'Je m\'exprime avec mesure, en pesant mes mots.'],[1,'J\'avance pas à pas, avec méthode.'],
+ [1,'Je laisse volontiers la lumière aux autres.'],[1,'Je préfère un rythme régulier aux changements soudains.'],
+ [1,'Je pose des questions avant d\'agir.'],[1,'J\'observe une situation nouvelle avant d\'y entrer.'],
+ [2,'Je m\'intéresse sincèrement à la vie des personnes avec qui je travaille.'],[2,'L\'harmonie d\'une équipe compte beaucoup pour moi.'],
+ [2,'J\'aime créer une relation personnelle avec mes clients.'],[2,'J\'exprime volontiers ma chaleur et mon enthousiasme.'],
+ [2,'Je tiens compte des ressentis avant de trancher.'],[2,'Je préfère travailler en collaboration plutôt que seul(e).'],
+ [2,'Je remarque vite quand quelqu\'un ne va pas bien.'],[2,'Je veille à ce que chacun se sente inclus.'],
+ [3,'Je juge une idée sur les faits plutôt que sur l\'enthousiasme qu\'elle suscite.'],[3,'J\'accorde une grande importance à la précision et au détail.'],
+ [3,'J\'apprécie les règles claires et les standards élevés.'],[3,'Je garde une certaine réserve dans mes relations professionnelles.'],
+ [3,'Je vérifie plutôt deux fois qu\'une.'],[3,'Je recherche la qualité, même si cela prend plus de temps.'],
+ [3,'Dans mes décisions, la logique prime sur le ressenti.'],[3,'Je me concentre sur la tâche avant la relation.']
+];
+/* Sous pression : choix forcé, une réaction par Signature (0 Stratège,1 Ambassadeur,2 Confident,3 Artisan) */
+const SP=[
+ {q:'À deux jours d\'un lancement, rien ne se passe comme prévu.',o:['Je reprends la main et je tranche vite.','Je remobilise l\'équipe avec énergie, quitte à improviser.','Je veille à ce que personne ne craque, en absorbant une partie de la charge.','Je reprends chaque point pour comprendre où est l\'erreur.']},
+ {q:'Un client très important conteste vivement une décision.',o:['Je pose le cadre et propose une solution ferme.','Je mise sur la relation et le charme pour retourner la situation.','Je lui donne raison pour l\'apaiser, quitte à beaucoup concéder.','Je reviens aux faits, aux règles et aux preuves.']},
+ {q:'Votre travail est critiqué devant d\'autres.',o:['Je contre-argumente immédiatement.','J\'en parle autour de moi pour trouver du soutien.','J\'encaisse sans rien dire.','Je me retire pour tout revoir en détail.']},
+ {q:'Les délais deviennent intenables.',o:['J\'impose des priorités, quitte à froisser.','Je promets beaucoup en espérant y arriver.','J\'accepte tout pour ne décevoir personne.','Je ralentis pour ne pas sacrifier la qualité.']},
+ {q:'Un désaccord persiste dans l\'équipe.',o:['Je tranche.','Je détends l\'atmosphère et l\'on passe à autre chose.','Je cherche un compromis acceptable pour tous.','Je demande des éléments objectifs pour décider.']},
+ {q:'Un changement est imposé sans explication.',o:['Je le conteste ouvertement.','J\'en parle beaucoup, avec passion.','Je m\'adapte en silence, même si cela me pèse.','Je demande les raisons et les détails avant d\'adhérer.']}
+];
+const SIG=[
+ {n:'Le Stratège',k:'Initiative · Exigence',t:'Vous allez droit au but. Vous aimez décider, avancer et obtenir un résultat tangible ; la difficulté vous stimule plus qu\'elle ne vous freine.',
+  f:['Vision nette du résultat à atteindre','Capacité à trancher et à assumer','Énergie et sang-froid dans l\'adversité'],
+  v:['Impatience face aux rythmes plus lents','Une franchise qui peut sembler abrupte','Une écoute parfois écourtée'],
+  p:'Sous pression, le Stratège se durcit : il reprend le contrôle, impose et peut passer en force. Le levier : ralentir d\'un temps pour écouter avant de trancher.',
+  c:['Soyez bref et allez à l\'essentiel','Venez avec une proposition, pas seulement un problème','Parlez objectifs, options et décisions'],
+  b:'Il sait souvent ce qu\'il veut. Respectez son temps, proposez deux ou trois choix nets, mettez en avant l\'exceptionnel et la performance. Évitez la surenchère relationnelle.',
+  m:'Confiez-lui des objectifs ambitieux et de l\'autonomie ; dites-lui clairement ce qui est négociable et ce qui ne l\'est pas.'},
+ {n:'L\'Ambassadeur',k:'Initiative · Lien',t:'Vous rayonnez. Vous créez l\'élan, embarquez les autres et faites vivre une histoire ; votre enthousiasme est contagieux.',
+  f:['Aisance relationnelle et sens du récit','Enthousiasme communicatif','Talent pour fédérer autour d\'une idée'],
+  v:['Le suivi des détails dans la durée','Des promesses parfois trop rapides','Un risque de dispersion'],
+  p:'Sous pression, l\'Ambassadeur s\'agite : il promet beaucoup, dramatise ou se disperse. Le levier : écrire les trois engagements réellement tenables.',
+  c:['Laissez de la place à l\'échange','Reconnaissez ses idées et son énergie','Rendez les choses concrètes et visuelles'],
+  b:'Il aime l\'histoire de la Maison, les anecdotes, l\'exclusivité et partager une expérience. Racontez, faites essayer, célébrez son choix et proposez-lui les moments privilégiés.',
+  m:'Donnez-lui de la visibilité, de la variété et de la reconnaissance ; aidez-le à structurer le suivi.'},
+ {n:'Le Confident',k:'Retenue · Lien',t:'Vous rassurez. On vous fait confiance parce que vous écoutez vraiment, avec constance et loyauté.',
+  f:['Écoute profonde et bienveillance','Fidélité et constance','Talent pour créer un climat de confiance'],
+  v:['Difficulté à dire non','Tendance à éviter les désaccords','Inconfort face aux changements brusques'],
+  p:'Sous pression, le Confident s\'efface : il cède, accumule en silence et peut s\'épuiser. Le levier : exprimer tôt une limite, simplement et calmement.',
+  c:['Prenez le temps, ne le pressez pas','Expliquez le pourquoi d\'une décision','Sollicitez son avis en tête-à-tête'],
+  b:'Il a besoin de confiance avant d\'acheter. Ne le pressez pas, rassurez sur le service et l\'entretien de la pièce, et pensez la relation dans la durée.',
+  m:'Offrez un cadre stable, une reconnaissance sincère et prévenez des changements à l\'avance.'},
+ {n:'L\'Artisan',k:'Retenue · Exigence',t:'Vous visez la justesse. L\'expertise, la précision et la qualité sont votre langage ; vous préférez bien faire que vite faire.',
+  f:['Rigueur et sens du détail','Expertise approfondie','Exigence de qualité'],
+  v:['Perfectionnisme','Lenteur à trancher sans toutes les données','Une réserve parfois perçue comme de la distance'],
+  p:'Sous pression, l\'Artisan se retire : il sur-analyse, devient critique ou se ferme. Le levier : fixer un seuil de « suffisamment juste » et le partager.',
+  c:['Venez préparé, avec des faits','Laissez-lui le temps de réfléchir','Soyez précis plutôt qu\'emphatique'],
+  b:'Il veut comprendre : matières, savoir-faire, provenance, détails de fabrication. Donnez de la précision, laissez-le examiner et décider sans pression ni emphase.',
+  m:'Fixez des standards élevés et explicites, laissez-lui du temps et une autonomie technique.'}
+];
+/* ===== Version experte : 48 affirmations et 12 mises en situation supplémentaires ===== */
+AL.push(
+ [0,'Je sais ce qui, dans ma journée, a tendance à me mettre de bonne ou de mauvaise humeur.',0],
+ [0,'Je me rends compte quand la fatigue commence à entamer ma patience.',0],
+ [0,'Je suis souvent surpris(e) par l\'intensité de mes propres réactions.',1],
+ [0,'Je distingue ce qui relève de mon ressenti et ce qui relève des faits.',0],
+ [1,'Je fais la différence entre être stressé(e), débordé(e) et inquiet(ète).',0],
+ [1,'Quand je suis contrarié(e), j\'ai du mal à dire précisément ce qui me dérange.',1],
+ [1,'J\'ai un vocabulaire riche pour décrire les émotions agréables : fierté, gratitude, sérénité, enthousiasme…',0],
+ [1,'Je sais décrire l\'intensité de ce que je ressens, pas seulement sa nature.',0],
+ [2,'Au téléphone, je perçois l\'humeur de mon interlocuteur à sa seule voix.',0],
+ [2,'Je repère rapidement le membre d\'une équipe qui ne va pas bien.',0],
+ [2,'Je me trompe souvent sur ce que les autres ressentent.',1],
+ [2,'Je remarque les petits signes d\'impatience d\'un client : regard vers la porte, téléphone, pas qui s\'accélèrent.',0],
+ [3,'Je comprends qu\'une même situation puisse susciter des émotions opposées chez deux personnes.',0],
+ [3,'Je sais qu\'une émotion peut en masquer une autre, comme une colère qui cache une inquiétude.',0],
+ [3,'J\'ai du mal à comprendre pourquoi quelqu\'un réagit fortement à un détail.',1],
+ [3,'Je mesure comment l\'accumulation de petites frustrations peut mener à une rupture.',0],
+ [4,'Je cherche à comprendre les contraintes d\'un collègue avant de juger son travail.',0],
+ [4,'J\'adapte mon discours à la culture et aux attentes d\'un client étranger.',0],
+ [4,'J\'ai tendance à penser que les autres voient les choses comme moi.',1],
+ [4,'Dans un conflit, je peux exposer la position de l\'autre partie de façon qu\'elle s\'y reconnaisse.',0],
+ [5,'Les personnes qui me confient leurs difficultés se sentent écoutées.',0],
+ [5,'Je sais rester présent(e) face à la tristesse de quelqu\'un sans chercher à la faire disparaître tout de suite.',0],
+ [5,'Après une journée chargée des émotions des autres, je me sens vidé(e).',1],
+ [5,'Je ressens une joie sincère pour les réussites de mes collègues.',0],
+ [6,'Quand une situation m\'inquiète, je me demande ce qu\'elle a de réellement grave.',0],
+ [6,'Je prends du recul sur une situation en l\'imaginant vue par une personne extérieure.',0],
+ [6,'Une remarque négative peut gâcher toute ma journée.',1],
+ [6,'Je trouve généralement quelque chose de constructif à retenir d\'un échec.',0],
+ [7,'Je sais attendre le bon moment pour aborder un sujet sensible.',0],
+ [7,'Quand je suis irrité(e), cela se voit immédiatement sur mon visage ou dans ma voix.',1],
+ [7,'Je résiste à l\'envie de couper la parole quand je ne suis pas d\'accord.',0],
+ [7,'Avant d\'envoyer un message écrit sous le coup de l\'émotion, je le relis à froid.',0],
+ [8,'Je récupère rapidement après une période intense.',0],
+ [8,'Je garde le sens de l\'humour dans les moments tendus.',0],
+ [8,'Quand la charge augmente, je sacrifie mon sommeil et mes temps de pause.',1],
+ [8,'Je sais demander de l\'aide lorsque la charge devient trop lourde.',0],
+ [9,'J\'ose dire quand quelque chose me déplaît, au bon moment et à la bonne personne.',0],
+ [9,'J\'exprime facilement ma reconnaissance aux autres.',0],
+ [9,'Je garde pour moi mes désaccords, même importants.',1],
+ [9,'Mon entourage trouve ma façon de parler de mes émotions juste et posée.',0],
+ [10,'Je sais redonner confiance à un collègue découragé.',0],
+ [10,'Je sais faire de l\'attente d\'un client un moment agréable.',0],
+ [10,'Mes tentatives pour calmer quelqu\'un ont tendance à aggraver la situation.',1],
+ [10,'Je sais désamorcer une tension par une parole ou un geste approprié.',0],
+ [11,'J\'utilise l\'élan d\'une réussite pour lancer un nouveau projet.',0],
+ [11,'Quand je dois être créatif(ve), je me mets dans un état d\'esprit ouvert et détendu.',0],
+ [11,'Il m\'arrive de prendre des décisions importantes sous le coup de l\'émotion.',1],
+ [11,'Je repère quand mon humeur du moment risque de fausser mon jugement.',0]
+);
+AD.push('Il ne m\'est jamais arrivé de juger quelqu\'un trop vite.');
+/* Indicateur de vitalité (bien-être au travail) — hors des 12 compétences */
+const AV=[['Dans l\'ensemble, je suis satisfait(e) de ma vie professionnelle.',0],['J\'aborde l\'avenir avec confiance.',0],['Je me sens souvent épuisé(e) sans raison apparente.',1],['J\'éprouve régulièrement du plaisir dans mon travail.',0]];
+SJ.push(
+ {c:0,q:'Juste avant un rendez-vous avec une cliente très importante, vous ressentez une tension inhabituelle.',o:[
+  ['Vous prenez un instant pour identifier d\'où vient cette tension et ce dont vous avez besoin pour être pleinement présent(e).',3],
+  ['Vous l\'ignorez : l\'expérience fera le reste.',0],
+  ['Vous relisez vos notes une dernière fois.',1],
+  ['Vous respirez profondément quelques secondes.',2]]},
+ {c:1,q:'Un collègue vous demande comment vous vivez la réorganisation en cours. Quelle réponse est la plus utile, pour vous comme pour lui ?',o:[
+  ['« Je suis plutôt enthousiaste sur le fond, mais inquiet(ète) pour la charge des prochains mois. »',3],
+  ['« Ça va, on fait avec. »',0],
+  ['« Franchement, c\'est n\'importe quoi. »',0],
+  ['« Je ne sais pas trop, on verra bien. »',1]]},
+ {c:2,q:'En réunion, une collaboratrice d\'habitude très active reste silencieuse et évite les regards.',o:[
+  ['Vous continuez : elle s\'exprimera si elle le souhaite.',0],
+  ['Vous lui demandez son avis devant tout le monde pour l\'impliquer.',1],
+  ['Vous notez le changement et lui proposez un échange en privé après la réunion.',3],
+  ['Vous en parlez à un collègue proche d\'elle.',1]]},
+ {c:3,q:'Vous annoncez à votre équipe un objectif de ventes en hausse de 20 %. Personne ne réagit. Que se passe-t-il le plus probablement ?',o:[
+  ['L\'équipe est d\'accord.',0],
+  ['Un mélange de surprise et d\'inquiétude, qui risque de tourner à la démotivation s\'il ne peut pas s\'exprimer.',3],
+  ['L\'équipe est en colère.',1],
+  ['L\'équipe n\'a pas compris l\'enjeu.',1]]},
+ {c:4,q:'Un client de passage, venu d\'un pays dont vous connaissez mal les usages, semble froid et pressé.',o:[
+  ['Vous adoptez un registre efficace et sobre, en observant ses attentes avant d\'en faire davantage.',3],
+  ['Vous déployez votre accueil habituel, chaleureux et détaillé.',1],
+  ['Vous le laissez regarder seul.',0],
+  ['Vous lui demandez d\'où il vient pour créer du lien.',1]]},
+ {c:5,q:'Un client vous raconte longuement le deuil qui motive son achat. D\'autres clients attendent.',o:[
+  ['Vous l\'écoutez avec attention, reconnaissez son émotion, puis l\'accompagnez avec délicatesse vers son choix, en signalant discrètement l\'attente à un collègue.',3],
+  ['Vous l\'interrompez poliment pour revenir au produit.',0],
+  ['Vous vous laissez gagner par l\'émotion.',1],
+  ['Vous l\'écoutez jusqu\'au bout sans vous soucier des autres clients.',1]]},
+ {c:6,q:'Le directeur régional visite la boutique et ne fait aucun commentaire sur votre travail.',o:[
+  ['Vous en concluez qu\'il n\'est pas satisfait.',0],
+  ['Vous envisagez qu\'il avait d\'autres priorités et lui demandez un retour à la prochaine occasion.',3],
+  ['Vous vous dites que cela n\'a aucune importance.',1],
+  ['Vous demandez à vos collègues ce qu\'ils en pensent.',1]]},
+ {c:7,q:'En réunion, un collègue s\'attribue une idée que vous lui aviez confiée.',o:[
+  ['Vous le reprenez immédiatement devant tout le monde.',0],
+  ['Vous restez calme, complétez son propos pour montrer votre maîtrise du sujet, puis lui en parlez en privé.',3],
+  ['Vous ne dites rien et partagez désormais moins vos idées.',1],
+  ['Vous en parlez à votre manager après la réunion.',1]]},
+ {c:8,q:'Période des fêtes : vous enchaînez les journées de dix heures depuis trois semaines.',o:[
+  ['Vous tenez : ce n\'est qu\'une période.',1],
+  ['Vous préservez un rituel de récupération quotidien, même court, et alertez votre manager si la charge devient intenable.',3],
+  ['Vous vous arrêtez dès que possible, sans prévenir.',0],
+  ['Vous compensez avec du café et des en-cas sucrés.',0]]},
+ {c:9,q:'Une collègue vous a aidé(e) de façon décisive sur une vente difficile.',o:[
+  ['Vous la remerciez précisément : ce qu\'elle a fait et ce que cela a changé.',3],
+  ['Vous la remerciez rapidement.',1],
+  ['Vous lui rendrez la pareille à l\'occasion.',1],
+  ['Vous ne dites rien : c\'est normal entre collègues.',0]]},
+ {c:10,q:'Un client attend depuis vingt minutes une retouche qui a pris du retard ; il s\'agace.',o:[
+  ['Vous lui expliquez en détail la cause technique du retard.',1],
+  ['Vous reconnaissez son attente, lui proposez de patienter dans un salon avec une boisson et lui donnez un délai précis.',3],
+  ['Vous lui assurez que ce sera prêt dans un instant.',0],
+  ['Vous lui proposez de revenir plus tard.',2]]},
+ {c:11,q:'Vous devez annoncer à votre équipe une mauvaise nouvelle : la boutique ferme trois semaines pour travaux.',o:[
+  ['Vous l\'annoncez par écrit pour éviter les réactions.',0],
+  ['Vous choisissez un moment calme, annoncez clairement, laissez place aux réactions, puis ouvrez sur la suite.',3],
+  ['Vous l\'annoncez en fin de journée pour que chacun ait le temps de digérer.',1],
+  ['Vous l\'annoncez en minimisant l\'impact.',0]]}
+);
+/* Équilibres entre compétences (lecture experte) */
+const BAL=[[9,7,'S\'exprimer','Se retenir','Expression juste et maîtrise de l\'élan'],[4,9,'Écouter l\'autre','S\'affirmer','Empathie de perspective et expression juste'],[5,6,'Ressentir avec','Prendre du recul','Résonance et réévaluation'],[0,2,'Se lire soi-même','Lire les autres','Conscience de soi et lecture d\'autrui']];
+</script>
+<script>
+{
+const SOLO=window.SOLO||null, MAISON=window.MAISON||null;
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const LK=['Pas du tout moi','Plutôt pas moi','Mitigé','Plutôt moi','Tout à fait moi'];
+const store={get(k){try{return JSON.parse(localStorage.getItem('soc-'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('soc-'+k,JSON.stringify(v))}catch(e){}}};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+/* permutation déterministe */
+const perm=(n,a)=>[...Array(n).keys()].sort((x,y)=>((x*a)%n+x/1000)-((y*a)%n+y/1000));
+const shuf=(arr,seed)=>arr.map((v,i)=>[v,i]).sort((p,q)=>((p[1]*7+seed*3)%5)-((q[1]*7+seed*3)%5)).map(p=>p[0]);
+
+/* ---------- définitions des instruments ---------- */
+const T={
+ prelude:{n:'Le Prélude',sub:'Pré-questionnaire d\'intelligence émotionnelle',min:'5 minutes',
+  d:'Quinze questions pour un premier regard sur votre façon de percevoir, comprendre, réguler et partager les émotions, avant la formation. Il n\'y a ni bonne ni mauvaise réponse : répondez comme vous êtes au quotidien, pas comme vous aimeriez être.',
+  get:'Votre profil sur les quatre piliers, votre point d\'appui, votre axe de curiosité et un exercice à essayer avant la formation.',
+  steps(){const o=perm(12,5).map(i=>({t:'L',i:PL_ITEMS[i],part:'Votre regard sur vous'}));return o.concat(PL_SJ.map(i=>({t:'S',i,part:'Mises en situation'})))}},
+ atlas:{n:'L\'Atlas',sub:'Profil Socrate d\'intelligence émotionnelle',min:'25 à 30 minutes',
+  d:'L\'instrument complet, version experte : cent trois affirmations sur vos habitudes et vingt-quatre mises en situation tirées du quotidien des Maisons. Il cartographie douze compétences regroupées en quatre piliers, croise ce que vous dites de vous avec vos choix en situation, et contrôle la qualité de la passation.',
+  get:'Un rapport complet : indice global, quatre piliers, douze compétences, forces, leviers, équilibres entre compétences, indicateur de vitalité, écart perception / situation, plan d\'action sur 90 jours et indicateurs de fiabilité.',
+  steps(){const P1='Partie 1 sur 2 · Vos habitudes',o=perm(96,7).map(i=>({t:'L',i,part:P1}));[[18,'D',0],[30,'V',0],[45,'D',1],[58,'V',1],[70,'V',2],[84,'D',2],[95,'V',3]].forEach(([at,t,i])=>o.splice(at,0,{t,i,part:P1}));return o.concat(perm(24,5).map(i=>({t:'S',i,part:'Partie 2 sur 2 · Mises en situation'})))}},
+ signatures:{n:'Signatures',sub:'Profil comportemental Socrate',min:'10 minutes',
+  d:'Trente-deux affirmations sur votre façon d\'agir et d\'interagir, puis six situations de tension. Le modèle situe votre style sur deux axes, Initiative ou Retenue, Lien ou Exigence, et en déduit votre Signature parmi quatre, ainsi que la façon dont elle se déplace sous pression.',
+  get:'Votre Signature dominante et secondaire, votre position sur la carte, votre style sous pression, comment travailler avec vous, et comment lire la Signature de vos clients.',
+  steps(){const o=perm(32,5).map(i=>({t:'G',i,part:'Partie 1 sur 2 · Votre style'}));return o.concat(SP.map((s,i)=>({t:'P',i,part:'Partie 2 sur 2 · Sous pression'})))}}
+};
+
+/* ---------- navigation ---------- */
+const routes=['accueil','prelude','atlas','signatures','methode'];
+function nav(cur){
+ if(SOLO){$('#nav').innerHTML='';return}
+ const lab={accueil:'Accueil',prelude:'Prélude',atlas:'Atlas',signatures:'Signatures',methode:'Méthode'};
+ $('#nav').innerHTML=routes.map(r=>`<a href="#${r}" class="${r===cur?'on':''}">${lab[r]}</a>`).join('');
+}
+let S=null;
+function route(){
+ let h=location.hash.slice(1);
+ if(SOLO)h=SOLO;
+ if(!routes.includes(h))h='accueil';
+ nav(h);S=null;window.scrollTo(0,0);
+ if(h==='accueil')home();else if(h==='methode')methode();else intro(h);
+}
+addEventListener('hashchange',route);
+
+/* ---------- accueil ---------- */
+function rosace(){
+ let p='';const cols=['var(--lat)','var(--cl)','var(--lat)','var(--cl)'];
+ for(let k=0;k<12;k++){const a=k*30+(Math.floor(k/3))*0;p+=`<g class="petal" style="animation-delay:${.15+k*.09}s"><g transform="rotate(${a} 300 300)"><path d="M300 300 C 262 232, 270 120, 300 78 C 330 120, 338 232, 300 300Z" fill="${cols[Math.floor(k/3)]}" fill-opacity=".55" stroke="var(--ink)" stroke-opacity=".55" stroke-width="1"/><path d="M300 270 L300 110" stroke="var(--ink)" stroke-opacity=".25"/></g></g>`}
+ const words=['PERCEVOIR','COMPRENDRE','RÉGULER','RELIER'];
+ return `<div class="rosace" aria-hidden="true"><svg viewBox="0 0 600 600"><defs><path id="cc" d="M300 300 m-262 0 a262 262 0 1 1 524 0 a262 262 0 1 1 -524 0"/></defs>
+ <g class="spin2"><circle cx="300" cy="300" r="286" fill="none" stroke="var(--ink)" stroke-opacity=".18"/><circle cx="300" cy="300" r="240" fill="none" stroke="var(--ink)" stroke-opacity=".18" stroke-dasharray="1 7"/>
+ <text font-size="13" letter-spacing="7" fill="var(--ink)" fill-opacity=".62"><textPath href="#cc">${words.map(w=>w+'  ·  ').join('')}${words.map(w=>w+'  ·  ').join('')}</textPath></text></g>
+ <g class="spin">${p}</g><circle cx="300" cy="300" r="92" fill="var(--bg)" stroke="var(--ink)" stroke-opacity=".5"/><circle cx="300" cy="300" r="84" fill="none" stroke="var(--ink)" stroke-opacity=".2"/></svg>
+ <img class="head" src="brand/tete.png" alt=""></div>`;
+}
+function home(){
+ const card=(k,tag,n,d,meta)=>`<a class="ic" href="#${k}"><span class="tag">${tag}</span><h3>${n}</h3><p>${d}</p><div class="meta">${meta}</div><span class="go">Commencer</span></a>`;
+ app.innerHTML=`<section class="band"><div class="wrap hero"><div>
+ <span class="pill">Intelligence émotionnelle · Sciences comportementales</span>
+ <h1 style="margin-top:22px"><span class="L">T</span>rois instruments, une même exigence scientifique.</h1>
+ <p class="lead">Conçus par Socrate Institute pour les Maisons de luxe : un pré-questionnaire de mise en appétit, un profil complet d'intelligence émotionnelle et un profil comportemental. Modèles et questions originaux, fondés sur la recherche de Yale, Stanford et des grands laboratoires de la discipline.</p>
+ <div class="acts"><a class="cta" href="#atlas" style="text-decoration:none"><span>Passer l'Atlas</span></a><a class="ghost" href="#methode" style="display:inline-flex;align-items:center;text-decoration:none">Lire la méthode</a></div>
+ </div>${rosace()}</div></section>
+ <section class="band" style="padding-top:0"><div class="wrap"><div class="cards">
+ ${card('prelude','Pre-work avant formation','Le Prélude','Un premier regard sur ses quatre piliers émotionnels, pour arriver en formation avec ses propres questions.','<span class="pill">15 questions</span><span class="pill">5 min</span>')}
+ ${card('atlas','Instrument complet','L\'Atlas','Douze compétences, quatre piliers, auto-évaluation croisée avec des mises en situation et contrôle de fiabilité.','<span class="pill l">127 questions</span><span class="pill">25 min</span>')}
+ ${card('signatures','Profil comportemental','Signatures','Quatre Signatures sur deux axes, Initiative et Lien, et leur déplacement sous pression.','<span class="pill">38 questions</span><span class="pill">10 min</span>')}
+ </div>
+ <div class="filet"><i></i><b></b><i></i></div>
+ <div class="trio"><div><h3>Fondé sur la recherche</h3><p class="mut sm">Modèle des quatre branches (Mayer et Salovey, Yale), modèle processuel de la régulation (Gross, Stanford), granularité émotionnelle (Barrett), régulation interpersonnelle (Zaki), circumplex interpersonnel (Wiggins).</p></div>
+ <div><h3>Pensé pour le luxe</h3><p class="mut sm">Chaque mise en situation vient du quotidien d'une Maison : clientèle exigeante, vente conseil, lancement, management de boutique. La recherche montre que l'intelligence émotionnelle pèse le plus là où le travail émotionnel est fort.</p></div>
+ <div><h3>Indépendant et transparent</h3><p class="mut sm">Aucune question ni structure reprise d'un test commercial. Le dossier méthodologique documente chaque choix, les limites actuelles et le plan de validation.</p></div></div>
+ </div></section>`;
+}
+
+/* ---------- intro ---------- */
+function intro(k){
+ const t=T[k], prev=store.get('res-'+k);
+ const ms=MAISON&&k==='prelude'?`<div class="maison" style="margin-bottom:18px">Préparé pour <b>${esc(MAISON)}</b></div>`:'';
+ app.innerHTML=`<section class="band"><div class="wrap intro"><div>${ms}
+ <span class="pill">${t.sub}</span>
+ <h1 style="margin:20px 0 18px"><span class="L">${t.n[0]}</span>${esc(t.n.slice(1))}</h1>
+ <p style="font-size:18px;max-width:58ch">${t.d}</p>
+ <div class="field"><label for="nm">Votre prénom (facultatif, il apparaîtra sur votre restitution)</label><input id="nm" autocomplete="given-name" value="${esc(store.get('name')||'')}"></div>
+ <label class="chk"><input type="checkbox" id="ok"><span>J'ai compris que ce questionnaire est un outil de développement, pas de sélection, et que mes réponses restent dans ce navigateur dans cette version de démonstration.</span></label>
+ <button class="cta" id="go" disabled><span>Commencer</span><span>→</span></button>
+ ${prev?`<p class="sm" style="margin-top:18px"><button class="linkb" id="rev">Revoir ma dernière restitution</button></p>`:''}
+ </div><aside class="facts"><dl><dt>Durée</dt><dd>${t.min}</dd><dt>Format</dt><dd>${k==='prelude'?'12 affirmations, 3 situations':k==='atlas'?'103 affirmations, 24 situations':'32 affirmations, 6 situations'}</dd><dt>Vous recevez</dt><dd>${t.get}</dd><dt>Conseil</dt><dd>Répondez spontanément ; votre première intuition est la plus juste. Le clavier fonctionne (touches 1 à 5).</dd></dl></aside></div></section>`;
+ const ok=$('#ok'),go=$('#go');ok.onchange=()=>go.disabled=!ok.checked;
+ go.onclick=()=>{store.set('name',$('#nm').value.trim());start(k)};
+ if(prev)$('#rev').onclick=()=>result(k,prev);
+}
+
+/* ---------- passation ---------- */
+function start(k){S={k,steps:T[k].steps(),i:0,a:[],t0:Date.now()};S.a=new Array(S.steps.length).fill(null);ask()}
+function ask(){
+ const st=S.steps[S.i],n=S.steps.length;let body='';
+ if(st.t==='L'||st.t==='D'||st.t==='G'||st.t==='V'){
+  const txt=st.t==='L'?AL[st.i][1]:st.t==='D'?AD[st.i]:st.t==='V'?AV[st.i][0]:SL[st.i][1];
+  body=`<p class="st">${esc(txt)}</p><div class="lik" role="group" aria-label="Votre réponse">${LK.map((l,j)=>`<button data-v="${j+1}" class="${S.a[S.i]===j+1?'sel':''}" style="--k:${j}"><i></i>${l}</button>`).join('')}</div>`;
+ }else{
+  const it=st.t==='S'?SJ[st.i]:SP[st.i];
+  const opts=st.t==='S'?shuf(it.o.map((o,j)=>[o[0],j]),st.i):it.o.map((o,j)=>[o,j]).sort((a,b)=>((a[1]+st.i)%4)-((b[1]+st.i)%4));
+  body=`<p class="sc">${esc(it.q)}</p><p class="ask">${st.t==='S'?'Quelle réponse vous paraît la plus efficace ?':'Quelle réaction vous ressemble le plus, honnêtement ?'}</p><div class="opts">${opts.map((o,j)=>`<button data-v="${o[1]}" data-k="${j+1}" class="${S.a[S.i]===o[1]?'sel':''}">${esc(o[0])}</button>`).join('')}</div>`;
+ }
+ const ms=MAISON&&S.k==='prelude'?` · ${esc(MAISON)}`:'';
+ app.innerHTML=`<section class="stage"><div class="prog"><span>${T[S.k].n}${ms}</span><div class="bar"><i style="width:${S.i/n*100}%"></i></div><span>${S.i+1} / ${n}</span></div>
+ <div class="qwrap"><div class="q" key="${S.i}"><div class="part"><b></b>${st.part}</div>${body}
+ <div class="nav2"><button class="linkb" id="back" ${S.i?'':'style="visibility:hidden"'}>← Question précédente</button><button class="linkb" id="quit">Interrompre</button></div></div></div></section>`;
+ app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>pick(+b.dataset.v,b));
+ $('#back').onclick=()=>{if(S.i){S.i--;ask()}};
+ $('#quit').onclick=()=>{location.hash='#'+S.k;route()};
+}
+function pick(v,b){
+ S.a[S.i]=v;app.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('sel',x===b));
+ setTimeout(()=>{if(!S)return;if(S.i<S.steps.length-1){S.i++;ask()}else finish()},320);
+}
+addEventListener('keydown',e=>{if(!S||!app.querySelector('.q'))return;const n=+e.key;const bs=[...app.querySelectorAll('[data-v]')];if(n>=1&&n<=bs.length)bs[n-1].click();if(e.key==='Backspace'&&S.i){S.i--;ask()}});
+function finish(){
+ const k=S.k,r=k==='signatures'?scoreSig():k==='atlas'?scoreAtlas():scorePrelude();
+ r.name=store.get('name')||'';r.date=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});r.dur=Math.round((Date.now()-S.t0)/60000*10)/10;
+ store.set('res-'+k,r);S=null;result(k,r);
+}
+
+/* ---------- calculs ---------- */
+const lv=(i,v)=>AL[i][2]?6-v:v;
+const pct=m=>Math.round((m-1)/4*100);
+const band=s=>s>=75?'Signature forte':s>=60?'Solide':s>=45?'En développement':'Levier prioritaire';
+function scoreAtlas(){
+ const L=Array.from({length:12},()=>[]),Sj=Array.from({length:12},()=>[]),raw=[],D=[],V=[],R=Array.from({length:12},()=>[[],[]]);
+ S.steps.forEach((st,j)=>{const v=S.a[j];if(st.t==='L'){const c=AL[st.i][0];L[c].push(lv(st.i,v));raw.push(v);R[c][AL[st.i][2]].push(AL[st.i][2]?6-v:v)}else if(st.t==='D')D.push(v);else if(st.t==='V')V.push(AV[st.i][1]?6-v:v);else if(st.t==='S')Sj[SJ[st.i].c].push(SJ[st.i].o[v][1])});
+ const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const cl=L.map(a=>pct(avg(a))), cs=Sj.map(a=>Math.round(avg(a)/3*100));
+ const c=cl.map((l,i)=>Math.round(.65*l+.35*cs[i]));
+ const p=[0,1,2,3].map(q=>Math.round([0,1,2].reduce((s,j)=>s+c[q*3+j],0)/3));
+ const gap=[0,1,2,3].map(q=>Math.round([0,1,2].reduce((s,j)=>s+cl[q*3+j]-cs[q*3+j],0)/3));
+ const incons=R.filter(([d,r])=>Math.abs(avg(d)-avg(r))>=2).length;
+ let run=1,mx=1;for(let j=1;j<raw.length;j++){run=raw[j]===raw[j-1]?run+1:1;mx=Math.max(mx,run)}
+ const mean=avg(raw),sd=Math.sqrt(raw.reduce((a,b)=>a+(b-mean)**2,0)/raw.length);
+ const des=D.filter(v=>v>=4).length;
+ const flags=[
+  [incons<=2,'Cohérence des réponses',incons<=2?'Les affirmations formulées dans les deux sens ont reçu des réponses cohérentes.':`Des réponses contradictoires apparaissent sur ${incons} compétences : certaines affirmations ont peut-être été lues trop vite.`],
+  [mx<12&&sd>=.6,'Nuance des réponses',mx<12&&sd>=.6?'Les réponses utilisent l\'échelle de façon différenciée.':'Les réponses se concentrent sur une même valeur, ce qui réduit la précision du profil.'],
+  [des<2,'Image idéalisée',des<2?'Pas de tendance marquée à se décrire de façon idéalisée.':`${des} affirmations de contrôle sur 3 ont été approuvées : le profil peut être un peu flatteur. À relire avec recul.`],
+ ];
+ return {c,cl,cs,p,gap,g:Math.round(avg(c)),flags,vit:pct(avg(V)),x:1};
+}
+function scorePrelude(){
+ const pl=[[],[],[],[]],ps=[[],[],[],[]];
+ S.steps.forEach((st,j)=>{const v=S.a[j];if(st.t==='L'){pl[COMP[AL[st.i][0]].p].push(lv(st.i,v))}else{const it=SJ[st.i];ps[COMP[it.c].p].push(it.o[v][1]/3*100)}});
+ const p=pl.map((a,q)=>{const l=pct(a.reduce((x,y)=>x+y,0)/a.length);return ps[q].length?Math.round(.7*l+.3*ps[q][0]):l});
+ return {p,g:Math.round(p.reduce((a,b)=>a+b,0)/4)};
+}
+function scoreSig(){
+ const m=[[],[],[],[]],pr=[0,0,0,0];
+ S.steps.forEach((st,j)=>{if(st.t==='G')m[SL[st.i][0]].push(S.a[j]);else pr[S.a[j]]++});
+ const mm=m.map(a=>a.reduce((x,y)=>x+y,0)/a.length);
+ const X=(mm[2]-mm[3])/4,Y=(mm[0]-mm[1])/4;
+ return {mm:mm.map(v=>Math.round(v*100)/100),X,Y,pr};
+}
+function sigOf(X,Y){
+ const q=Y>=0?(X<0?0:1):(X>=0?2:3);
+ let a=Math.atan2(Y,X)*180/Math.PI;if(a<0)a+=360;
+ const base=[90,0,270,180][q],off=a-base<-180?a-base+360:a-base; /* 0..90 dans le quadrant */
+ const nb=[[1,3],[2,0],[1,3],[2,0]][q]; /* voisins : [vers l'axe horizontal/vertical] */
+ const sec=q===0?(off>45?3:1):q===1?(off>45?0:2):q===2?(off>45?1:3):(off>45?2:0);
+ const r=Math.hypot(X,Y),pure=Math.abs(off-45)<15;
+ return {q,sec,r,a,pure,int:r<.1?'centrale':r<.3?'nuancée':'affirmée'};
+}
+
+/* ---------- restitutions ---------- */
+const who=r=>r.name?esc(r.name):'Votre profil';
+function ring(v){const C=2*Math.PI*96;return `<div class="ring"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" fill="none" stroke="var(--cl)" stroke-width="6"/><circle class="arc" cx="110" cy="110" r="96" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-o="${C*(1-v/100)}"/></svg><div><div class="v">${v}</div><div class="u">sur 100</div></div></div>`}
+function animate(){requestAnimationFrame(()=>requestAnimationFrame(()=>{app.querySelectorAll('.arc').forEach(a=>a.style.strokeDashoffset=a.dataset.o);app.querySelectorAll('.tr i').forEach(i=>i.style.width=i.dataset.w+'%');app.querySelectorAll('.dot').forEach(d=>d.style.transform='translate(0px,0px)')}))}
+function acts(k,txt){return `<div class="acts"><button class="cta" id="cp" style="margin:0"><span>Copier la synthèse</span></button><button class="ghost" id="again">Refaire le questionnaire</button>${SOLO?'':'<a class="ghost" href="#methode" style="display:inline-flex;align-items:center;text-decoration:none">Comprendre la méthode</a>'}</div>`}
+function bindActs(k,txt){$('#cp').onclick=()=>{navigator.clipboard.writeText(txt).then(()=>toast('Synthèse copiée'),()=>toast('Copie impossible dans ce navigateur'))};$('#again').onclick=()=>start(k)}
+function result(k,r){
+ window.scrollTo(0,0);
+ if(k==='atlas')resAtlas(r);else if(k==='prelude')resPrelude(r);else resSig(r);
+ animate();
+}
+function resAtlas(r){
+ const ord=r.c.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);
+ const top=ord.slice(0,3),low=ord.slice(-3).reverse();
+ const rows=PIL.map((P,q)=>`<div class="grp">${P.n}</div>`+[0,1,2].map(j=>{const i=q*3+j;return `<div class="row"><span>${COMP[i].n}</span><div class="tr"><i data-w="${r.c[i]}"></i>${r.cs?`<u style="left:calc(${r.cs[i]}% - 1px)" title="Mises en situation : ${r.cs[i]}"></u>`:''}</div><b>${r.c[i]}</b></div>`}).join('')).join('');
+ const gapTxt=r.gap.map((g,q)=>Math.abs(g)<25?'':`<div class="flag"><i class="w"></i><div><b style="font-weight:500">${PIL[q].n}</b> · ${g>0?`Vous vous décrivez plus à l'aise que ne le suggèrent vos choix en situation (écart de ${g} points). Une piste : observer vos réactions réelles pendant une semaine.`:`Vos choix en situation sont plus justes que l'image que vous avez de vous-même (écart de ${-g} points). Vous avez probablement plus de ressources que vous ne le pensez.`}</div></div>`).join('')||'<div class="flag"><i></i><div>Votre perception de vous-même et vos choix en situation concordent sur les quatre piliers.</div></div>';
+ const txt=`ATLAS · Profil Socrate d'intelligence émotionnelle\n${r.name||''} ${r.date}\nIndice global : ${r.g}/100 (${band(r.g)})\n`+PIL.map((P,q)=>`${P.n} : ${r.p[q]}`).join(' · ')+`\nForces : ${top.map(t=>COMP[t[1]].n).join(', ')}\nLeviers : ${low.map(t=>COMP[t[1]].n).join(', ')}`;
+ app.innerHTML=`<section class="band"><div class="wrap">
+ <div class="rhead"><div><span class="pill">Atlas · Restitution du ${r.date}</span><h1 style="margin:18px 0 14px">${who(r)}<span class="mut">, votre Atlas émotionnel.</span></h1>
+ <p class="mut" style="max-width:60ch;font-size:17px">Votre indice global se situe dans la zone « ${band(r.g)} ». Il résume douze compétences ; c'est leur relief, plus que le chiffre, qui compte pour progresser.</p></div>${ring(r.g)}</div>
+ <div class="filet"><i></i><b></b><i></i></div>
+ <div class="pils">${PIL.map((P,q)=>`<div class="pc"><div class="n">${P.n}</div><div class="s">${r.p[q]}</div><div class="bd">${band(r.p[q])}</div><p class="xs" style="margin:10px 0 0">${P.d}</p></div>`).join('')}</div>
+ <h2 style="margin:56px 0 8px">Vos douze compétences</h2><p class="mut sm">Chaque score combine vos réponses aux affirmations (65 %) et aux mises en situation (35 %). Le trait latte indique votre score en situation seul.</p>
+ <div class="rows">${rows}</div>
+ <h2 style="margin:56px 0 20px">Vos points d'appui</h2><div class="three">${top.map(([v,i])=>`<div class="box"><h3>${COMP[i].n}<span class="xs">${v}</span></h3><p class="sm">${COMP[i].d}</p><p class="sm mut" style="margin:0">À mettre au service de l'équipe : partagez cette force, elle est rarement répartie de façon égale.</p></div>`).join('')}</div>
+ <h2 style="margin:56px 0 20px">Vos leviers de développement</h2><div class="three">${low.map(([v,i])=>`<div class="box"><h3>${COMP[i].n}<span class="xs">${v}</span></h3><p class="sm">${COMP[i].d}</p><p class="sm"><b style="font-weight:500">Pratique recommandée.</b> ${COMP[i].lev}</p><div class="src">Fondement : ${COMP[i].src}</div></div>`).join('')}</div>
+ ${expert(r,low)}
+ <div class="two" style="margin-top:56px"><div><h2 style="margin-bottom:14px">Perception et situation</h2>${gapTxt}</div>
+ <div><h2 style="margin-bottom:14px">Fiabilité de la passation</h2>${r.flags.concat([[r.dur>=10,'Temps de passation',r.dur>=10?'Le temps consacré permet une lecture attentive des questions.':`Passation très rapide (${r.dur} min) : certaines questions ont pu être survolées.`]]).map(f=>`<div class="flag"><i class="${f[0]?'':'w'}"></i><div><b style="font-weight:500">${f[1]}</b> · ${f[2]}</div></div>`).join('')}<p class="xs" style="margin-top:10px">Durée de passation : ${r.dur} min.</p></div></div>
+ <p class="note" style="margin-top:40px">Version pilote. Les scores sont exprimés sur une échelle de 0 à 100 et ne sont pas encore étalonnés sur une population de référence ; ils décrivent un relief personnel et ne permettent pas de comparaison entre personnes. Cet instrument est un outil de développement : il ne doit pas servir à une décision de recrutement ou d'évaluation. La restitution est idéalement accompagnée par un praticien Socrate.</p>
+ ${acts('atlas')}</div></section>`;
+ bindActs('atlas',txt);
+}
+function expert(r,low){
+ if(r.vit===undefined)return '';
+ const bal=BAL.map(([a,b,la,lb,n])=>{const d=r.c[a]-r.c[b],w=Math.min(100,Math.abs(d)*2);const txt=Math.abs(d)<15?'Équilibre harmonieux : les deux compétences se soutiennent.':d>0?`Votre versant « ${la} » domine nettement. Développer « ${lb} » rendra cette force plus juste.`:`Votre versant « ${lb} » domine nettement. Développer « ${la} » rendra cette force plus juste.`;
+  return `<div class="box"><h3>${n}</h3><div style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;margin:6px 0 10px"><span>${la} ${r.c[a]}</span><div style="position:relative;height:8px;background:var(--cl);border-radius:9px"><i style="position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;background:var(--ink);left:calc(${50-d/2}% - 8px);transition:left 1.6s var(--ease)"></i><i style="position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mut)"></i></div><span>${r.c[b]} ${lb}</span></div><p class="sm" style="margin:0">${txt}</p></div>`}).join('');
+ const vb=r.vit>=70?'Votre vitalité professionnelle est élevée : elle soutient l\'ensemble de votre profil.':r.vit>=50?'Votre vitalité professionnelle est correcte. Veillez à vos temps de récupération pendant les périodes chargées.':'Votre vitalité professionnelle semble entamée en ce moment. Les scores de compétences peuvent en être affectés : à aborder en priorité lors de la restitution.';
+ const plan=low.map(([v,i],k)=>`<div class="box"><span class="xs">Levier ${k+1}</span><h3>${COMP[i].n}</h3><ul class="d"><li><b style="font-weight:500">Jours 1 à 30 · Observer.</b> Chaque jour, noter une situation où cette compétence a été en jeu, ce que vous avez ressenti et fait.</li><li><b style="font-weight:500">Jours 31 à 60 · Pratiquer.</b> ${COMP[i].lev}</li><li><b style="font-weight:500">Jours 61 à 90 · Ancrer.</b> Demander un retour précis à un collègue de confiance, puis repasser l'Atlas pour mesurer le chemin parcouru.</li></ul></div>`).join('');
+ return `<h2 style="margin:56px 0 8px">Équilibres entre compétences</h2><p class="mut sm" style="max-width:64ch">Une compétence très développée sans son contrepoids peut devenir un excès : s'exprimer sans retenue, écouter sans s'affirmer. Le curseur montre de quel côté penche chaque paire.</p><div class="two">${bal}</div>
+ <div class="two" style="margin-top:56px;align-items:center"><div><h2 style="margin-bottom:12px">Indicateur de vitalité</h2><p>${vb}</p><p class="xs">Mesuré par quatre affirmations distinctes des douze compétences. Il n'entre pas dans l'indice global.</p></div><div style="justify-self:center">${ring(r.vit)}</div></div>
+ <h2 style="margin:56px 0 8px">Votre plan sur 90 jours</h2><p class="mut sm">Un levier à la fois, un mois par étape. La recherche sur le changement de comportement montre que la répétition en situation réelle compte plus que l'intention.</p><div class="three">${plan}</div>`;
+}
+function flower(p){
+ let s='';const ang=[-90,0,90,180];
+ p.forEach((v,q)=>{const L=50+v*1.25;s+=`<g transform="rotate(${ang[q]+90} 200 200)"><path d="M200 200 C 160 ${200-L*.55}, 172 ${200-L}, 200 ${200-L-8} C 228 ${200-L}, 240 ${200-L*.55}, 200 200Z" fill="${q%2?'var(--cl)':'var(--lat)'}" stroke="var(--ink)" stroke-opacity=".6" class="petal" style="animation-delay:${.2+q*.18}s;transform-origin:200px 200px"/></g>`});
+ const lab=[[200,-8,'middle'],[404,205,'start'],[200,420,'middle'],[-4,205,'end']];
+ return `<div class="map" style="max-width:440px"><svg viewBox="-50 -30 500 460"><circle cx="200" cy="200" r="190" fill="none" stroke="var(--ink)" stroke-opacity=".15"/><circle cx="200" cy="200" r="126" fill="none" stroke="var(--ink)" stroke-opacity=".12" stroke-dasharray="2 6"/>${s}<circle cx="200" cy="200" r="22" fill="var(--bg)" stroke="var(--ink)" stroke-opacity=".5"/>${PIL.map((P,q)=>`<text x="${lab[q][0]}" y="${lab[q][1]}" text-anchor="${lab[q][2]}" font-size="14" fill="var(--ink)">${P.n} ${p[q]}</text>`).join('')}</svg></div>`;
+}
+function resPrelude(r){
+ const o=r.p.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]),hi=o[0][1],lo=o[3][1];
+ const ex=COMP[lo*3+(lo===2?1:lo===3?2:0)];
+ const qs=[['Quand je me sens sous pression face à un client, qu\'est-ce que je remarque en premier, et à quel moment ?','Qu\'est-ce qui distingue, chez moi, l\'agacement de la déception ?','Quelle émotion ai-je le plus de mal à repérer chez les autres ?'],['Pourquoi une même annonce est-elle si différemment reçue d\'un client à l\'autre ?','Comment rester touché(e) sans me laisser envahir ?','Comment comprendre un client dont les attentes sont très éloignées des miennes ?'],['Comment ne pas ressasser une remarque désagréable ?','Que faire dans les secondes qui suivent une provocation ?','Comment tenir sur la durée en période de lancement ?'],['Comment dire un désaccord sans abîmer la relation ?','Comment faire redescendre la tension d\'un client mécontent ?','Comment transmettre de l\'élan à une équipe fatiguée ?']][lo];
+ const txt=`LE PRÉLUDE · Socrate Institute${MAISON?' pour '+MAISON:''}\n${r.name||''} ${r.date}\n`+PIL.map((P,q)=>`${P.n} : ${r.p[q]}`).join(' · ')+`\nPoint d'appui : ${PIL[hi].n} · Axe de curiosité : ${PIL[lo].n}\nMes questions pour la formation :\n- ${qs.join('\n- ')}`;
+ app.innerHTML=`<section class="band"><div class="wrap">
+ ${MAISON?`<div class="maison" style="margin-bottom:14px">Préparé pour <b>${esc(MAISON)}</b></div>`:''}
+ <div class="hero" style="min-height:0"><div><span class="pill">Le Prélude · ${r.date}</span><h1 style="margin:18px 0 16px">${who(r)}<span class="mut">, votre premier regard.</span></h1>
+ <p style="font-size:18px;max-width:52ch">Votre point d'appui est <b style="font-weight:500">${PIL[hi].n.toLowerCase()}</b> : ${PIL[hi].d.charAt(0).toLowerCase()+PIL[hi].d.slice(1)} Votre axe de curiosité est <b style="font-weight:500">${PIL[lo].n.toLowerCase()}</b>, c'est là que la formation vous apportera probablement le plus.</p>
+ <p class="xs">Quinze questions donnent une première tendance, pas une mesure. Le relief compte plus que les chiffres.</p></div>${flower(r.p)}</div>
+ <div class="filet"><i></i><b></b><i></i></div>
+ <div class="two"><div class="box"><h3>Un exercice à essayer avant la formation</h3><p class="sm"><b style="font-weight:500">${ex.n}.</b> ${ex.lev}</p><div class="src">Fondement : ${ex.src}</div></div>
+ <div class="box"><h3>Trois questions à apporter en formation</h3><ul class="d">${qs.map(q=>`<li>${q}</li>`).join('')}</ul></div></div>
+ <div class="box" style="margin-top:20px;background:var(--ink);color:var(--bg);border:0;border-radius:200px 200px 16px 16px;text-align:center;padding:56px 28px 30px"><span class="xs" style="color:inherit;opacity:.7">Pour aller plus loin</span><h2 style="color:var(--bg);margin:8px 0 10px">L'Atlas Socrate</h2><p style="opacity:.85;max-width:52ch;margin:0 auto">Douze compétences, cent vingt-sept questions, des mises en situation propres au luxe et une restitution individuelle avec un praticien Socrate.</p></div>
+ ${acts('prelude')}</div></section>`;
+ bindActs('prelude',txt);
+}
+function sigMap(r,s){
+ const sc=v=>Math.max(-1,Math.min(1,v/.7))*150;
+ const x=200+sc(r.X),y=200-sc(r.Y);
+ const pc=[[110,110],[290,110],[290,290],[110,290]];
+ const ptop=r.pr.indexOf(Math.max(...r.pr));
+ const lab=SIG.map((g,i)=>`<text x="${[30,370,370,30][i]}" y="${[44,44,370,370][i]}" text-anchor="${i%3?'end':'start'}" font-size="15" fill="var(--ink)" ${i===s.q?'font-weight="600"':'fill-opacity=".6"'}>${g.n}</text>`).join('');
+ return `<div class="map"><svg viewBox="0 0 400 400">
+ <clipPath id="cp1"><circle cx="200" cy="200" r="150"/></clipPath><rect clip-path="url(#cp1)" x="${[50,200,200,50][s.q]}" y="${[50,50,200,200][s.q]}" width="150" height="150" fill="var(--lat)" fill-opacity=".35"/>
+ <circle cx="200" cy="200" r="150" fill="none" stroke="var(--ink)" stroke-opacity=".3"/><circle cx="200" cy="200" r="100" fill="none" stroke="var(--ink)" stroke-opacity=".14" stroke-dasharray="2 6"/><circle cx="200" cy="200" r="50" fill="none" stroke="var(--ink)" stroke-opacity=".14" stroke-dasharray="2 6"/>
+ <line x1="200" y1="36" x2="200" y2="364" stroke="var(--ink)" stroke-opacity=".35"/><line x1="36" y1="200" x2="364" y2="200" stroke="var(--ink)" stroke-opacity=".35"/>
+ <text x="200" y="22" text-anchor="middle" font-size="13" fill="var(--mut)">Initiative</text><text x="200" y="390" text-anchor="middle" font-size="13" fill="var(--mut)">Retenue</text>
+ <text x="376" y="196" text-anchor="end" font-size="13" fill="var(--mut)">Lien</text><text x="24" y="196" font-size="13" fill="var(--mut)">Exigence</text>${lab}
+ <line x1="${x}" y1="${y}" x2="${x+(pc[ptop][0]-x)*.45}" y2="${y+(pc[ptop][1]-y)*.45}" stroke="var(--ink)" stroke-dasharray="3 4" stroke-opacity=".7"/>
+ <circle cx="${x+(pc[ptop][0]-x)*.45}" cy="${y+(pc[ptop][1]-y)*.45}" r="6" fill="none" stroke="var(--ink)"/>
+ <g class="dot" style="transform:translate(${200-x}px,${200-y}px)"><circle cx="${x}" cy="${y}" r="16" fill="var(--lat)" fill-opacity=".5"/><circle cx="${x}" cy="${y}" r="8" fill="var(--ink)"/></g></svg></div>
+ <p class="xs" style="text-align:center">Point plein : votre style naturel · cercle et pointillé : la direction où il glisse sous pression.</p>`;
+}
+function resSig(r){
+ const s=sigOf(r.X,r.Y),G=SIG[s.q],G2=SIG[s.sec],ptop=r.pr.indexOf(Math.max(...r.pr)),P=SIG[ptop];
+ const blend=s.int==='centrale'?'Votre profil est central : vous passez d\'une Signature à l\'autre selon les situations. C\'est une vraie souplesse, à condition de choisir consciemment votre registre.':s.pure?`Votre Signature est ${s.int} et typique de ${G.n.replace(/^L'|^Le /,m=>m==="L'"?"l'":'le ')}.`:`Votre Signature est ${s.int}, avec une nuance marquée de ${G2.n.replace(/^L'|^Le /,m=>m==="L'"?"l'":'le ')}.`;
+ const press=ptop===s.q?`Sous pression, vous accentuez votre Signature naturelle. ${G.p}`:`Sous pression, votre comportement glisse vers celui ${P.n.startsWith("L'")?"de l'"+P.n.slice(2):"du "+P.n.slice(3)}. ${P.p}`;
+ const txt=`SIGNATURES · Profil comportemental Socrate\n${r.name||''} ${r.date}\nSignature : ${G.n} (${G.k}), nuance ${G2.n}, intensité ${s.int}\nSous pression : ${P.n}\nPour travailler avec moi : ${G.c.join(' ; ')}`;
+ const meters=SIGP.map((n,i)=>`<div class="row"><span>${n}</span><div class="tr"><i data-w="${Math.round((r.mm[i]-1)/4*100)}"></i></div><b>${r.mm[i].toFixed(1)}</b></div>`).join('');
+ app.innerHTML=`<section class="band"><div class="wrap">
+ <span class="pill">Signatures · Restitution du ${r.date}</span><h1 style="margin:18px 0 30px">${who(r)}<span class="mut">, votre Signature.</span></h1>
+ <div class="two" style="align-items:center"><div class="sigcard"><div class="k">${G.k}</div><h2>${G.n}</h2><p>${G.t}</p><p class="sm" style="margin-top:16px;opacity:.7">${blend}</p></div>${sigMap(r,s)}</div>
+ <div class="filet"><i></i><b></b><i></i></div>
+ <div class="two"><div class="box"><h3>Vos forces</h3><ul class="d">${G.f.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="box"><h3>Vos points de vigilance</h3><ul class="d">${G.v.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ <div class="box"><h3>Sous pression</h3><p class="sm">${press}</p></div><div class="box"><h3>Pour bien travailler avec vous</h3><ul class="d">${G.c.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
+ <h2 style="margin:56px 0 8px">Lire la Signature de vos clients</h2><p class="mut sm" style="max-width:64ch">Vos clients ont eux aussi une Signature. Le conseil d'excellence consiste à servir chacun dans son registre, pas dans le vôtre.</p>
+ <div class="two">${SIG.map((g,i)=>`<div class="box"><h3>${g.n}<span class="xs">${g.k}</span></h3><p class="sm" style="margin:0">${g.b}</p>${i===s.q?'<p class="xs" style="margin:8px 0 0">C\'est votre propre registre : attention à ne pas le projeter sur tous vos clients.</p>':''}</div>`).join('')}</div>
+ <div class="two" style="margin-top:56px"><div><h2 style="margin-bottom:12px">Vos quatre dimensions</h2><div class="rows">${meters}</div><p class="xs" style="margin-top:10px">Moyennes sur une échelle de 1 à 5. Les axes sont calculés par différence : Initiative moins Retenue, Lien moins Exigence.</p></div>
+ <div><h2 style="margin-bottom:12px">En management</h2><p>${G.m}</p><p class="note">Une Signature décrit des préférences, pas des capacités : chacun peut adopter les quatre registres. Ce profil ne doit pas servir à une décision de recrutement. Version pilote, non étalonnée.</p></div></div>
+ ${acts('signatures')}</div></section>`;
+ bindActs('signatures',txt);
+}
+
+/* ---------- méthode ---------- */
+function methode(){
+ const refs=['Mayer, J. D., & Salovey, P. (1997). What is emotional intelligence? In Salovey & Sluyter (Eds.), Emotional development and emotional intelligence. Basic Books.','Mayer, J. D., Caruso, D. R., & Salovey, P. (2016). The ability model of emotional intelligence: Principles and updates. Emotion Review, 8(4), 290–300.','Gross, J. J. (2015). Emotion regulation: Current status and future prospects. Psychological Inquiry, 26(1), 1–26.','Barrett, L. F. (2017). How emotions are made. Houghton Mifflin Harcourt.','Kashdan, T. B., Barrett, L. F., & McKnight, P. E. (2015). Unpacking emotion differentiation. Current Directions in Psychological Science, 24(1), 10–16.','Zaki, J., & Williams, W. C. (2013). Interpersonal emotion regulation. Emotion, 13(5), 803–810.','Joseph, D. L., & Newman, D. A. (2010). Emotional intelligence: An integrative meta-analysis and cascading model. Journal of Applied Psychology, 95(1), 54–78.','O\'Boyle, E. H., et al. (2011). The relation between emotional intelligence and job performance: A meta-analysis. Journal of Organizational Behavior, 32(5), 788–818.','MacCann, C., & Roberts, R. D. (2008). New paradigms for assessing emotional intelligence. Emotion, 8(4), 540–551.','Petrides, K. V., & Furnham, A. (2001). Trait emotional intelligence. European Journal of Personality, 15(6), 425–448.','Wiggins, J. S. (1979). A psychological taxonomy of trait-descriptive terms: The interpersonal domain. JPSP, 37(3), 395–412.','Markey, P. M., & Markey, C. N. (2009). A brief assessment of the interpersonal circumplex: The IPIP-IPC. Assessment, 16(4), 352–361.'];
+ app.innerHTML=`<section class="band"><div class="wrap">
+ <span class="pill">Méthode</span><h1 style="margin:18px 0 16px;max-width:20ch">Comment les instruments Socrate ont été construits.</h1>
+ <p style="font-size:18px;max-width:64ch" class="mut">Le détail complet figure dans les deux dossiers scientifiques en PDF. Voici l'essentiel.</p>
+ <div class="filet"><i></i><b></b><i></i></div>
+ <div class="two"><div><h2 style="margin-bottom:14px">Un modèle intégratif</h2><p>La recherche distingue trois traditions : l'intelligence émotionnelle comme <b style="font-weight:500">aptitude</b> (Mayer et Salovey, Yale), comme <b style="font-weight:500">trait</b> de personnalité (Petrides, University College London) et les modèles <b style="font-weight:500">mixtes</b> orientés compétences (Bar-On, Goleman). L'Atlas suit le fil du processus émotionnel, de la perception à l'action, et emprunte à chaque tradition ce qu'elle a de plus solide.</p>
+ <p>Il mesure de deux façons : des affirmations sur ses habitudes (ce que l'on pense de soi) et des mises en situation à clé experte (ce que l'on choisit de faire). Ce croisement limite le principal biais des questionnaires déclaratifs.</p></div>
+ <div><h2 style="margin-bottom:14px">Pourquoi c'est pertinent dans le luxe</h2><p>La méta-analyse de Joseph et Newman (2010) montre que l'intelligence émotionnelle prédit le mieux la performance dans les métiers à fort travail émotionnel, c'est-à-dire où l'on doit gérer ses émotions et celles du client : c'est précisément le cas de la vente conseil et de la relation client des Maisons.</p>
+ <p>Signatures s'appuie sur le circumplex interpersonnel (Leary, Wiggins), le modèle de référence en psychologie pour décrire les styles d'interaction sur deux axes : l'affirmation et la chaleur.</p></div></div>
+ <h2 style="margin:50px 0 16px">Les douze compétences de l'Atlas</h2>
+ <table class="t stack"><thead><tr><th>Pilier</th><th>Compétence</th><th>Définition</th><th>Fondement principal</th></tr></thead><tbody>${COMP.map(c=>`<tr><td>${PIL[c.p].n}</td><td>${c.n}</td><td>${c.d}</td><td class="mut">${c.src}</td></tr>`).join('')}</tbody></table>
+ <div class="two" style="margin-top:50px"><div class="box"><h3>Statut actuel</h3><p class="sm" style="margin:0">Version pilote. Les items sont originaux et rédigés selon les standards de la psychométrie. La prochaine étape est une passation auprès d'au moins 300 personnes pour vérifier la structure, la fidélité et construire des normes, sous la supervision d'un docteur en psychologie.</p></div>
+ <div class="box"><h3>Usage responsable</h3><p class="sm" style="margin:0">Outils de développement, jamais de sélection. Consentement explicite, restitution par un praticien formé, données minimisées conformément au RGPD et aux lignes directrices de l'International Test Commission.</p></div></div>
+ <h2 style="margin:50px 0 16px">Références principales</h2><div class="refs">${refs.map(x=>`<p>${esc(x)}</p>`).join('')}</div>
+ </div></section>`;
+}
+
+if(SOLO){$('#brandsub').textContent=MAISON?'Pour '+MAISON:'Pré-questionnaire'}
+route();
+}
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}}</style>
+</body>
+</html>
